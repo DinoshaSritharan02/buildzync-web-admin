@@ -1,0 +1,151 @@
+<div class="adm-shell">
+  @if (mobileOpen()) {
+    <div class="adm-backdrop" (click)="mobileOpen.set(false)"></div>
+  }
+
+  <aside class="adm-sidebar" [class.is-open]="mobileOpen()">
+    <div class="adm-brand">
+      <a routerLink="/admin/dashboard" class="adm-brand-link" (click)="mobileOpen.set(false)">
+        <span class="adm-logo-pill" aria-hidden="true">BZ</span>
+        <span>
+          <span class="adm-brand-title">BuildZync</span>
+          <span class="adm-brand-sub">PLATFORM ADMINISTRATION</span>
+        </span>
+      </a>
+    </div>
+
+    <nav class="adm-nav" aria-label="Admin Portal Navigation">
+      <a routerLink="/admin/dashboard" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+        <app-bz-icon name="dashboard" [size]="17" />
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/admin/users" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+        <app-bz-icon name="users" [size]="17" />
+        <span>Users</span>
+      </a>
+      <a routerLink="/admin/projects" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+        <app-bz-icon name="briefcase" [size]="17" />
+        <span>Projects</span>
+      </a>
+      <a routerLink="/admin/verification" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+        <app-bz-icon name="shield" [size]="17" />
+        <span>Verification</span>
+        @if (pendingVerifications() > 0) {
+          <span class="adm-nav-count">{{ pendingVerifications() }}</span>
+        }
+      </a>
+      <a routerLink="/admin/notifications" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+        <app-bz-icon name="bell" [size]="17" />
+        <span>Notifications</span>
+        @if (unreadNotifications() > 0) {
+          <span class="adm-orange-dot" aria-label="Unread notifications"></span>
+        }
+      </a>
+      <a routerLink="/admin/audit" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+        <app-bz-icon name="file" [size]="17" />
+        <span>Audit Log</span>
+      </a>
+      <a routerLink="/admin/settings" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+        <app-bz-icon name="settings" [size]="17" />
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="adm-sidebar-bottom">
+      <svg class="adm-skyline" viewBox="0 0 220 110" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="bzTowerA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#0F172A" stop-opacity="0.9" />
+          </linearGradient>
+          <linearGradient id="bzTowerB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.78" />
+            <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.85" />
+          </linearGradient>
+        </defs>
+        <rect x="26" y="42" width="38" height="62" rx="4" fill="url(#bzTowerA)" />
+        <rect x="74" y="18" width="52" height="86" rx="5" fill="url(#bzTowerB)" />
+        <rect x="134" y="34" width="44" height="70" rx="4" fill="url(#bzTowerA)" />
+        <rect x="85" y="28" width="8" height="10" rx="1.5" fill="#93C5FD" fill-opacity="0.55" />
+        <rect x="98" y="28" width="8" height="10" rx="1.5" fill="#93C5FD" fill-opacity="0.55" />
+        <rect x="85" y="44" width="8" height="10" rx="1.5" fill="#93C5FD" fill-opacity="0.55" />
+        <rect x="98" y="44" width="8" height="10" rx="1.5" fill="#93C5FD" fill-opacity="0.55" />
+        <ellipse cx="110" cy="104" rx="88" ry="8" fill="#1D4ED8" fill-opacity="0.22" />
+      </svg>
+
+      <button type="button" class="adm-signout-btn" (click)="signOutModalOpen.set(true)">
+        <app-bz-icon name="logout" [size]="16" />
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="adm-main">
+    <header class="adm-topbar">
+      <div class="adm-top-left">
+        <button
+          type="button"
+          class="adm-menu-btn"
+          (click)="mobileOpen.set(!mobileOpen())"
+          aria-label="Toggle navigation menu"
+        >
+          <app-bz-icon name="menu" [size]="18" />
+        </button>
+        <span class="ap-badge ap-badge--blue">
+          <app-bz-icon name="lock" [size]="13" />
+          <span>MFA Protected Console</span>
+        </span>
+      </div>
+
+      <div class="adm-top-right">
+        @if (loadingService.isLoading()) {
+          <span class="adm-loading-pill" aria-live="polite">Syncing…</span>
+        }
+        <div class="adm-profile-wrap" (click)="$event.stopPropagation()">
+          <button type="button" class="adm-profile-trigger" (click)="toggleProfileMenu($event)">
+            <span class="adm-top-avatar">{{ sessionService.adminInitials() }}</span>
+            <span class="adm-top-user">
+              <strong>{{ adminDisplayName() }}</strong>
+              <small>Platform Admin</small>
+            </span>
+            <span class="adm-caret" aria-hidden="true">&#9662;</span>
+          </button>
+
+          @if (profileMenuOpen()) {
+            <div class="adm-profile-dropdown">
+              <button type="button" class="adm-drop-item" (click)="navigateToProfile()">
+                <app-bz-icon name="user" [size]="15" />
+                <span>My Profile</span>
+              </button>
+              <button
+                type="button"
+                class="adm-drop-item adm-drop-danger"
+                (click)="profileMenuOpen.set(false); signOutModalOpen.set(true)"
+              >
+                <app-bz-icon name="logout" [size]="15" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="adm-content">
+      <div class="adm-container">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>
+
+@if (signOutModalOpen()) {
+  <app-confirm-modal
+    title="Confirm Sign Out"
+    message="Are you sure you want to terminate your administrative console session? Active MFA verification will be cleared."
+    confirmLabel="Sign Out"
+    tone="danger"
+    (confirm)="confirmSignOut()"
+    (cancel)="signOutModalOpen.set(false)"
+  />
+}

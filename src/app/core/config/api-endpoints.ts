@@ -1,0 +1,49 @@
+/**
+ * Registered API v2.4 endpoint anchors consumed by Platform Admin Angular.
+ * Note: Per api_contract_index.md & Admin_API_Gap_Register.csv, only select flows
+ * are fully typed in OpenAPI v2.4; remaining DTOs must be frozen per feature with Dev1/Dev2.
+ */
+export const ADMIN_API_BASE_PATH = '/v1';
+
+export const ADMIN_API_ENDPOINTS = {
+  auth: {
+    signIn: `${ADMIN_API_BASE_PATH}/auth/sign-in`,
+    mfaVerify: `${ADMIN_API_BASE_PATH}/auth/mfa/verify`,
+    refreshSession: `${ADMIN_API_BASE_PATH}/auth/session/refresh`,
+    signOut: `${ADMIN_API_BASE_PATH}/auth/sign-out`,
+    recoveryStart: `${ADMIN_API_BASE_PATH}/auth/recovery/start`,
+    recoveryComplete: `${ADMIN_API_BASE_PATH}/auth/recovery/complete`,
+    me: `${ADMIN_API_BASE_PATH}/me`,
+    sessions: `${ADMIN_API_BASE_PATH}/me/sessions`,
+  },
+  governance: {
+    dashboard: `${ADMIN_API_BASE_PATH}/admin/dashboard`,
+    users: `${ADMIN_API_BASE_PATH}/admin/users`,
+    userById: (userId: string) => `${ADMIN_API_BASE_PATH}/admin/users/${encodeURIComponent(userId)}`,
+    restrictUser: (userId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/users/${encodeURIComponent(userId)}/restrict`,
+    reactivateUser: (userId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/users/${encodeURIComponent(userId)}/reactivate`,
+    organisations: `${ADMIN_API_BASE_PATH}/admin/organisations`,
+    verificationQueue: `${ADMIN_API_BASE_PATH}/admin/verification-queue`,
+    verificationSubmissions: `${ADMIN_API_BASE_PATH}/admin/verification-submissions`,
+    verificationSubmissionById: (submissionId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/verification-submissions/${encodeURIComponent(submissionId)}`,
+    verificationDecision: (submissionId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/verification-submissions/${encodeURIComponent(submissionId)}/decision`,
+    projects: `${ADMIN_API_BASE_PATH}/admin/projects`,
+    projectById: (projectId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/projects/${encodeURIComponent(projectId)}`,
+    announcements: `${ADMIN_API_BASE_PATH}/admin/announcements`,
+    publishAnnouncement: (announcementId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/announcements/${encodeURIComponent(announcementId)}/publish`,
+    announcementDelivery: (announcementId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/announcements/${encodeURIComponent(announcementId)}/delivery`,
+    auditLogs: `${ADMIN_API_BASE_PATH}/admin/audit-logs`,
+    auditLogById: (auditEventId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/audit-logs/${encodeURIComponent(auditEventId)}`,
+    notificationTemplates: `${ADMIN_API_BASE_PATH}/admin/notification-templates`,
+    policies: `${ADMIN_API_BASE_PATH}/admin/policies`,
+    settings: `${ADMIN_API_BASE_PATH}/admin/settings`,
+  },
+} as const;

@@ -1,0 +1,76 @@
+/* ==========================================================================
+   BuildZync Platform Admin — Design Tokens (SCSS + CSS Custom Properties)
+   Aligned with BuildZync Brand Palette & Admin Handover v2.1 (§15)
+   ========================================================================== */
+
+:root {
+  /* Brand Primary Accent */
+  --bz-orange: #FF7A00;
+  --bz-orange-hover: #EA6C00;
+  --bz-orange-cta: #EA580C;
+  --bz-orange-soft: #FFF4E8;
+  --bz-orange-border: #FED7AA;
+
+  /* Deep Navy Governance Chrome */
+  --bz-navy: #0B132B;
+  --bz-navy-dark: #070D1E;
+  --bz-navy-mid: #0F172A;
+  --bz-sidebar: #091124;
+  --bz-navy-soft: #F1F5F9;
+
+  /* Semantic & Status Accents */
+  --bz-emerald: #10B981;
+  --bz-emerald-soft: #ECFDF5;
+  --bz-emerald-border: #A7F3D0;
+
+  --bz-amber: #F59E0B;
+  --bz-amber-soft: #FFFBEB;
+  --bz-amber-border: #FDE68A;
+
+  --bz-red: #EF4444;
+  --bz-red-dark: #DC2626;
+  --bz-red-soft: #FEF2F2;
+  --bz-red-border: #FCA5A5;
+
+  --bz-blue: #00A8FF;
+  --bz-blue-dark: #0284C7;
+  --bz-blue-soft: #F0F9FF;
+  --bz-blue-border: #BAE6FD;
+
+  --bz-purple: #8B5CF6;
+  --bz-purple-soft: #F5F3FF;
+  --bz-purple-border: #DDD6FE;
+
+  --bz-slate: #64748B;
+  --bz-slate-soft: #F8FAFC;
+  --bz-slate-border: #E2E8F0;
+
+  /* Surfaces & Typography */
+  --bz-bg: #F4F7FB;
+  --bz-surface: #FFFFFF;
+  --bz-surface-glass: rgba(255, 255, 255, 0.94);
+  --bz-surface-muted: #F8FAFC;
+  --bz-border: #E2E8F0;
+  --bz-border-strong: #CBD5E1;
+
+  --bz-text: #0F172A;
+  --bz-text-secondary: #475569;
+  --bz-text-muted: #64748B;
+
+  /* Shape & Elevation */
+  --bz-radius-sm: 8px;
+  --bz-radius-md: 12px;
+  --bz-radius-lg: 16px;
+  --bz-radius-pill: 999px;
+
+  --bz-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --bz-shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --bz-shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.09);
+
+  /* Typography & Accessibility */
+  --bz-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --bz-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --bz-touch-min: 44px;
+  --bz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bz-sidebar-width: 248px;
+}

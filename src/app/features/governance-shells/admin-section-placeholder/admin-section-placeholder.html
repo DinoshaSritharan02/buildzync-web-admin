@@ -1,0 +1,22 @@
+<div class="adm-sec-head">
+  <div>
+    <div class="ap-breadcrumb">{{ section().breadcrumb }}</div>
+    <h1 class="ap-page-title">{{ section().title }}</h1>
+    <p class="ap-page-subtitle">{{ section().subtitle }}</p>
+  </div>
+  <span class="ap-badge ap-badge--purple">{{ section().screenId }} · {{ section().milestoneRef }} Shell</span>
+</div>
+
+<div class="ap-banner ap-banner--amber adm-sec-banner">
+  <app-bz-icon name="lock" [size]="18" />
+  <div>{{ section().privacyNote }}</div>
+</div>
+
+<div class="ap-card">
+  <h2 class="adm-sec-card-title">M0 Foundation Route Registered</h2>
+  <p class="adm-sec-card-copy">
+    This standalone Admin Angular route is protected by <code>adminMfaGuard</code> inside
+    <code>AdminShellComponent</code> and awaits typed Dev2 governance API contracts in
+    {{ section().milestoneRef }}.
+  </p>
+</div>

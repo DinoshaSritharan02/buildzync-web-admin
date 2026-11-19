@@ -1,0 +1,18 @@
+<div class="adm-toast-stack" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div [class]="'adm-toast adm-toast--' + toast.tone">
+      <div class="adm-toast-body">
+        <div class="adm-toast-title">{{ toast.title }}</div>
+        <div class="adm-toast-msg">{{ toast.message }}</div>
+      </div>
+      <button
+        type="button"
+        class="bz-btn bz-btn-ghost bz-btn-sm"
+        aria-label="Dismiss notification"
+        (click)="toastService.dismiss(toast.id)"
+      >
+        <app-bz-icon name="x" [size]="15" />
+      </button>
+    </div>
+  }
+</div>
