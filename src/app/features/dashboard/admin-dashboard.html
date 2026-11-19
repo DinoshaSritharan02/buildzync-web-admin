@@ -1,0 +1,105 @@
+<div class="adm-dash-header">
+  <div>
+    <div class="ap-breadcrumb">Platform Admin &gt; Dashboard</div>
+    <h1 class="ap-page-title">Platform Dashboard</h1>
+    <p class="ap-page-subtitle">
+      Governance overview, account totals, and contractor verification backlog across BuildZync.
+    </p>
+  </div>
+
+  <div class="adm-dash-controls">
+    <label class="bz-label" for="adm-period-select">Reporting Window</label>
+    <select
+      id="adm-period-select"
+      class="bz-select"
+      [ngModel]="period()"
+      (ngModelChange)="onPeriodChange($event)"
+    >
+      <option value="30d">Last 30 Days</option>
+      <option value="90d">Last 90 Days</option>
+      <option value="all">All Time</option>
+    </select>
+  </div>
+</div>
+
+<div class="ap-banner ap-banner--blue adm-dash-banner">
+  <app-bz-icon name="shield" [size]="18" />
+  <div>
+    <strong>Metadata-Only Governance Projection (ADM-PRIV-01):</strong> Private project contract
+    values, contractor cost plans, site chats, bank slips, and Company AI Vault records are
+    excluded from Admin views by default.
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="ap-card adm-loading-box" aria-live="polite">
+    <span>Loading platform governance metrics…</span>
+  </div>
+} @else if (errorMsg()) {
+  <app-empty-state
+    title="Dashboard metrics unavailable"
+    [message]="errorMsg()"
+    icon="alert"
+    actionLabel="Retry"
+    (action)="loadDashboard()"
+  />
+} @else if (summary(); as data) {
+  <section class="ap-kpi-grid" aria-label="Platform Governance KPIs">
+    <app-kpi-card
+      label="Total Non-Admin Users"
+      [value]="data.totalNonAdminUsers"
+      subtitle="Owners, Contractor PMs &amp; Staff"
+      icon="users"
+      tone="blue"
+      [growthText]="'+' + data.userGrowthPercent + '%'"
+      routeLink="/admin/users"
+    />
+    <app-kpi-card
+      label="Projects (Metadata)"
+      [value]="data.totalProjectsCount"
+      subtitle="Lifecycle &amp; district oversight only"
+      icon="briefcase"
+      tone="blue"
+      [growthText]="'+' + data.projectGrowthPercent + '%'"
+      routeLink="/admin/projects"
+    />
+    <app-kpi-card
+      label="Pending Verification"
+      [value]="data.pendingVerificationCount"
+      subtitle="Needs BRN / CIDA admin review"
+      icon="shield"
+      tone="orange"
+      routeLink="/admin/verification"
+    />
+  </section>
+
+  <section class="ap-card adm-dist-card" aria-label="Platform User Distribution">
+    <div class="adm-dist-head">
+      <h2>User Category Distribution</h2>
+      <span class="ap-badge ap-badge--slate">Window: {{ data.period }}</span>
+    </div>
+
+    @if (data.roleDistribution.length === 0) {
+      <p class="adm-muted">No user category distribution rows available for this timeframe.</p>
+    } @else {
+      <div class="adm-dist-list">
+        @for (row of data.roleDistribution; track row.roleLabel) {
+          <div class="adm-dist-row">
+            <div class="adm-dist-meta">
+              <span class="adm-dist-dot" [style.background]="row.colorToken"></span>
+              <span class="adm-dist-label">{{ row.roleLabel }}</span>
+              <span class="adm-dist-count">{{ row.count }} ({{ row.percentage }}%)</span>
+            </div>
+            <div class="adm-dist-track">
+              <div
+                class="adm-dist-fill"
+                [style.width.%]="row.percentage"
+                [style.background]="row.colorToken"
+              ></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}

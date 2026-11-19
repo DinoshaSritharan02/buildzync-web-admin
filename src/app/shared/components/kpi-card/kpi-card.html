@@ -1,0 +1,33 @@
+@if (routeLink(); as target) {
+  <a [routerLink]="target" class="ap-card ap-kpi-cell ap-kpi-cell--clickable">
+    <div class="ap-kpi-head">
+      <span [class]="'ap-kpi-icon ap-kpi-icon--' + tone()">
+        <app-bz-icon [name]="icon()" [size]="20" />
+      </span>
+      @if (growthText()) {
+        <span class="ap-kpi-growth">{{ growthText() }}</span>
+      }
+    </div>
+    <div class="ap-kpi-value">{{ value() }}</div>
+    <div class="ap-kpi-label">{{ label() }}</div>
+    @if (subtitle()) {
+      <div class="ap-kpi-sub">{{ subtitle() }}</div>
+    }
+  </a>
+} @else {
+  <div class="ap-card ap-kpi-cell">
+    <div class="ap-kpi-head">
+      <span [class]="'ap-kpi-icon ap-kpi-icon--' + tone()">
+        <app-bz-icon [name]="icon()" [size]="20" />
+      </span>
+      @if (growthText()) {
+        <span class="ap-kpi-growth">{{ growthText() }}</span>
+      }
+    </div>
+    <div class="ap-kpi-value">{{ value() }}</div>
+    <div class="ap-kpi-label">{{ label() }}</div>
+    @if (subtitle()) {
+      <div class="ap-kpi-sub">{{ subtitle() }}</div>
+    }
+  </div>
+}

@@ -1,0 +1,45 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ADMIN_API_ENDPOINTS } from '../config/api-endpoints';
+import {
+  AdminCredentialsRequest,
+  AdminMfaChallenge,
+  AdminMfaVerifyRequest,
+  AdminRecoveryCompleteRequest,
+  AdminRecoveryStartRequest,
+  AdminSessionContext,
+} from '../models/admin-auth.model';
+import { AdminAuthGateway } from '../ports/admin-auth.port';
+
+@Injectable()
+export class HttpAdminAuthAdapter implements AdminAuthGateway {
+  private readonly http = inject(HttpClient);
+
+  signIn(request: AdminCredentialsRequest): Observable<AdminMfaChallenge> {
+    return this.http.post<AdminMfaChallenge>(ADMIN_API_ENDPOINTS.auth.signIn, request);
+  }
+
+  verifyMfa(request: AdminMfaVerifyRequest): Observable<AdminSessionContext> {
+    return this.http.post<AdminSessionContext>(ADMIN_API_ENDPOINTS.auth.mfaVerify, request);
+  }
+
+  resendMfaChallenge(challengeId: string): Observable<AdminMfaChallenge> {
+    return this.http.post<AdminMfaChallenge>(ADMIN_API_ENDPOINTS.auth.mfaVerify, {
+      challengeId,
+      action: 'resend',
+    });
+  }
+
+  startRecovery(request: AdminRecoveryStartRequest): Observable<void> {
+    return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryStart, request);
+  }
+
+  completeRecovery(request: AdminRecoveryCompleteRequest): Observable<void> {
+    return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryComplete, request);
+  }
+
+  signOut(): Observable<void> {
+    return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.signOut, {});
+  }
+}

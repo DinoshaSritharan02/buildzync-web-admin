@@ -1,0 +1,26 @@
+import { TestBed } from '@angular/core/testing';
+import { StatusBadgeComponent } from './status-badge';
+
+describe('StatusBadgeComponent', () => {
+  it('applies green tone for Verified and red tone for Suspended', () => {
+    TestBed.configureTestingModule({ imports: [StatusBadgeComponent] });
+    const fixture = TestBed.createComponent(StatusBadgeComponent);
+
+    fixture.componentRef.setInput('status', 'Verified');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ap-badge--green')).toBeTruthy();
+
+    fixture.componentRef.setInput('status', 'Suspended');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ap-badge--red')).toBeTruthy();
+  });
+
+  it('applies purple tone for Appealed verification cases', () => {
+    TestBed.configureTestingModule({ imports: [StatusBadgeComponent] });
+    const fixture = TestBed.createComponent(StatusBadgeComponent);
+
+    fixture.componentRef.setInput('status', 'Appealed');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ap-badge--purple')).toBeTruthy();
+  });
+});

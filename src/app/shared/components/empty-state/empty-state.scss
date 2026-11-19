@@ -1,0 +1,33 @@
+.adm-empty {
+  text-align: center;
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm-empty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--bz-navy-soft);
+  color: var(--bz-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-empty-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--bz-text);
+}
+
+.adm-empty-msg {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13px;
+  color: var(--bz-text-secondary);
+}

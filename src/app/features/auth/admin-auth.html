@@ -1,0 +1,204 @@
+<div class="adm-auth-shell">
+  <section class="adm-auth-left">
+    <div class="adm-auth-brand">
+      <span class="adm-auth-logo">BZ</span>
+      <div>
+        <strong>BuildZync</strong>
+        <span>PLATFORM GOVERNANCE</span>
+      </div>
+    </div>
+
+    <div class="adm-auth-hero">
+      <span class="ap-badge ap-badge--amber">
+        <app-bz-icon name="shield" [size]="13" />
+        <span>Isolated Admin Portal</span>
+      </span>
+      <h1>Sri Lanka Construction Governance &amp; Compliance Console</h1>
+      <p>
+        Verify CIDA/BRN contractor registrations, govern account states, and inspect redacted audit
+        trails under strict tenant privacy isolation.
+      </p>
+    </div>
+
+    <ul class="adm-auth-guarantees">
+      <li>
+        <app-bz-icon name="lock" [size]="16" />
+        <span>Mandatory credential + server-verified MFA (no social login)</span>
+      </li>
+      <li>
+        <app-bz-icon name="shield" [size]="16" />
+        <span>No default access to private project budgets, chats, or AI Vaults</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="adm-auth-right">
+    <div class="ap-card adm-auth-card">
+      @if (errorBanner()) {
+        <div class="ap-banner ap-banner--red adm-auth-alert" role="alert">
+          <app-bz-icon name="alert" [size]="18" />
+          <div>{{ errorBanner() }}</div>
+        </div>
+      }
+
+      @if (infoBanner()) {
+        <div class="ap-banner ap-banner--blue adm-auth-alert" role="status">
+          <app-bz-icon name="info" [size]="18" />
+          <div>{{ infoBanner() }}</div>
+        </div>
+      }
+
+      @switch (step()) {
+        @case ('credentials') {
+          <h2 class="adm-auth-heading">Platform Admin Sign In</h2>
+          <p class="adm-auth-copy">
+            Sign in with your provisioned administrator credentials to initiate MFA verification.
+          </p>
+
+          <form [formGroup]="credentialsForm" (ngSubmit)="submitCredentials()">
+            <div class="bz-field">
+              <label class="bz-label" for="adm-email">
+                Administrator Email <span class="req">*</span>
+              </label>
+              <input
+                id="adm-email"
+                type="email"
+                class="bz-input"
+                formControlName="email"
+                placeholder="admin@buildzync.lk"
+                autocomplete="username"
+              />
+            </div>
+
+            <div class="bz-field">
+              <label class="bz-label" for="adm-password">
+                Password <span class="req">*</span>
+              </label>
+              <div class="adm-pw-row">
+                <input
+                  id="adm-password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  class="bz-input"
+                  formControlName="password"
+                  placeholder="Enter password"
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-secondary bz-btn-sm"
+                  (click)="showPassword.set(!showPassword())"
+                >
+                  {{ showPassword() ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="adm-auth-actions">
+              <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="setStep('forgot')">
+                Forgot password?
+              </button>
+              <button type="submit" class="bz-btn bz-btn-primary" [disabled]="submitting()">
+                {{ submitting() ? 'Verifying…' : 'Sign In to Console' }}
+              </button>
+            </div>
+          </form>
+        }
+
+        @case ('mfa') {
+          <h2 class="adm-auth-heading">Mandatory MFA Verification</h2>
+          <p class="adm-auth-copy">
+            Enter the 6-digit verification code from your authenticator app
+            @if (challenge(); as ch) {
+              for <strong>{{ ch.maskedEmail }}</strong>.
+            }
+          </p>
+
+          <form [formGroup]="mfaForm" (ngSubmit)="submitMfa()">
+            <div class="bz-field">
+              <label class="bz-label" for="adm-mfa-code">
+                6-Digit Authenticator Code <span class="req">*</span>
+              </label>
+              <input
+                id="adm-mfa-code"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                class="bz-input adm-mfa-input"
+                formControlName="code"
+                placeholder="6-digit code"
+                autocomplete="one-time-code"
+              />
+            </div>
+
+            <div class="adm-auth-actions">
+              <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="resendMfa()" [disabled]="submitting()">
+                Resend Challenge
+              </button>
+              <button type="submit" class="bz-btn bz-btn-primary" [disabled]="submitting()">
+                {{ submitting() ? 'Confirming…' : 'Verify & Enter Console' }}
+              </button>
+            </div>
+          </form>
+
+          <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm adm-back-link" (click)="setStep('credentials')">
+            ← Back to credentials
+          </button>
+        }
+
+        @case ('forgot') {
+          <h2 class="adm-auth-heading">Administrator Recovery</h2>
+          <p class="adm-auth-copy">Enter your provisioned administrator email to start recovery.</p>
+
+          <form [formGroup]="forgotForm" (ngSubmit)="submitForgot()">
+            <div class="bz-field">
+              <label class="bz-label" for="adm-reset-email">Email <span class="req">*</span></label>
+              <input id="adm-reset-email" type="email" class="bz-input" formControlName="email" />
+            </div>
+            <div class="adm-auth-actions">
+              <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="setStep('credentials')">
+                Cancel
+              </button>
+              <button type="submit" class="bz-btn bz-btn-primary" [disabled]="submitting()">
+                Send Recovery Instructions
+              </button>
+            </div>
+          </form>
+        }
+
+        @case ('reset-password') {
+          <h2 class="adm-auth-heading">Set New Password</h2>
+          <form [formGroup]="resetForm" (ngSubmit)="submitReset()">
+            <div class="bz-field">
+              <label class="bz-label" for="adm-rec-code">Recovery Code <span class="req">*</span></label>
+              <input id="adm-rec-code" type="text" class="bz-input" formControlName="recoveryCode" />
+            </div>
+            <div class="bz-field">
+              <label class="bz-label" for="adm-new-pw">New Password (min 8 chars) <span class="req">*</span></label>
+              <input id="adm-new-pw" type="password" class="bz-input" formControlName="newPassword" />
+            </div>
+            <div class="bz-field">
+              <label class="bz-label" for="adm-confirm-pw">Confirm Password <span class="req">*</span></label>
+              <input id="adm-confirm-pw" type="password" class="bz-input" formControlName="confirmPassword" />
+            </div>
+            <div class="adm-auth-actions">
+              <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="setStep('credentials')">
+                Cancel
+              </button>
+              <button type="submit" class="bz-btn bz-btn-primary" [disabled]="submitting()">
+                Update Password
+              </button>
+            </div>
+          </form>
+        }
+
+        @case ('reset-success') {
+          <h2 class="adm-auth-heading">Password Updated</h2>
+          <p class="adm-auth-copy">Your administrator password has been reset. Sign in with MFA.</p>
+          <button type="button" class="bz-btn bz-btn-primary" (click)="setStep('credentials')">
+            Return to Sign In
+          </button>
+        }
+      }
+    </div>
+  </section>
+</div>
