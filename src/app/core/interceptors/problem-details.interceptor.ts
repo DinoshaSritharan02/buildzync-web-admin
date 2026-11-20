@@ -2,9 +2,22 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, finalize, throwError } from 'rxjs';
+import { ADMIN_API_ENDPOINTS } from '../config/api-endpoints';
+import { DEFAULT_ADMIN_LANDING_ROUTE, sanitizeAdminReturnUrl } from '../models/admin-auth.model';
 import { ApiProblemError, normalizeProblemDetails } from '../models/problem-details.model';
 import { AdminSessionService } from '../services/admin-session.service';
 import { LoadingStateService } from '../services/loading-state.service';
+
+const PUBLIC_AUTH_URLS: readonly string[] = [
+  ADMIN_API_ENDPOINTS.auth.signIn,
+  ADMIN_API_ENDPOINTS.auth.mfaVerify,
+  ADMIN_API_ENDPOINTS.auth.recoveryStart,
+  ADMIN_API_ENDPOINTS.auth.recoveryComplete,
+];
+
+function isPublicAuthRequest(url: string): boolean {
+  return PUBLIC_AUTH_URLS.some((endpoint) => url.includes(endpoint));
+}
 
 function createCorrelationId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -17,7 +30,7 @@ function createCorrelationId(): string {
  * Shared HTTP interceptor:
  * - Attaches X-Correlation-ID and in-memory bearer token (if present)
  * - Tracks global LoadingStateService
- * - Clears session & redirects on 401
+ * - Clears session & redirects on protected-route 401 (skips public credential/MFA attempts)
  * - Normalizes errors to RFC 9457 ApiProblemError
  */
 export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
@@ -38,11 +51,14 @@ export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse) {
         const problem = normalizeProblemDetails(error.error, error.status || 500);
-        if (error.status === 401) {
+        if (error.status === 401 && !isPublicAuthRequest(req.url)) {
           sessionService.clearSession();
-          void router.navigate(['/admin/auth'], {
-            queryParams: { reason: 'session_expired' },
-          });
+          const safeReturnUrl = sanitizeAdminReturnUrl(router.url);
+          const queryParams: Record<string, string> = { reason: 'session_expired' };
+          if (safeReturnUrl !== DEFAULT_ADMIN_LANDING_ROUTE) {
+            queryParams['returnUrl'] = safeReturnUrl;
+          }
+          void router.navigate(['/admin/auth'], { queryParams });
         }
         return throwError(() => new ApiProblemError(problem));
       }

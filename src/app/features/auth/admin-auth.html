@@ -34,15 +34,30 @@
 
   <section class="adm-auth-right">
     <div class="ap-card adm-auth-card">
+      @if (lockedNotice()) {
+        <div class="ap-banner ap-banner--amber adm-auth-alert" role="alert" aria-live="assertive">
+          <app-bz-icon name="lock" [size]="18" />
+          <div>
+            <strong>Account Access Restricted</strong>
+            <div>{{ lockedNotice() }}</div>
+          </div>
+        </div>
+      }
+
       @if (errorBanner()) {
-        <div class="ap-banner ap-banner--red adm-auth-alert" role="alert">
+        <div class="ap-banner ap-banner--red adm-auth-alert" role="alert" aria-live="assertive">
           <app-bz-icon name="alert" [size]="18" />
-          <div>{{ errorBanner() }}</div>
+          <div>
+            {{ errorBanner() }}
+            @if (isThrottled()) {
+              <span> (Retry available in {{ retryCooldownSeconds() }}s)</span>
+            }
+          </div>
         </div>
       }
 
       @if (infoBanner()) {
-        <div class="ap-banner ap-banner--blue adm-auth-alert" role="status">
+        <div class="ap-banner ap-banner--blue adm-auth-alert" role="status" aria-live="polite">
           <app-bz-icon name="info" [size]="18" />
           <div>{{ infoBanner() }}</div>
         </div>
@@ -67,7 +82,14 @@
                 formControlName="email"
                 placeholder="admin@buildzync.lk"
                 autocomplete="username"
+                [attr.aria-invalid]="credentialsForm.controls.email.touched && credentialsForm.controls.email.invalid"
+                aria-describedby="adm-email-error"
               />
+              @if (credentialsForm.controls.email.touched && credentialsForm.controls.email.invalid) {
+                <span id="adm-email-error" class="bz-error-text">
+                  Enter a valid administrator email address.
+                </span>
+              }
             </div>
 
             <div class="bz-field">
@@ -82,23 +104,39 @@
                   formControlName="password"
                   placeholder="Enter password"
                   autocomplete="current-password"
+                  [attr.aria-invalid]="credentialsForm.controls.password.touched && credentialsForm.controls.password.invalid"
+                  aria-describedby="adm-password-error"
                 />
                 <button
                   type="button"
                   class="bz-btn bz-btn-secondary bz-btn-sm"
+                  [attr.aria-pressed]="showPassword()"
                   (click)="showPassword.set(!showPassword())"
                 >
                   {{ showPassword() ? 'Hide' : 'Show' }}
                 </button>
               </div>
+              @if (credentialsForm.controls.password.touched && credentialsForm.controls.password.invalid) {
+                <span id="adm-password-error" class="bz-error-text">Password is required.</span>
+              }
             </div>
 
             <div class="adm-auth-actions">
               <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="setStep('forgot')">
                 Forgot password?
               </button>
-              <button type="submit" class="bz-btn bz-btn-primary" [disabled]="submitting()">
-                {{ submitting() ? 'Verifying…' : 'Sign In to Console' }}
+              <button
+                type="submit"
+                class="bz-btn bz-btn-primary"
+                [disabled]="submitting() || isThrottled()"
+              >
+                @if (isThrottled()) {
+                  Locked ({{ retryCooldownSeconds() }}s)
+                } @else if (submitting()) {
+                  Verifying…
+                } @else {
+                  Sign In to Console
+                }
               </button>
             </div>
           </form>
@@ -112,6 +150,13 @@
               for <strong>{{ ch.maskedEmail }}</strong>.
             }
           </p>
+
+          @if (challengeExpired()) {
+            <div class="ap-banner ap-banner--amber adm-auth-alert" role="alert">
+              <app-bz-icon name="alert" [size]="18" />
+              <div>This MFA challenge is expired or invalid. Request a refreshed challenge or sign in again.</div>
+            </div>
+          }
 
           <form [formGroup]="mfaForm" (ngSubmit)="submitMfa()">
             <div class="bz-field">
@@ -127,15 +172,41 @@
                 formControlName="code"
                 placeholder="6-digit code"
                 autocomplete="one-time-code"
+                [attr.aria-invalid]="mfaForm.controls.code.touched && mfaForm.controls.code.invalid"
+                aria-describedby="adm-mfa-error"
               />
+              @if (mfaForm.controls.code.touched && mfaForm.controls.code.invalid) {
+                <span id="adm-mfa-error" class="bz-error-text">
+                  Enter a 6-digit numeric authenticator code.
+                </span>
+              }
             </div>
 
             <div class="adm-auth-actions">
-              <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="resendMfa()" [disabled]="submitting()">
-                Resend Challenge
+              <button
+                type="button"
+                class="bz-btn bz-btn-ghost bz-btn-sm"
+                (click)="resendMfa()"
+                [disabled]="!canResendChallenge()"
+              >
+                @if (resendCooldownSeconds() > 0) {
+                  Resend Challenge ({{ resendCooldownSeconds() }}s)
+                } @else {
+                  Resend Challenge
+                }
               </button>
-              <button type="submit" class="bz-btn bz-btn-primary" [disabled]="submitting()">
-                {{ submitting() ? 'Confirming…' : 'Verify & Enter Console' }}
+              <button
+                type="submit"
+                class="bz-btn bz-btn-primary"
+                [disabled]="submitting() || isThrottled()"
+              >
+                @if (isThrottled()) {
+                  Locked ({{ retryCooldownSeconds() }}s)
+                } @else if (submitting()) {
+                  Confirming…
+                } @else {
+                  Verify &amp; Enter Console
+                }
               </button>
             </div>
           </form>
@@ -152,14 +223,27 @@
           <form [formGroup]="forgotForm" (ngSubmit)="submitForgot()">
             <div class="bz-field">
               <label class="bz-label" for="adm-reset-email">Email <span class="req">*</span></label>
-              <input id="adm-reset-email" type="email" class="bz-input" formControlName="email" />
+              <input
+                id="adm-reset-email"
+                type="email"
+                class="bz-input"
+                formControlName="email"
+                autocomplete="email"
+                [attr.aria-invalid]="forgotForm.controls.email.touched && forgotForm.controls.email.invalid"
+                aria-describedby="adm-reset-email-error"
+              />
+              @if (forgotForm.controls.email.touched && forgotForm.controls.email.invalid) {
+                <span id="adm-reset-email-error" class="bz-error-text">
+                  Enter a valid administrator email address.
+                </span>
+              }
             </div>
             <div class="adm-auth-actions">
               <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="setStep('credentials')">
                 Cancel
               </button>
               <button type="submit" class="bz-btn bz-btn-primary" [disabled]="submitting()">
-                Send Recovery Instructions
+                {{ submitting() ? 'Sending…' : 'Send Recovery Instructions' }}
               </button>
             </div>
           </form>
@@ -170,22 +254,61 @@
           <form [formGroup]="resetForm" (ngSubmit)="submitReset()">
             <div class="bz-field">
               <label class="bz-label" for="adm-rec-code">Recovery Code <span class="req">*</span></label>
-              <input id="adm-rec-code" type="text" class="bz-input" formControlName="recoveryCode" />
+              <input
+                id="adm-rec-code"
+                type="text"
+                class="bz-input"
+                formControlName="recoveryCode"
+                autocomplete="one-time-code"
+                [attr.aria-invalid]="resetForm.controls.recoveryCode.touched && resetForm.controls.recoveryCode.invalid"
+                aria-describedby="adm-rec-code-error"
+              />
+              @if (resetForm.controls.recoveryCode.touched && resetForm.controls.recoveryCode.invalid) {
+                <span id="adm-rec-code-error" class="bz-error-text">
+                  Enter the recovery code (at least 6 characters).
+                </span>
+              }
             </div>
             <div class="bz-field">
-              <label class="bz-label" for="adm-new-pw">New Password (min 8 chars) <span class="req">*</span></label>
-              <input id="adm-new-pw" type="password" class="bz-input" formControlName="newPassword" />
+              <label class="bz-label" for="adm-new-pw">
+                New Password (8+ chars, letters &amp; numbers) <span class="req">*</span>
+              </label>
+              <input
+                id="adm-new-pw"
+                type="password"
+                class="bz-input"
+                formControlName="newPassword"
+                autocomplete="new-password"
+                [attr.aria-invalid]="resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid"
+                aria-describedby="adm-new-pw-error"
+              />
+              @if (resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid) {
+                <span id="adm-new-pw-error" class="bz-error-text">
+                  Use at least 8 characters with both letters and numbers.
+                </span>
+              }
             </div>
             <div class="bz-field">
               <label class="bz-label" for="adm-confirm-pw">Confirm Password <span class="req">*</span></label>
-              <input id="adm-confirm-pw" type="password" class="bz-input" formControlName="confirmPassword" />
+              <input
+                id="adm-confirm-pw"
+                type="password"
+                class="bz-input"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                [attr.aria-invalid]="resetForm.controls.confirmPassword.touched && resetForm.controls.confirmPassword.invalid"
+                aria-describedby="adm-confirm-pw-error"
+              />
+              @if (resetForm.controls.confirmPassword.touched && resetForm.controls.confirmPassword.invalid) {
+                <span id="adm-confirm-pw-error" class="bz-error-text">Confirm your new password.</span>
+              }
             </div>
             <div class="adm-auth-actions">
               <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="setStep('credentials')">
                 Cancel
               </button>
               <button type="submit" class="bz-btn bz-btn-primary" [disabled]="submitting()">
-                Update Password
+                {{ submitting() ? 'Updating…' : 'Update Password' }}
               </button>
             </div>
           </form>

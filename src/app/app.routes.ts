@@ -18,6 +18,7 @@ export const routes: Routes = [
     path: 'admin',
     component: AdminShellComponent,
     canActivate: [adminMfaGuard],
+    canActivateChild: [adminMfaGuard],
     children: [
       {
         path: '',
