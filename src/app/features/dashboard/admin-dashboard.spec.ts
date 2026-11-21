@@ -76,4 +76,58 @@ describe('AdminDashboardComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Verified Admin MFA session required.');
   });
+
+  it('retries loading dashboard metrics when clicking Retry after an error', () => {
+    let attempts = 0;
+    const retryGateway = {
+      getDashboardSummary: () => {
+        attempts += 1;
+        if (attempts === 1) {
+          return throwError(
+            () =>
+              new ApiProblemError({
+                type: 'https://buildzync.example/problems/server-error',
+                title: 'Server error',
+                status: 500,
+                detail: 'Temporary governance outage.',
+              }),
+          );
+        }
+        return of({
+          period: '30d' as const,
+          totalNonAdminUsers: 72,
+          totalProjectsCount: 21,
+          pendingVerificationCount: 4,
+          unreadNotificationsCount: 2,
+          userGrowthPercent: 10,
+          projectGrowthPercent: 6,
+          roleDistribution: [],
+        });
+      },
+      getUsers: () => of([]),
+      getProjectsMetadata: () => of([]),
+      getVerificationQueue: () => of([]),
+      getAuditLogs: () => of([]),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [AdminDashboardComponent],
+      providers: [provideRouter([]), { provide: ADMIN_GOVERNANCE_GATEWAY, useValue: retryGateway }],
+    });
+
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Temporary governance outage.');
+    const retryBtn = fixture.nativeElement.querySelector(
+      'app-empty-state button',
+    ) as HTMLButtonElement;
+    expect(retryBtn).toBeTruthy();
+
+    retryBtn.click();
+    fixture.detectChanges();
+
+    expect(attempts).toBe(2);
+    expect(fixture.nativeElement.textContent).toContain('72');
+  });
 });

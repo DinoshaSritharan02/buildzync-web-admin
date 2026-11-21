@@ -17,6 +17,10 @@ export const ADMIN_API_ENDPOINTS = {
     sessions: `${ADMIN_API_BASE_PATH}/me/sessions`,
   },
   governance: {
+    /**
+     * Provisional API v2.4 anchor (GAP-ADM-01 P1): register notes `month`;
+     * `30d` / `90d` / `all` period filtering requires Dev2 contract freeze.
+     */
     dashboard: `${ADMIN_API_BASE_PATH}/admin/dashboard`,
     users: `${ADMIN_API_BASE_PATH}/admin/users`,
     userById: (userId: string) => `${ADMIN_API_BASE_PATH}/admin/users/${encodeURIComponent(userId)}`,
@@ -25,6 +29,11 @@ export const ADMIN_API_ENDPOINTS = {
     reactivateUser: (userId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/users/${encodeURIComponent(userId)}/reactivate`,
     organisations: `${ADMIN_API_BASE_PATH}/admin/organisations`,
+    /**
+     * Provisional verification list split (`api_contract_index.md` §3 lists `/verification-queue`,
+     * while `Admin_API_Gap_Register.csv` GAP-ADM-04/06 cites `/verification-submissions`);
+     * exact queue vs submissions contract remains pending Dev2 freeze.
+     */
     verificationQueue: `${ADMIN_API_BASE_PATH}/admin/verification-queue`,
     verificationSubmissions: `${ADMIN_API_BASE_PATH}/admin/verification-submissions`,
     verificationSubmissionById: (submissionId: string) =>

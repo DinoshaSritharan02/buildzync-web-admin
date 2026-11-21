@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Injectable, InjectionToken, inject, isDevMode } from '@angular/core';
+import { Observable, of, throwError } from 'rxjs';
 import {
   AdminDashboardSummary,
   AdminProjectMetadata,
@@ -8,15 +8,30 @@ import {
   DashboardPeriod,
   VerificationQueueSummary,
 } from '../models/admin-governance.model';
+import { ApiProblemError } from '../models/problem-details.model';
 import { AdminGovernanceGateway } from '../ports/admin-governance.port';
+
+export const ADMIN_ALLOW_MOCK_ADAPTERS = new InjectionToken<boolean>(
+  'ADMIN_ALLOW_MOCK_ADAPTERS',
+  {
+    providedIn: 'root',
+    factory: () => isDevMode(),
+  },
+);
 
 /**
  * Synthetic M0/M7 metadata fixtures for isolated UI & unit testing.
  * Strictly obeys ADM-PRIV-01: no contract sums, private contacts, or site diaries.
+ * Fails closed whenever development mode is disabled.
  */
 @Injectable()
 export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
+  private readonly allowMocks = inject(ADMIN_ALLOW_MOCK_ADAPTERS);
+
   getDashboardSummary(period: DashboardPeriod): Observable<AdminDashboardSummary> {
+    if (!this.allowMocks) {
+      return this.mockDisabledError();
+    }
     const multiplier = period === '30d' ? 1 : period === '90d' ? 2 : 3;
     const totalNonAdminUsers = 48 * multiplier;
     return of({
@@ -36,6 +51,9 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   }
 
   getUsers(): Observable<readonly AdminUserSummary[]> {
+    if (!this.allowMocks) {
+      return this.mockDisabledError();
+    }
     return of([
       {
         userId: 'usr-own-101',
@@ -61,6 +79,9 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   }
 
   getProjectsMetadata(): Observable<readonly AdminProjectMetadata[]> {
+    if (!this.allowMocks) {
+      return this.mockDisabledError();
+    }
     return of([
       {
         projectId: 'proj-meta-001',
@@ -77,6 +98,9 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   }
 
   getVerificationQueue(): Observable<readonly VerificationQueueSummary[]> {
+    if (!this.allowMocks) {
+      return this.mockDisabledError();
+    }
     return of([
       {
         submissionId: 'VER-2026-014',
@@ -94,6 +118,9 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   }
 
   getAuditLogs(): Observable<readonly AuditLogSummary[]> {
+    if (!this.allowMocks) {
+      return this.mockDisabledError();
+    }
     return of([
       {
         auditEventId: 'AUD-9001',
@@ -106,5 +133,18 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
         correlationId: 'corr-m0-001',
       },
     ]);
+  }
+
+  private mockDisabledError<T>(): Observable<T> {
+    return throwError(
+      () =>
+        new ApiProblemError({
+          type: 'https://buildzync.example/problems/forbidden',
+          title: 'Mock governance disabled',
+          status: 403,
+          detail: 'Development governance fixtures cannot execute in production builds.',
+          errorCode: 'MOCK_GOVERNANCE_DISABLED',
+        }),
+    );
   }
 }
