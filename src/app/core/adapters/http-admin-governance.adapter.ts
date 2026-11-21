@@ -16,6 +16,10 @@ import { AdminGovernanceGateway } from '../ports/admin-governance.port';
 export class HttpAdminGovernanceAdapter implements AdminGovernanceGateway {
   private readonly http = inject(HttpClient);
 
+  /**
+   * Provisional contract (GAP-ADM-01 P1): `period` query enum (`30d` | `90d` | `all`)
+   * awaits Dev2 backend DTO and route contract freeze before live integration.
+   */
   getDashboardSummary(period: DashboardPeriod): Observable<AdminDashboardSummary> {
     const params = new HttpParams().set('period', period);
     return this.http.get<AdminDashboardSummary>(ADMIN_API_ENDPOINTS.governance.dashboard, {
@@ -31,6 +35,10 @@ export class HttpAdminGovernanceAdapter implements AdminGovernanceGateway {
     return this.http.get<readonly AdminProjectMetadata[]>(ADMIN_API_ENDPOINTS.governance.projects);
   }
 
+  /**
+   * Provisional contract (GAP-ADM-04/05/06): uses `/v1/admin/verification-submissions` anchor;
+   * reconcile with `/v1/admin/verification-queue` (`api_contract_index.md` §3) on Dev2 freeze.
+   */
   getVerificationQueue(): Observable<readonly VerificationQueueSummary[]> {
     return this.http.get<readonly VerificationQueueSummary[]>(
       ADMIN_API_ENDPOINTS.governance.verificationSubmissions,
