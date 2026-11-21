@@ -112,4 +112,89 @@ describe('problemDetailsInterceptor', () => {
     expect((capturedError as ApiProblemError).problem.errorCode).toBe('MFA_CODE_INVALID');
     httpMock.verify();
   });
+
+  it('normalizes 403, 404, and 500 HTTP failures into ApiProblemError without clearing session', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([problemDetailsInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+
+    const http = TestBed.inject(HttpClient);
+    const httpMock = TestBed.inject(HttpTestingController);
+    const sessionService = TestBed.inject(AdminSessionService);
+    const loadingService = TestBed.inject(LoadingStateService);
+
+    sessionService.setSession({
+      userId: 'adm-1',
+      email: 'admin@buildzync.lk',
+      fullName: 'Governance Admin',
+      role: 'PlatformAdmin',
+      mfaVerified: true,
+      tokenVersion: 1,
+      expiresAtUtc: new Date(Date.now() + 3600_000).toISOString(),
+      accessToken: 'test-token',
+    });
+
+    const cases = [
+      {
+        url: '/v1/admin/projects',
+        status: 403,
+        statusText: 'Forbidden',
+        body: {
+          type: 'https://buildzync.example/problems/forbidden',
+          title: 'Access denied',
+          status: 403,
+          detail: 'Private contract sums are restricted.',
+          errorCode: 'ADMIN_PRIVACY_DENIED',
+        },
+        expectedTitle: 'Access denied',
+        expectedCode: 'ADMIN_PRIVACY_DENIED',
+      },
+      {
+        url: '/v1/admin/projects/missing-id',
+        status: 404,
+        statusText: 'Not Found',
+        body: 'Not found',
+        expectedTitle: 'Resource not found',
+        expectedCode: undefined,
+      },
+      {
+        url: '/v1/admin/dashboard',
+        status: 500,
+        statusText: 'Server Error',
+        body: {
+          status: 500,
+          detail: 'Unexpected database failure.',
+          traceId: 'trace-500',
+        },
+        expectedTitle: 'Server error',
+        expectedCode: undefined,
+      },
+    ];
+
+    for (const tc of cases) {
+      let capturedError: unknown = null;
+      http.get(tc.url).subscribe({
+        error: (err) => {
+          capturedError = err;
+        },
+      });
+
+      const req = httpMock.expectOne(tc.url);
+      req.flush(tc.body, { status: tc.status, statusText: tc.statusText });
+
+      expect(capturedError instanceof ApiProblemError).toBe(true);
+      const problem = (capturedError as ApiProblemError).problem;
+      expect(problem.status).toBe(tc.status);
+      expect(problem.title).toBe(tc.expectedTitle);
+      expect(problem.errorCode).toBe(tc.expectedCode);
+    }
+
+    expect(sessionService.hasPrivilegedAccess()).toBe(true);
+    expect(loadingService.isLoading()).toBe(false);
+    httpMock.verify();
+  });
 });
