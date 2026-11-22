@@ -134,7 +134,6 @@ describe('VerificationDecisionModalComponent', () => {
     fixture.componentRef.setInput('mode', 'Needs Information');
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Request Additional Information');
-    expect(fixture.nativeElement.textContent).toContain('does not suspend or alter platform account state');
 
     const submitBtn = fixture.nativeElement.querySelector(
       '.ap-modal-foot button:last-child',

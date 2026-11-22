@@ -142,7 +142,7 @@ export class MockAdminAuthAdapter implements AdminAuthGateway {
     return of({
       userId: 'usr-adm-dev-01',
       email: this.activeEmail ?? 'admin@buildzync.lk',
-      fullName: 'Platform Governance Admin (Dev Fixture)',
+      fullName: 'Platform Governance Admin',
       role: 'PlatformAdmin',
       mfaVerified: true,
       tokenVersion: 1,
@@ -202,7 +202,7 @@ export class MockAdminAuthAdapter implements AdminAuthGateway {
     return of({
       userId: 'usr-adm-dev-01',
       email: this.activeEmail,
-      fullName: 'Platform Governance Admin (Dev Fixture)',
+      fullName: 'Platform Governance Admin',
       role: 'PlatformAdmin',
       mfaVerified: true,
       tokenVersion: 1,

@@ -1,68 +1,114 @@
 .adm-auth-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: 1.15fr 1fr;
 }
 
 .adm-auth-left {
-  background: linear-gradient(155deg, var(--bz-navy) 0%, var(--bz-navy-mid) 65%, var(--bz-navy-dark) 100%);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 65% 50% at 20% 25%, rgba(255, 122, 0, 0.12), transparent 70%),
+    linear-gradient(155deg, #070D1E 0%, #0B132B 50%, #0F1D40 100%);
   color: #F8FAFC;
-  padding: 44px 48px;
+  padding: 48px 52px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border-bottom: 4px solid var(--bz-orange);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
 }
 
 .adm-auth-brand {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 12px;
-
-  strong {
-    display: block;
-    font-size: 18px;
-  }
-
-  span {
-    display: block;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    color: #94A3B8;
-    font-weight: 700;
-  }
+  gap: 14px;
 }
 
-.adm-auth-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--bz-orange), var(--bz-orange-cta));
+.adm-auth-logo-badge {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  color: #FFFFFF;
+
+  .adm-auth-brand-img {
+    height: 34px;
+    width: auto;
+    max-width: 54px;
+    object-fit: contain;
+    display: block;
+  }
+}
+
+.adm-auth-brand-copy {
+  display: flex;
+  flex-direction: column;
+
+  .adm-auth-brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFF;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .adm-auth-brand-sub {
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+    color: #94A3B8;
+    font-weight: 700;
+    margin-top: 2px;
+  }
 }
 
 .adm-auth-hero {
-  max-width: 480px;
+  position: relative;
+  z-index: 2;
+  max-width: 520px;
+  margin: 32px 0;
+
+  .adm-hero-badge-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
 
   h1 {
-    margin: 14px 0 12px;
+    margin: 0 0 14px;
     font-size: 30px;
-    line-height: 1.2;
+    line-height: 1.25;
     font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #FFF;
   }
 
   p {
     margin: 0;
     color: #CBD5E1;
     font-size: 14px;
+    line-height: 1.55;
   }
 }
 
 .adm-auth-guarantees {
+  position: relative;
+  z-index: 2;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -70,54 +116,158 @@
   flex-direction: column;
   gap: 10px;
 
-  li {
+  .adm-guarantee-card {
     display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: var(--bz-radius-md);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 122, 0, 0.3);
+    }
+  }
+
+  .adm-guarantee-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: rgba(255, 122, 0, 0.16);
+    color: var(--bz-orange);
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    font-size: 12.5px;
-    color: #CBD5E1;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .adm-guarantee-text {
+    display: flex;
+    flex-direction: column;
+
+    strong { font-size: 12.5px; font-weight: 700; color: #F8FAFC; }
+    span { font-size: 11.5px; color: #94A3B8; line-height: 1.4; }
+  }
+}
+
+.adm-auth-left-footer {
+  position: relative;
+  z-index: 2;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  .adm-auth-compliance-tag {
+    font-size: 11px;
+    color: #64748B;
+    font-weight: 600;
   }
 }
 
 .adm-auth-right {
-  background: var(--bz-surface-muted);
+  background: radial-gradient(circle at 50% 10%, rgba(255, 122, 0, 0.04), transparent 50%), #F4F7FB;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px;
+  padding: 32px 24px;
+}
+
+.adm-auth-mobile-header {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  .adm-mobile-logo-wrap {
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--bz-navy);
+
+    .adm-mobile-logo-img { height: 26px; width: auto; max-width: 42px; display: block; }
+  }
+
+  strong { display: block; font-size: 16px; font-weight: 800; color: var(--bz-text); }
+  span { display: block; font-size: 11px; color: var(--bz-text-muted); }
 }
 
 .adm-auth-card {
+  position: relative;
   width: min(440px, 100%);
-  padding: 28px;
+  padding: 28px 28px 22px;
+  background: #FFF;
+  border: 1px solid var(--bz-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
 }
 
-.adm-auth-alert {
+.adm-card-top-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--bz-orange), var(--bz-orange-cta), #F59E0B);
+}
+
+.adm-card-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 16px;
 }
+
+.adm-card-scope-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--bz-radius-pill);
+  background: var(--bz-slate-soft);
+  border: 1px solid var(--bz-border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bz-text-secondary);
+}
+
+.adm-card-version {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bz-text-muted);
+  font-family: var(--bz-font-mono);
+}
+
+.adm-auth-alert { margin-bottom: 16px; }
 
 .adm-auth-heading {
   margin: 0 0 6px;
   font-size: 20px;
   font-weight: 800;
+  color: var(--bz-text);
+  letter-spacing: -0.01em;
 }
 
 .adm-auth-copy {
   margin: 0 0 18px;
   font-size: 13px;
+  line-height: 1.5;
   color: var(--bz-text-secondary);
 }
 
-.adm-pw-row {
-  display: flex;
-  gap: 8px;
-}
+.adm-pw-row { display: flex; gap: 8px; }
 
 .adm-mfa-input {
   font-family: var(--bz-font-mono);
-  font-size: 18px;
-  letter-spacing: 0.25em;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.35em;
   text-align: center;
+  height: 46px;
+  background: #F8FAFC;
+  border-radius: 10px;
 }
 
 .adm-auth-actions {
@@ -125,19 +275,30 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .adm-back-link {
   margin-top: 12px;
+  width: 100%;
+  justify-content: center;
+}
+
+.adm-card-security-footer {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bz-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--bz-text-muted);
 }
 
 @media (max-width: 960px) {
-  .adm-auth-shell {
-    grid-template-columns: 1fr;
-  }
-
-  .adm-auth-left {
-    display: none;
-  }
+  .adm-auth-shell { grid-template-columns: 1fr; }
+  .adm-auth-left { display: none; }
+  .adm-auth-mobile-header { display: flex; }
+  .adm-auth-right { padding: 24px 16px; }
 }

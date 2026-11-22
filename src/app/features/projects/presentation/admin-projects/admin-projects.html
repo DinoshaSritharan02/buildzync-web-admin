@@ -24,16 +24,6 @@
     }
   </header>
 
-  <div class="ap-banner ap-banner--blue apr-gap">
-    <app-bz-icon name="lock" [size]="17" />
-    <span>
-      <strong>Read-Only Metadata Projection (ADM-PRIV-01 / GAP-ADM-13):</strong> Contract sums,
-      financial progress, full street plot addresses, Owner contacts, BOQ pricing, worker wages,
-      private chats, bank slips, and Company AI Vaults are omitted by default.
-    </span>
-    <span class="ap-badge ap-badge--blue">Metadata Only</span>
-  </div>
-
   @if (!store.selectedProjectId()) {
     <section class="ap-kpi-strip ap-kpi-strip--4 apr-gap" aria-label="Project lifecycle summary">
       <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('ALL')">
@@ -362,18 +352,10 @@
 
         <aside class="ap-card" aria-label="Monitoring boundaries">
           <h3 class="apr-detail-title apr-gap">Monitoring Permissions</h3>
-          <div class="ap-banner ap-banner--green apr-gap">
-            <span>
-              <strong>Allowed Metadata:</strong> Project ID, code, lifecycle state, district, origin,
-              and permitted organisation references.
-            </span>
-          </div>
-          <div class="ap-banner ap-banner--red apr-gap">
-            <span>
-              <strong>Restricted &amp; Read-Only:</strong> Contract sums, BOQs, variations, claims,
-              bank receipts, wages, chats, and Company AI Vaults are inaccessible. Lifecycle/milestone
-              mutations are disabled.
-            </span>
+          <div class="ap-kv-list">
+            <div class="ap-kv-row"><span>Access Scope</span><strong>Platform Metadata Oversight</strong></div>
+            <div class="ap-kv-row"><span>Commercial / Chat Data</span><strong>Redacted (Zero-Knowledge)</strong></div>
+            <div class="ap-kv-row"><span>Project Mutations</span><strong>Read-Only Mode</strong></div>
           </div>
         </aside>
       </div>

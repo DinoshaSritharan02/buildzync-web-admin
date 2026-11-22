@@ -21,13 +21,6 @@
   </button>
 </div>
 
-<div class="ap-banner ap-banner--blue" style="margin-bottom: 14px;">
-  <app-bz-icon name="lock" [size]="16" />
-  <span>
-    <strong>Immutable Read-Only Ledger:</strong> Audit entries cannot be edited, deleted, or cleared. Secrets, JWTs, MFA codes, and confidential commercial payloads are strictly redacted.
-  </span>
-</div>
-
 @if (store.error()) {
   <div class="ap-banner ap-banner--red" style="margin-bottom: 14px;">
     <app-bz-icon name="alert" [size]="16" />
@@ -278,11 +271,6 @@
       </div>
 
       <div class="ap-modal-body">
-        <div class="ap-banner ap-banner--blue" style="margin-bottom: 12px;">
-          <app-bz-icon name="lock" [size]="15" />
-          <span>{{ detail.redactionNotice }}</span>
-        </div>
-
         <div class="ap-kv-list" style="margin-bottom: 14px;">
           <div class="ap-kv-row"><span>Action Type</span><strong>{{ detail.actionType }}</strong></div>
           <div class="ap-kv-row"><span>Actor</span><strong>{{ detail.actorName }} ({{ detail.actorRole }})</strong></div>

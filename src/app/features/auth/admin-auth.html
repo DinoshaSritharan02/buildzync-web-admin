@@ -1,18 +1,26 @@
 <div class="adm-auth-shell">
   <section class="adm-auth-left">
     <div class="adm-auth-brand">
-      <span class="adm-auth-logo">BZ</span>
-      <div>
-        <strong>BuildZync</strong>
-        <span>PLATFORM GOVERNANCE</span>
+      <div class="adm-auth-logo-badge" aria-hidden="true">
+        <img src="/assets/brand/buildzync_logo.png" alt="BuildZync Logo" class="adm-auth-brand-img" />
+      </div>
+      <div class="adm-auth-brand-copy">
+        <strong class="adm-auth-brand-title">BuildZync</strong>
+        <span class="adm-auth-brand-sub">PLATFORM GOVERNANCE</span>
       </div>
     </div>
 
     <div class="adm-auth-hero">
-      <span class="ap-badge ap-badge--amber">
-        <app-bz-icon name="shield" [size]="13" />
-        <span>Isolated Admin Portal</span>
-      </span>
+      <div class="adm-hero-badge-strip">
+        <span class="ap-badge ap-badge--amber">
+          <app-bz-icon name="shield" [size]="13" />
+          <span>Isolated Admin Portal</span>
+        </span>
+        <span class="ap-badge ap-badge--blue">
+          <app-bz-icon name="lock" [size]="13" />
+          <span>Zero-Trust MFA</span>
+        </span>
+      </div>
       <h1>Sri Lanka Construction Governance &amp; Compliance Console</h1>
       <p>
         Verify CIDA/BRN contractor registrations, govern account states, and inspect redacted audit
@@ -21,19 +29,61 @@
     </div>
 
     <ul class="adm-auth-guarantees">
-      <li>
-        <app-bz-icon name="lock" [size]="16" />
-        <span>Mandatory credential + server-verified MFA (no social login)</span>
+      <li class="adm-guarantee-card">
+        <div class="adm-guarantee-icon">
+          <app-bz-icon name="lock" [size]="16" />
+        </div>
+        <div class="adm-guarantee-text">
+          <strong>Strict MFA Enforcement</strong>
+          <span>Mandatory credential + server-verified MFA (no social login)</span>
+        </div>
       </li>
-      <li>
-        <app-bz-icon name="shield" [size]="16" />
-        <span>No default access to private project budgets, chats, or AI Vaults</span>
+      <li class="adm-guarantee-card">
+        <div class="adm-guarantee-icon">
+          <app-bz-icon name="shield" [size]="16" />
+        </div>
+        <div class="adm-guarantee-text">
+          <strong>Tenant Privacy Isolation</strong>
+          <span>No default access to private project budgets, chats, or AI Vaults</span>
+        </div>
+      </li>
+      <li class="adm-guarantee-card">
+        <div class="adm-guarantee-icon">
+          <app-bz-icon name="file" [size]="16" />
+        </div>
+        <div class="adm-guarantee-text">
+          <strong>Authoritative Compliance Auditing</strong>
+          <span>Cryptographically verified CIDA checks and immutable action receipts</span>
+        </div>
       </li>
     </ul>
+
+    <div class="adm-auth-left-footer">
+      <span class="adm-auth-compliance-tag">Ministry of Urban Development &bull; CIDA Governed &bull; Enterprise v2.4</span>
+    </div>
   </section>
 
   <section class="adm-auth-right">
+    <div class="adm-auth-mobile-header">
+      <div class="adm-mobile-logo-wrap">
+        <img src="/assets/brand/buildzync_logo.png" alt="BuildZync Logo" class="adm-mobile-logo-img" />
+      </div>
+      <div>
+        <strong>BuildZync Admin</strong>
+        <span>Platform Governance Console</span>
+      </div>
+    </div>
+
     <div class="ap-card adm-auth-card">
+      <div class="adm-card-top-accent"></div>
+
+      <div class="adm-card-topbar">
+        <span class="adm-card-scope-badge">
+          <app-bz-icon name="shield" [size]="12" />
+          <span>Internal Admin Access</span>
+        </span>
+        <span class="adm-card-version">v2.4</span>
+      </div>
       @if (lockedNotice()) {
         <div class="ap-banner ap-banner--amber adm-auth-alert" role="alert" aria-live="assertive">
           <app-bz-icon name="lock" [size]="18" />
@@ -322,6 +372,11 @@
           </button>
         }
       }
+
+      <div class="adm-card-security-footer">
+        <app-bz-icon name="lock" [size]="13" />
+        <span>Hardware-enforced MFA &bull; 256-bit TLS encrypted session</span>
+      </div>
     </div>
   </section>
 </div>

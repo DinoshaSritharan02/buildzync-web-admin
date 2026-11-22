@@ -39,14 +39,6 @@
   }
 
   @if (!store.selectedUserId()) {
-    <div class="ap-banner ap-banner--blue au-gap">
-      <app-bz-icon name="lock" [size]="16" />
-      <span>
-        Minimised Admin Directory (ADM-PRIV-01 / ADM-STATE-01): Personal phones, private contacts,
-        and credentials are omitted. Account state stays independent of company verification.
-      </span>
-    </div>
-
     <section class="ap-kpi-strip ap-kpi-strip--6 au-gap" aria-label="User summary counters">
       <button
         type="button"
@@ -390,14 +382,6 @@
         />
       </div>
     } @else if (store.selectedDetail(); as detail) {
-      <div class="ap-banner ap-banner--amber au-gap">
-        <app-bz-icon name="shield" [size]="16" />
-        <span>
-          <strong>ADM-STATE-01 Separation:</strong> Account restriction governs login access only
-          and never automatically verifies or revokes a firm's CIDA/BRN status.
-        </span>
-      </div>
-
       <div class="ap-detail-grid">
         <div class="au-stack">
           <section class="ap-card">

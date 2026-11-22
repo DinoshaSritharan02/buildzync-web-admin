@@ -35,16 +35,6 @@
         </div>
       }
 
-      @if (mode() !== 'Approve') {
-        <div class="ap-banner ap-banner--blue vdm-spacer">
-          <app-bz-icon name="shield" [size]="16" />
-          <span>
-            Updating verification status does <strong>not</strong> suspend or alter platform account
-            state (currently <strong>{{ caseDetail().accountState }}</strong>).
-          </span>
-        </div>
-      }
-
       @if (mode() === 'Approve') {
         <div class="bz-field">
           <label class="bz-label" for="vdm-scope-input">Verified Scope Wording</label>

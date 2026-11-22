@@ -21,13 +21,6 @@
   }
 </div>
 
-<div class="ap-banner ap-banner--blue" style="margin-bottom: 14px;">
-  <app-bz-icon name="shield" [size]="16" />
-  <span>
-    Read alerts and delivery retries do not constitute construction or commercial approvals. External links are blocked.
-  </span>
-</div>
-
 @if (store.error()) {
   <div class="ap-banner ap-banner--red" style="margin-bottom: 14px;">
     <app-bz-icon name="alert" [size]="16" />
@@ -406,12 +399,6 @@
           <div class="ap-kv-label">Mode</div>
           <div class="ap-kv-val">{{ store.annPublishImmediate() ? 'Immediate Publish' : 'Scheduled' }}</div>
         </div>
-        <div class="ap-banner ap-banner--amber">
-          <app-bz-icon name="alert" [size]="16" />
-          <span>
-            Broadcasts are logged with actor identity and cohort metadata; never use announcements to override verification or escrow rules.
-          </span>
-        </div>
       </div>
     </div>
   } @else {
@@ -538,7 +525,6 @@
     [message]="'Target cohort: ' + store.annAudience() + '. Continue publishing/scheduling this announcement?'"
     [confirmLabel]="store.annPublishImmediate() ? 'Confirm Publish' : 'Confirm Schedule'"
     tone="warning"
-    bannerText="Announcements are non-contractual and logged with your PlatformAdmin actor ID."
     (confirm)="store.confirmAnnouncementPublish()"
     (cancel)="store.cancelAnnouncementPublish()"
   />
@@ -551,7 +537,6 @@
     [message]="'Re-queue ' + retryRec.channel + ' transport for ' + retryRec.id.toUpperCase() + ' (' + retryRec.recipientDisplay + ')?'"
     confirmLabel="Queue Retry"
     tone="info"
-    bannerText="Transport retry does not duplicate business records or modify verification decisions."
     (confirm)="store.confirmDeliveryRetry()"
     (cancel)="store.cancelDeliveryRetry()"
   />

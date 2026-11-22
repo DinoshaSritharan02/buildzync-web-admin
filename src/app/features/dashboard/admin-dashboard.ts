@@ -18,7 +18,6 @@ interface ChartCoordinatePoint extends DashboardRegistrationPoint {
   readonly x: number;
   readonly ownerY: number;
   readonly contractorY: number;
-  readonly staffY: number;
 }
 
 interface DonutChartSegment {
@@ -50,7 +49,7 @@ export class AdminDashboardComponent implements OnInit {
   readonly chartScaleMax = computed(() => {
     const pts = this.summary()?.registrationTrends ?? [];
     const maxVal = pts.reduce(
-      (acc, p) => Math.max(acc, p.projectOwners, p.mainContractors, p.contractorStaff),
+      (acc, p) => Math.max(acc, p.projectOwners, p.mainContractors),
       0,
     );
     return Math.max(4, Math.ceil(maxVal / 4) * 4);
@@ -80,7 +79,6 @@ export class AdminDashboardComponent implements OnInit {
       x: pts.length === 1 ? 338 : Math.round(minX + idx * stepX),
       ownerY: toY(pt.projectOwners),
       contractorY: toY(pt.mainContractors),
-      staffY: toY(pt.contractorStaff),
     }));
   });
 
@@ -90,10 +88,6 @@ export class AdminDashboardComponent implements OnInit {
 
   readonly contractorsPath = computed(() =>
     this.buildLinePath(this.trendCoordinates().map((p) => ({ x: p.x, y: p.contractorY }))),
-  );
-
-  readonly staffPath = computed(() =>
-    this.buildLinePath(this.trendCoordinates().map((p) => ({ x: p.x, y: p.staffY }))),
   );
 
   readonly ownersArea = computed(() => {
@@ -113,12 +107,16 @@ export class AdminDashboardComponent implements OnInit {
   });
 
   readonly distributionTotal = computed(() => {
-    const segments = this.summary()?.roleDistribution ?? [];
+    const segments = (this.summary()?.roleDistribution ?? []).filter(
+      (seg) => seg.categoryKey !== 'SiteSupervisor' && seg.roleLabel !== 'Contractor Site Staff',
+    );
     return segments.reduce((sum, seg) => sum + seg.count, 0);
   });
 
   readonly donutSegments = computed<readonly DonutChartSegment[]>(() => {
-    const raw = this.summary()?.roleDistribution ?? [];
+    const raw = (this.summary()?.roleDistribution ?? []).filter(
+      (seg) => seg.categoryKey !== 'SiteSupervisor' && seg.roleLabel !== 'Contractor Site Staff',
+    );
     const total = this.distributionTotal();
     if (total === 0) {
       return [];
@@ -128,10 +126,11 @@ export class AdminDashboardComponent implements OnInit {
 
     return raw.map((seg) => {
       const length = (seg.count / total) * circumference;
+      const percentage = Math.round((seg.count / total) * 100);
       const item: DonutChartSegment = {
         roleLabel: seg.roleLabel,
         count: seg.count,
-        percentage: seg.percentage,
+        percentage,
         colorHex: seg.colorHex,
         dashArray: `${length.toFixed(1)} ${circumference.toFixed(1)}`,
         dashOffset: `${(-offset).toFixed(1)}`,

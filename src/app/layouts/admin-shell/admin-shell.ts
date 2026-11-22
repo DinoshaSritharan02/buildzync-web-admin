@@ -34,9 +34,10 @@ export class AdminShellComponent implements OnInit {
   readonly pendingVerifications = signal(0);
   readonly unreadNotifications = signal(0);
 
-  readonly adminDisplayName = computed(
-    () => this.sessionService.session()?.fullName || 'Platform Admin',
-  );
+  readonly adminDisplayName = computed(() => {
+    const raw = this.sessionService.session()?.fullName || 'Platform Admin';
+    return raw.replace(/\s*\(Dev Fixture\)/gi, '').trim() || 'Platform Admin';
+  });
 
   ngOnInit(): void {
     this.governanceGateway.getDashboardSummary('30d').subscribe({

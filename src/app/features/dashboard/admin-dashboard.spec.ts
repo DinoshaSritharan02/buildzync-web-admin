@@ -48,7 +48,7 @@ describe('AdminDashboardComponent (ADM-SCR-003 / M7-08)', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('48');
-    expect(fixture.nativeElement.textContent).toContain('Metadata-Only Governance Projection');
+    expect(fixture.nativeElement.textContent).toContain('Platform Dashboard');
 
     fixture.componentInstance.onPeriodChange('90d');
     fixture.detectChanges();
@@ -94,7 +94,7 @@ describe('AdminDashboardComponent (ADM-SCR-003 / M7-08)', () => {
     const donutSvg = fixture.nativeElement.querySelector('.adm-donut-svg');
     expect(lineSvg).toBeTruthy();
     expect(donutSvg).toBeTruthy();
-    expect(fixture.nativeElement.querySelectorAll('.adm-donut-legend .adm-leg-row')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.adm-donut-legend .adm-leg-row')).toHaveLength(2);
 
     // Three KPI card deep links route to /admin/users, /admin/projects, /admin/verification
     const links = Array.from(
