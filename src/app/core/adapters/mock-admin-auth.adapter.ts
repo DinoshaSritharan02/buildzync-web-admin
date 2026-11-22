@@ -48,6 +48,32 @@ export class MockAdminAuthAdapter implements AdminAuthGateway {
       );
     }
 
+    if (email === 'locked@buildzync.lk') {
+      return throwError(
+        () =>
+          new ApiProblemError({
+            type: 'https://buildzync.example/problems/account-locked',
+            title: 'Administrator account locked',
+            status: 423,
+            detail: 'This administrator account is locked due to security policy.',
+            errorCode: 'ACCOUNT_LOCKED',
+          }),
+      );
+    }
+
+    if (email === 'throttled@buildzync.lk') {
+      return throwError(
+        () =>
+          new ApiProblemError({
+            type: 'https://buildzync.example/problems/rate-limited',
+            title: 'Too many sign-in attempts',
+            status: 429,
+            detail: 'Too many authentication attempts. Wait 30 seconds before retrying.',
+            errorCode: 'AUTH_THROTTLED',
+          }),
+      );
+    }
+
     if (!email.endsWith('@buildzync.lk') && !email.includes('admin')) {
       return throwError(
         () =>
@@ -137,11 +163,51 @@ export class MockAdminAuthAdapter implements AdminAuthGateway {
       );
     }
     this.activeChallengeId = `${challengeId}-r`;
+    const now = Date.now();
     return of({
       challengeId: this.activeChallengeId,
-      expiresAtUtc: new Date(Date.now() + 5 * 60_000).toISOString(),
+      expiresAtUtc: new Date(now + 5 * 60_000).toISOString(),
       maskedEmail: 'a***@buildzync.lk',
-      resendAvailableAtUtc: new Date(Date.now() + 30_000).toISOString(),
+      resendAvailableAtUtc: new Date(now + 30_000).toISOString(),
+    });
+  }
+
+  refreshSession(): Observable<AdminSessionContext> {
+    if (!isDevMode()) {
+      return throwError(
+        () =>
+          new ApiProblemError({
+            type: 'https://buildzync.example/problems/forbidden',
+            title: 'Mock auth disabled',
+            status: 403,
+            detail: 'Development auth fixtures cannot execute in production builds.',
+            errorCode: 'MOCK_AUTH_DISABLED',
+          }),
+      );
+    }
+
+    if (!this.activeEmail) {
+      return throwError(
+        () =>
+          new ApiProblemError({
+            type: 'https://buildzync.example/problems/unauthorized',
+            title: 'Session expired',
+            status: 401,
+            detail: 'Administrative session expired. Re-authenticate with MFA.',
+            errorCode: 'SESSION_EXPIRED',
+          }),
+      );
+    }
+
+    return of({
+      userId: 'usr-adm-dev-01',
+      email: this.activeEmail,
+      fullName: 'Platform Governance Admin (Dev Fixture)',
+      role: 'PlatformAdmin',
+      mfaVerified: true,
+      tokenVersion: 1,
+      accountState: 'Active',
+      expiresAtUtc: new Date(Date.now() + 15 * 60_000).toISOString(),
     });
   }
 

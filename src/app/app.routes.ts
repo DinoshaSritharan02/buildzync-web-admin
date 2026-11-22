@@ -18,6 +18,7 @@ export const routes: Routes = [
     path: 'admin',
     component: AdminShellComponent,
     canActivate: [adminMfaGuard],
+    canActivateChild: [adminMfaGuard],
     children: [
       {
         path: '',
@@ -64,16 +65,13 @@ export const routes: Routes = [
       {
         path: 'verification',
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/verification/presentation/admin-verification/admin-verification').then(
+            (m) => m.AdminVerificationComponent,
           ),
         data: {
           screenId: 'ADM-SCR-006',
           breadcrumb: 'Platform Admin > Verification',
-          title: 'Business Verification & Compliance Queue',
-          subtitle: 'Adjudicate Contractor BRN/CIDA evidence submissions and appeals (ADM-UC-035).',
-          privacyNote:
-            'Evidence previews require short-lived server grants. Approval requires completed checklist and exact case rowVersion.',
+          title: 'Business Verification Queue',
           milestoneRef: 'M7-07',
         },
       },

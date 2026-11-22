@@ -13,6 +13,7 @@ export interface AdminAuthGateway {
   signIn(request: AdminCredentialsRequest): Observable<AdminMfaChallenge>;
   verifyMfa(request: AdminMfaVerifyRequest): Observable<AdminSessionContext>;
   resendMfaChallenge(challengeId: string): Observable<AdminMfaChallenge>;
+  refreshSession(): Observable<AdminSessionContext>;
   startRecovery(request: AdminRecoveryStartRequest): Observable<void>;
   completeRecovery(request: AdminRecoveryCompleteRequest): Observable<void>;
   signOut(): Observable<void>;

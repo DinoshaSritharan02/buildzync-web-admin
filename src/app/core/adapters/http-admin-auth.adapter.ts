@@ -31,6 +31,10 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
     });
   }
 
+  refreshSession(): Observable<AdminSessionContext> {
+    return this.http.post<AdminSessionContext>(ADMIN_API_ENDPOINTS.auth.refreshSession, {});
+  }
+
   startRecovery(request: AdminRecoveryStartRequest): Observable<void> {
     return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryStart, request);
   }
