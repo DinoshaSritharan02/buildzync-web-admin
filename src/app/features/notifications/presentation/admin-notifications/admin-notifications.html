@@ -1,0 +1,571 @@
+<div class="ap-breadcrumb">
+  <span>Platform Admin</span> &rsaquo; <span>Notifications</span> &rsaquo; {{ tabTitle() }}
+</div>
+
+<div class="ntf-head">
+  <div>
+    <h1 class="ap-page-title">Notifications &amp; Announcements</h1>
+    <p class="ap-page-subtitle">
+      Manage role-authorised Admin alerts, targeted broadcasts, and idempotent transport delivery retries.
+    </p>
+  </div>
+  @if (store.activeTab() === 'announcements') {
+    <button
+      type="button"
+      class="bz-btn bz-btn-primary"
+      (click)="store.toggleComposer(!store.composeMode())"
+    >
+      <app-bz-icon [name]="store.composeMode() ? 'x' : 'chat'" [size]="15" />
+      {{ store.composeMode() ? 'Back to Announcements' : 'New Announcement' }}
+    </button>
+  }
+</div>
+
+<div class="ap-banner ap-banner--blue" style="margin-bottom: 14px;">
+  <app-bz-icon name="shield" [size]="16" />
+  <span>
+    Read alerts and delivery retries do not constitute construction or commercial approvals. External links are blocked.
+  </span>
+</div>
+
+@if (store.error()) {
+  <div class="ap-banner ap-banner--red" style="margin-bottom: 14px;">
+    <app-bz-icon name="alert" [size]="16" />
+    <span>{{ store.error() }}</span>
+  </div>
+}
+@if (store.actionMessage()) {
+  <div class="ap-banner ap-banner--green" style="margin-bottom: 14px;">
+    <app-bz-icon name="check" [size]="16" />
+    <span>{{ store.actionMessage() }}</span>
+  </div>
+}
+@if (store.actionError()) {
+  <div class="ap-banner ap-banner--red" style="margin-bottom: 14px;">
+    <app-bz-icon name="alert" [size]="16" />
+    <span>{{ store.actionError() }}</span>
+  </div>
+}
+
+<!-- Context KPI Strip -->
+@if (store.activeTab() === 'inbox') {
+  <div class="ap-kpi-strip ap-kpi-strip--3" style="margin-bottom: 16px;">
+    <div class="ap-kpi-cell">
+      <div class="ap-icon-box ap-icon-box--orange"><app-bz-icon name="bell" [size]="16" /></div>
+      <span class="ap-kv-label">Unread Alerts</span>
+      <strong style="font-size: 22px;">{{ store.unreadCount() }}</strong>
+    </div>
+    <div class="ap-kpi-cell">
+      <div class="ap-icon-box ap-icon-box--blue"><app-bz-icon name="file" [size]="16" /></div>
+      <span class="ap-kv-label">Total Inbox Notices</span>
+      <strong style="font-size: 22px;">{{ store.notifications().length }}</strong>
+    </div>
+    <div class="ap-kpi-cell">
+      <div class="ap-icon-box ap-icon-box--green"><app-bz-icon name="shield" [size]="16" /></div>
+      <span class="ap-kv-label">Verified Routes Only</span>
+      <strong style="font-size: 22px;">{{ store.filteredNotifications().length }}</strong>
+    </div>
+  </div>
+} @else if (store.activeTab() === 'announcements') {
+  <div class="ap-kpi-strip ap-kpi-strip--3" style="margin-bottom: 16px;">
+    <div class="ap-kpi-cell">
+      <span class="ap-kv-label">Published Notices</span>
+      <strong style="font-size: 22px;">{{ store.announcementCounts().published }}</strong>
+    </div>
+    <div class="ap-kpi-cell">
+      <span class="ap-kv-label">Scheduled / Draft</span>
+      <strong style="font-size: 22px;">{{ store.announcementCounts().scheduledOrDraft }}</strong>
+    </div>
+    <div class="ap-kpi-cell">
+      <span class="ap-kv-label">Permitted Audiences</span>
+      <strong style="font-size: 22px;">{{ store.audiences.length }}</strong>
+    </div>
+  </div>
+} @else {
+  <div class="ap-kpi-strip ap-kpi-strip--4" style="margin-bottom: 16px;">
+    <div class="ap-kpi-cell">
+      <span class="ap-kv-label">Recorded Attempts</span>
+      <strong style="font-size: 22px;">{{ store.deliveryCounts().total }}</strong>
+    </div>
+    <div class="ap-kpi-cell">
+      <span class="ap-kv-label">Delivered / Dispatched</span>
+      <strong style="font-size: 22px;">{{ store.deliveryCounts().delivered }}</strong>
+    </div>
+    <div class="ap-kpi-cell">
+      <span class="ap-kv-label">Queued</span>
+      <strong style="font-size: 22px;">{{ store.deliveryCounts().queued }}</strong>
+    </div>
+    <div class="ap-kpi-cell">
+      <span class="ap-kv-label">Failed</span>
+      <strong style="font-size: 22px; color: var(--bz-red-dark);">{{ store.deliveryCounts().failed }}</strong>
+    </div>
+  </div>
+}
+
+<!-- 3 Sub-Tabs Pill Bar -->
+<div class="ap-pill-bar" style="margin-bottom: 16px;" role="tablist" aria-label="Notifications sections">
+  <button
+    type="button"
+    role="tab"
+    class="ap-pill-tab"
+    [class.is-active]="store.activeTab() === 'inbox'"
+    [attr.aria-selected]="store.activeTab() === 'inbox'"
+    (click)="store.requestTabSwitch('inbox')"
+  >
+    <app-bz-icon name="bell" [size]="14" /> Platform Inbox
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="ap-pill-tab"
+    [class.is-active]="store.activeTab() === 'announcements'"
+    [attr.aria-selected]="store.activeTab() === 'announcements'"
+    (click)="store.requestTabSwitch('announcements')"
+  >
+    <app-bz-icon name="chat" [size]="14" /> Announcements
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="ap-pill-tab"
+    [class.is-active]="store.activeTab() === 'delivery'"
+    [attr.aria-selected]="store.activeTab() === 'delivery'"
+    (click)="store.requestTabSwitch('delivery')"
+  >
+    <app-bz-icon name="refresh" [size]="14" /> Delivery Health
+  </button>
+</div>
+
+<!-- TAB 1: PLATFORM INBOX -->
+@if (store.activeTab() === 'inbox') {
+  <div class="ntf-toolbar">
+    <div class="ntf-toolbar-left">
+      <input
+        class="bz-input ntf-search"
+        type="search"
+        aria-label="Search notifications"
+        [ngModel]="store.inboxSearch()"
+        (ngModelChange)="store.inboxSearch.set($event)"
+        placeholder="Search notification title, ID or source reference..."
+      />
+      <div class="ntf-filter-wrap">
+        <button
+          type="button"
+          class="bz-btn bz-btn-secondary bz-btn-sm"
+          (click)="store.inboxFilterOpen.set(!store.inboxFilterOpen())"
+        >
+          <app-bz-icon name="filter" [size]="14" />
+          Filter
+          @if (store.activeInboxFilterCount() > 0) {
+            <span class="ap-badge ap-badge--amber">{{ store.activeInboxFilterCount() }}</span>
+          }
+        </button>
+
+        @if (store.inboxFilterOpen()) {
+          <div class="ap-filter-popover ntf-filter-pop">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <strong style="font-size: 12px; text-transform: uppercase;">Filter Inbox</strong>
+              @if (store.activeInboxFilterCount() > 0) {
+                <button type="button" class="bz-btn bz-btn-secondary bz-btn-sm" (click)="store.clearInboxFilters()">
+                  Reset
+                </button>
+              }
+            </div>
+            <div style="margin-bottom: 10px;">
+              <div class="ap-kv-label">Read Status</div>
+              <div class="ap-chip-group">
+                @for (rf of ['all', 'unread', 'read']; track rf) {
+                  <button
+                    type="button"
+                    class="ap-chip-opt"
+                    [class.is-active]="store.inboxReadFilter() === rf"
+                    (click)="store.inboxReadFilter.set($any(rf))"
+                  >
+                    {{ rf === 'all' ? 'All' : rf === 'unread' ? 'Unread' : 'Read' }}
+                  </button>
+                }
+              </div>
+            </div>
+            <div>
+              <div class="ap-kv-label">Category</div>
+              <div class="ap-chip-group">
+                @for (cat of categories; track cat) {
+                  <button
+                    type="button"
+                    class="ap-chip-opt"
+                    [class.is-active]="store.inboxCategoryFilter() === cat"
+                    (click)="store.inboxCategoryFilter.set(cat)"
+                  >
+                    {{ cat === 'all' ? 'All' : cat }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+    <button
+      type="button"
+      class="bz-btn bz-btn-secondary bz-btn-sm"
+      [disabled]="store.unreadCount() === 0"
+      (click)="store.markAllRead()"
+    >
+      Mark all read
+    </button>
+  </div>
+
+  @if (!store.selectedNotification()) {
+    <div class="ap-card">
+      @for (n of store.filteredNotifications(); track n.id) {
+        <div
+          class="ntf-row"
+          role="button"
+          tabindex="0"
+          (click)="store.selectNotification(n)"
+          (keydown.enter)="store.selectNotification(n)"
+        >
+          <span [class]="'ap-icon-box ' + (n.isRead ? 'ap-icon-box--blue' : 'ap-icon-box--orange')">
+            <app-bz-icon name="bell" [size]="15" />
+          </span>
+          <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong>{{ n.title }}</strong>
+              @if (!n.isRead) {
+                <span class="ntf-dot" aria-label="Unread notice"></span>
+              }
+            </div>
+            <p class="ntf-msg">{{ n.message }}</p>
+            <div class="ntf-meta">
+              <span class="ap-mono-tag">{{ n.id.toUpperCase() }}</span>
+              <span>&middot; {{ n.category }}</span>
+              <span>&middot; Source: {{ n.sourceLabel }}</span>
+              <span>&middot; {{ formatDt(n.createdAtUtc) }}</span>
+            </div>
+          </div>
+          <app-status-badge [status]="n.isRead ? 'Read' : 'Unread'" />
+        </div>
+      } @empty {
+        <app-empty-state
+          title="No notifications match"
+          message="Adjust your search term or category filter to inspect alerts."
+          icon="bell"
+        />
+      }
+    </div>
+  } @else if (store.selectedNotification(); as detail) {
+    <div class="ap-card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <span class="ap-mono-tag">{{ detail.id.toUpperCase() }} &middot; {{ detail.category }}</span>
+          <h2 style="margin: 8px 0 4px; font-size: 18px;">{{ detail.title }}</h2>
+        </div>
+        <app-status-badge [status]="detail.isRead ? 'Read' : 'Unread'" />
+      </div>
+
+      <p style="margin: 0 0 14px; color: var(--bz-text-secondary);">{{ detail.message }}</p>
+
+      <div class="ap-kv-grid" style="margin-bottom: 16px;">
+        <div class="ap-kv-box">
+          <div class="ap-kv-label">Internal Target Route</div>
+          <div class="ap-kv-val">{{ detail.targetRoute }}</div>
+        </div>
+        <div class="ap-kv-box">
+          <div class="ap-kv-label">Recorded At</div>
+          <div class="ap-kv-val">{{ formatDt(detail.createdAtUtc) }}</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button
+          type="button"
+          class="bz-btn bz-btn-secondary"
+          (click)="store.selectedNotificationId.set(null)"
+        >
+          &larr; Back to Inbox
+        </button>
+        <button
+          type="button"
+          class="bz-btn bz-btn-primary"
+          (click)="store.navigateToNotificationSource(detail)"
+        >
+          Inspect Related &rarr;
+        </button>
+      </div>
+    </div>
+  }
+}
+
+<!-- TAB 2: ANNOUNCEMENTS (F-ADM-08) -->
+@if (store.activeTab() === 'announcements') {
+  @if (store.composeMode()) {
+    <div class="ap-detail-grid">
+      <div class="ap-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <div>
+            <h2 style="margin: 0; font-size: 17px;">Compose Platform Announcement</h2>
+            <p class="ap-page-subtitle">Form F-ADM-08 &middot; Validated cohort broadcast</p>
+          </div>
+          @if (store.formDirty()) {
+            <span class="ap-badge ap-badge--amber">Unsaved Draft</span>
+          }
+        </div>
+
+        <div class="bz-field">
+          <label class="bz-label" for="ann-title">Announcement Title *</label>
+          <input
+            id="ann-title"
+            class="bz-input"
+            [ngModel]="store.annTitle()"
+            (ngModelChange)="store.updateComposerField('title', $event)"
+            placeholder="Minimum 5 characters (max 140)"
+          />
+        </div>
+
+        <div class="bz-field">
+          <label class="bz-label">Permitted Target Audience *</label>
+          <div class="ap-chip-group">
+            @for (aud of store.audiences; track aud) {
+              <button
+                type="button"
+                class="ap-chip-opt"
+                [class.is-active]="store.annAudience() === aud"
+                (click)="store.updateComposerField('audience', aud)"
+              >
+                {{ aud }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="bz-field">
+          <label class="bz-label" for="ann-body">Message Body *</label>
+          <textarea
+            id="ann-body"
+            class="bz-textarea"
+            rows="4"
+            [ngModel]="store.annBody()"
+            (ngModelChange)="store.updateComposerField('body', $event)"
+            placeholder="Plain-text approved governance notice (minimum 10 characters)"
+          ></textarea>
+        </div>
+
+        <div class="bz-field">
+          <label class="bz-label">Publish Timing *</label>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+            <button
+              type="button"
+              class="ap-chip-opt"
+              [class.is-active]="store.annPublishImmediate()"
+              (click)="store.updateComposerField('immediate', true)"
+            >
+              Immediate Publish
+            </button>
+            <button
+              type="button"
+              class="ap-chip-opt"
+              [class.is-active]="!store.annPublishImmediate()"
+              (click)="store.updateComposerField('immediate', false)"
+            >
+              Scheduled Future Publish
+            </button>
+          </div>
+          @if (!store.annPublishImmediate()) {
+            <input
+              type="datetime-local"
+              aria-label="Scheduled publish date and time"
+              class="bz-input"
+              [ngModel]="store.annSchedule()"
+              (ngModelChange)="store.updateComposerField('schedule', $event)"
+            />
+          }
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="bz-btn bz-btn-secondary" (click)="store.toggleComposer(false)">
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="bz-btn bz-btn-primary"
+            [disabled]="store.submittingAnnouncement()"
+            (click)="store.requestAnnouncementPublish()"
+          >
+            {{ store.annPublishImmediate() ? 'Publish Announcement' : 'Schedule Announcement' }} &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div class="ap-card">
+        <h3 style="margin: 0 0 8px; font-size: 15px;">Delivery Scope Preview</h3>
+        <div class="ap-kv-box" style="margin-bottom: 12px;">
+          <div class="ap-kv-label">Audience Cohort</div>
+          <div class="ap-kv-val">{{ store.annAudience() }}</div>
+        </div>
+        <div class="ap-kv-box" style="margin-bottom: 12px;">
+          <div class="ap-kv-label">Mode</div>
+          <div class="ap-kv-val">{{ store.annPublishImmediate() ? 'Immediate Publish' : 'Scheduled' }}</div>
+        </div>
+        <div class="ap-banner ap-banner--amber">
+          <app-bz-icon name="alert" [size]="16" />
+          <span>
+            Broadcasts are logged with actor identity and cohort metadata; never use announcements to override verification or escrow rules.
+          </span>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="ap-card">
+      <div class="ap-table-head-bar" style="padding-left: 0; padding-right: 0; padding-top: 0;">
+        <h2 class="ap-table-title">Announcement Broadcast History</h2>
+      </div>
+      <div class="ap-table-wrap">
+        <table class="ap-table ap-table--mobile">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Audience</th>
+              <th>Status</th>
+              <th>Actor</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of store.announcements(); track a.id) {
+              <tr>
+                <td data-label="ID"><span class="ap-mono-tag">{{ a.id.toUpperCase() }}</span></td>
+                <td data-label="Title">
+                  <strong>{{ a.title }}</strong>
+                  <div class="ntf-msg">{{ a.messageBody }}</div>
+                </td>
+                <td data-label="Audience">{{ a.targetAudience }} ({{ a.recipientGroupCount }})</td>
+                <td data-label="Status"><app-status-badge [status]="a.status" /></td>
+                <td data-label="Actor">{{ a.createdByAdmin }}</td>
+                <td data-label="Timestamp">{{ formatDt(a.publishedAtUtc || a.scheduledForUtc || a.createdAtUtc) }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">
+                  <app-empty-state title="No announcements yet" message="Create a broadcast notice to reach verified cohorts." icon="chat" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}
+
+<!-- TAB 3: DELIVERY HEALTH (ADM-UC-023) -->
+@if (store.activeTab() === 'delivery') {
+  <div class="ap-card" style="padding: 0; overflow: hidden;">
+    <div class="ap-table-head-bar">
+      <div>
+        <h2 class="ap-table-title">Notification Delivery Log</h2>
+        <p class="ap-page-subtitle">
+          Masked recipient channels &amp; idempotent retry strictly for Failed records below attempt ceiling (QA-18 / GAP-ADM-07).
+        </p>
+      </div>
+    </div>
+
+    <div class="ap-table-wrap">
+      <table class="ap-table ap-table--mobile">
+        <thead>
+          <tr>
+            <th>Delivery ID</th>
+            <th>Recipient (Masked)</th>
+            <th>Channel / Notice</th>
+            <th>Outcome</th>
+            <th>Updated</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of store.deliveries(); track d.id) {
+            <tr>
+              <td data-label="Delivery ID"><span class="ap-mono-tag">{{ d.id.toUpperCase() }}</span></td>
+              <td data-label="Recipient">
+                <strong>{{ d.recipientDisplay }}</strong>
+                <div class="ntf-meta">{{ d.recipientRole }}</div>
+              </td>
+              <td data-label="Notice">
+                <strong>{{ d.title }}</strong>
+                <div class="ntf-meta">{{ d.channel }} &middot; Attempt {{ d.attemptCount }}/{{ d.maxAttempts }}</div>
+              </td>
+              <td data-label="Outcome">
+                <app-status-badge [status]="d.deliveryState" />
+                @if (d.errorCode) {
+                  <div class="bz-error-text" style="margin-top: 3px;">{{ d.errorCode }}</div>
+                }
+              </td>
+              <td data-label="Updated">{{ formatDt(d.lastAttemptAtUtc) }}</td>
+              <td data-label="Action">
+                @if (store.canRetry(d)) {
+                  <button
+                    type="button"
+                    class="bz-btn bz-btn-secondary bz-btn-sm"
+                    [disabled]="store.retryingDeliveryId() === d.id"
+                    (click)="store.requestDeliveryRetry(d)"
+                  >
+                    <app-bz-icon name="refresh" [size]="13" /> Retry Delivery
+                  </button>
+                } @else {
+                  <span style="font-size: 12px; color: var(--bz-text-muted);">
+                    {{ d.deliveryState === 'Failed' ? 'Retry limit reached' : 'Not retryable' }}
+                  </span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">
+                <app-empty-state title="No delivery logs" message="Outbox records appear after broadcasts or system notices." icon="refresh" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+<!-- Publish / Schedule Confirmation Modal -->
+@if (store.publishConfirmOpen()) {
+  <app-confirm-modal
+    title="Confirm Platform Announcement Broadcast"
+    [message]="'Target cohort: ' + store.annAudience() + '. Continue publishing/scheduling this announcement?'"
+    [confirmLabel]="store.annPublishImmediate() ? 'Confirm Publish' : 'Confirm Schedule'"
+    tone="warning"
+    bannerText="Announcements are non-contractual and logged with your PlatformAdmin actor ID."
+    (confirm)="store.confirmAnnouncementPublish()"
+    (cancel)="store.cancelAnnouncementPublish()"
+  />
+}
+
+<!-- Delivery Retry Confirmation Modal -->
+@if (store.pendingRetryRecord(); as retryRec) {
+  <app-confirm-modal
+    title="Retry Failed Transport Delivery"
+    [message]="'Re-queue ' + retryRec.channel + ' transport for ' + retryRec.id.toUpperCase() + ' (' + retryRec.recipientDisplay + ')?'"
+    confirmLabel="Queue Retry"
+    tone="info"
+    bannerText="Transport retry does not duplicate business records or modify verification decisions."
+    (confirm)="store.confirmDeliveryRetry()"
+    (cancel)="store.cancelDeliveryRetry()"
+  />
+}
+
+<!-- Unsaved Changes Modal -->
+@if (store.unsavedModalOpen()) {
+  <app-confirm-modal
+    title="Unsaved Announcement Changes"
+    message="You have unsaved announcement edits. Discard changes or continue editing?"
+    confirmLabel="Discard Changes"
+    cancelLabel="Keep Editing"
+    tone="danger"
+    (confirm)="store.discardUnsavedChanges()"
+    (cancel)="store.stayOnEditor()"
+  />
+}

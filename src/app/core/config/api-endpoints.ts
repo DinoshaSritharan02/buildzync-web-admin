@@ -44,6 +44,8 @@ export const ADMIN_API_ENDPOINTS = {
     projectById: (projectId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/projects/${encodeURIComponent(projectId)}`,
     announcements: `${ADMIN_API_BASE_PATH}/admin/announcements`,
+    announcementById: (announcementId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/announcements/${encodeURIComponent(announcementId)}`,
     publishAnnouncement: (announcementId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/announcements/${encodeURIComponent(announcementId)}/publish`,
     announcementDelivery: (announcementId: string) =>
@@ -52,7 +54,13 @@ export const ADMIN_API_ENDPOINTS = {
     auditLogById: (auditEventId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/audit-logs/${encodeURIComponent(auditEventId)}`,
     notificationTemplates: `${ADMIN_API_BASE_PATH}/admin/notification-templates`,
+    notificationTemplateById: (templateId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/notification-templates/${encodeURIComponent(templateId)}`,
+    publishNotificationTemplate: (templateId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/notification-templates/${encodeURIComponent(templateId)}/publish`,
     policies: `${ADMIN_API_BASE_PATH}/admin/policies`,
     settings: `${ADMIN_API_BASE_PATH}/admin/settings`,
+    settingByKey: (settingKey: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/settings/${encodeURIComponent(settingKey)}`,
   },
 } as const;

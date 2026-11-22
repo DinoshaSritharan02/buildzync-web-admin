@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuestGuard, adminMfaGuard } from './core/guards/admin-mfa.guard';
+import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
 import { AdminShellComponent } from './layouts/admin-shell/admin-shell';
 
 export const routes: Routes = [
@@ -71,49 +72,39 @@ export const routes: Routes = [
       },
       {
         path: 'notifications',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
-          ),
+          import(
+            './features/notifications/presentation/admin-notifications/admin-notifications'
+          ).then((m) => m.AdminNotificationsComponent),
         data: {
           screenId: 'ADM-SCR-007',
           breadcrumb: 'Platform Admin > Notifications',
-          title: 'Platform Communications & Announcements',
-          subtitle: 'Manage platform inbox, targeted broadcasts, and outbox delivery retries.',
-          privacyNote:
-            'Announcement delivery retries must be idempotent; read status never constitutes legal or contract acknowledgement.',
           milestoneRef: 'M7-09',
         },
       },
       {
         path: 'audit',
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/audit/presentation/admin-audit/admin-audit').then(
+            (m) => m.AdminAuditComponent,
           ),
         data: {
           screenId: 'ADM-SCR-008',
           breadcrumb: 'Platform Admin > Audit Log',
-          title: 'Platform Audit & Security Forensics',
-          subtitle: 'Immutable chronological ledger for Activity, Sign-In & MFA, and Access Denied events.',
-          privacyNote:
-            'Auth tokens, secrets, and raw confidential payloads are redacted server-side; CSV exports are audited.',
           milestoneRef: 'M7-09',
         },
       },
       {
         path: 'settings',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/settings/presentation/admin-settings/admin-settings').then(
+            (m) => m.AdminSettingsComponent,
           ),
         data: {
           screenId: 'ADM-SCR-009',
           breadcrumb: 'Platform Admin > Settings',
-          title: 'Platform Configuration & Settings Hub',
-          subtitle: 'Notification templates, legal policies, trade categories, and Admin profile/sessions.',
-          privacyNote:
-            'Admin profile updates cannot escalate roles; session revocation invalidates secondary privileged tokens.',
           milestoneRef: 'M7-09',
         },
       },

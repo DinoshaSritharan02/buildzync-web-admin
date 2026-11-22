@@ -21,6 +21,15 @@ import { USERS_REPOSITORY } from './features/users/domain/users.repository';
 import { HttpVerificationRepository } from './features/verification/data/http-verification.repository';
 import { MockVerificationRepository } from './features/verification/data/mock-verification.repository';
 import { VERIFICATION_REPOSITORY } from './features/verification/domain/verification.repository';
+import { HttpNotificationsRepository } from './features/notifications/data/http-notifications.repository';
+import { MockNotificationsRepository } from './features/notifications/data/mock-notifications.repository';
+import { NOTIFICATIONS_REPOSITORY } from './features/notifications/domain/notifications.repository';
+import { HttpAuditRepository } from './features/audit/data/http-audit.repository';
+import { MockAuditRepository } from './features/audit/data/mock-audit.repository';
+import { AUDIT_REPOSITORY } from './features/audit/domain/audit.repository';
+import { HttpSettingsRepository } from './features/settings/data/http-settings.repository';
+import { MockSettingsRepository } from './features/settings/data/mock-settings.repository';
+import { SETTINGS_REPOSITORY } from './features/settings/domain/settings.repository';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -39,6 +48,12 @@ export const appConfig: ApplicationConfig = {
     MockProjectsRepository,
     HttpDashboardRepository,
     MockDashboardRepository,
+    HttpNotificationsRepository,
+    MockNotificationsRepository,
+    HttpAuditRepository,
+    MockAuditRepository,
+    HttpSettingsRepository,
+    MockSettingsRepository,
     {
       provide: ADMIN_AUTH_GATEWAY,
       useFactory: (httpAdapter: HttpAdminAuthAdapter, mockAdapter: MockAdminAuthAdapter) =>
@@ -78,6 +93,24 @@ export const appConfig: ApplicationConfig = {
       useFactory: (httpRepo: HttpDashboardRepository, mockRepo: MockDashboardRepository) =>
         isDevMode() ? mockRepo : httpRepo,
       deps: [HttpDashboardRepository, MockDashboardRepository],
+    },
+    {
+      provide: NOTIFICATIONS_REPOSITORY,
+      useFactory: (httpRepo: HttpNotificationsRepository, mockRepo: MockNotificationsRepository) =>
+        isDevMode() ? mockRepo : httpRepo,
+      deps: [HttpNotificationsRepository, MockNotificationsRepository],
+    },
+    {
+      provide: AUDIT_REPOSITORY,
+      useFactory: (httpRepo: HttpAuditRepository, mockRepo: MockAuditRepository) =>
+        isDevMode() ? mockRepo : httpRepo,
+      deps: [HttpAuditRepository, MockAuditRepository],
+    },
+    {
+      provide: SETTINGS_REPOSITORY,
+      useFactory: (httpRepo: HttpSettingsRepository, mockRepo: MockSettingsRepository) =>
+        isDevMode() ? mockRepo : httpRepo,
+      deps: [HttpSettingsRepository, MockSettingsRepository],
     },
   ],
 };

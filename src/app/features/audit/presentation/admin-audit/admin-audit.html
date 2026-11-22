@@ -1,0 +1,313 @@
+<div class="ap-breadcrumb">
+  <span>Platform Admin</span> &rsaquo; <span>Audit &amp; Governance Log</span>
+</div>
+
+<div class="aud-head">
+  <div>
+    <h1 class="ap-page-title">Platform Audit &amp; Governance Log</h1>
+    <p class="ap-page-subtitle">
+      Append-only immutable forensic record across governance activity, sign-in/MFA events, and access denial logs.
+    </p>
+  </div>
+  <button
+    type="button"
+    class="bz-btn bz-btn-secondary"
+    [disabled]="!store.csvExportAllowed()"
+    [title]="store.csvExportAllowed() ? 'Dev fixture CSV export (formula-safe)' : 'Disabled outside dev fixture mode (GAP-ADM-08)'"
+    (click)="store.exportDevCsv()"
+  >
+    <app-bz-icon name="download" [size]="15" />
+    {{ store.csvExportAllowed() ? 'Export CSV (Dev Fixture)' : 'CSV Export Pending (GAP-ADM-08)' }}
+  </button>
+</div>
+
+<div class="ap-banner ap-banner--blue" style="margin-bottom: 14px;">
+  <app-bz-icon name="lock" [size]="16" />
+  <span>
+    <strong>Immutable Read-Only Ledger:</strong> Audit entries cannot be edited, deleted, or cleared. Secrets, JWTs, MFA codes, and confidential commercial payloads are strictly redacted.
+  </span>
+</div>
+
+@if (store.error()) {
+  <div class="ap-banner ap-banner--red" style="margin-bottom: 14px;">
+    <app-bz-icon name="alert" [size]="16" />
+    <span>{{ store.error() }}</span>
+  </div>
+}
+@if (store.detailError()) {
+  <div class="ap-banner ap-banner--red" style="margin-bottom: 14px;">
+    <app-bz-icon name="alert" [size]="16" />
+    <span>{{ store.detailError() }}</span>
+  </div>
+}
+@if (store.csvMessage()) {
+  <div class="ap-banner ap-banner--green" style="margin-bottom: 14px;">
+    <app-bz-icon name="check" [size]="16" />
+    <span>{{ store.csvMessage() }}</span>
+  </div>
+}
+@if (store.csvError()) {
+  <div class="ap-banner ap-banner--amber" style="margin-bottom: 14px;">
+    <app-bz-icon name="alert" [size]="16" />
+    <span>{{ store.csvError() }}</span>
+  </div>
+}
+
+<div class="ap-card" style="padding: 0; overflow: visible;">
+  <div style="padding: 14px 18px 0;">
+    <div class="ap-underline-tabs" role="tablist" aria-label="Audit Log Categories">
+      <button
+        type="button"
+        role="tab"
+        class="ap-underline-tab"
+        [class.is-active]="store.categoryTab() === 'activity'"
+        (click)="store.switchTab('activity')"
+      >
+        Activity Log
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ap-underline-tab"
+        [class.is-active]="store.categoryTab() === 'signin'"
+        (click)="store.switchTab('signin')"
+      >
+        Sign-In &amp; MFA
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ap-underline-tab"
+        [class.is-active]="store.categoryTab() === 'access'"
+        (click)="store.switchTab('access')"
+      >
+        Access Denied / Security
+      </button>
+    </div>
+
+    <div class="aud-toolbar">
+      <input
+        class="bz-input aud-search"
+        type="search"
+        aria-label="Search audit events"
+        [ngModel]="store.searchQuery()"
+        (ngModelChange)="store.onSearchChange($event)"
+        placeholder="Search actor, action, target ID or correlation ref..."
+      />
+
+      <div class="aud-filter-wrap">
+        <button
+          type="button"
+          class="bz-btn bz-btn-secondary bz-btn-sm"
+          (click)="store.filterOpen.set(!store.filterOpen())"
+        >
+          <app-bz-icon name="filter" [size]="14" />
+          Filter
+          @if (store.activeFilterCount() > 0) {
+            <span class="ap-badge ap-badge--amber">{{ store.activeFilterCount() }}</span>
+          }
+        </button>
+
+        @if (store.filterOpen()) {
+          <div class="ap-filter-popover aud-filter-pop">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <strong style="font-size: 12px; text-transform: uppercase;">Filter Audit Records</strong>
+              @if (store.activeFilterCount() > 0) {
+                <button type="button" class="bz-btn bz-btn-secondary bz-btn-sm" (click)="store.clearFilters()">
+                  Reset
+                </button>
+              }
+            </div>
+
+            <div class="bz-field" style="margin-bottom: 10px;">
+              <span class="ap-kv-label">Outcome</span>
+              <div class="ap-chip-group">
+                @for (opt of ['all', 'Success', 'Denied', 'Failed']; track opt) {
+                  <button
+                    type="button"
+                    class="ap-chip-opt"
+                    [class.is-active]="store.outcomeFilter() === opt"
+                    (click)="store.outcomeFilter.set($any(opt)); store.applyFilters()"
+                  >
+                    {{ opt === 'all' ? 'All' : opt }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="bz-field" style="margin-bottom: 10px;">
+              <label class="ap-kv-label" for="aud-entity-filter">Target Entity</label>
+              <select
+                id="aud-entity-filter"
+                class="bz-select"
+                [ngModel]="store.entityFilter()"
+                (ngModelChange)="store.entityFilter.set($event); store.applyFilters()"
+              >
+                @for (ent of entities; track ent) {
+                  <option [value]="ent">{{ ent === 'all' ? 'All Entities' : ent }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="bz-grid bz-grid-2">
+              <div>
+                <label class="ap-kv-label" for="aud-from">From Date</label>
+                <input
+                  id="aud-from"
+                  type="date"
+                  class="bz-input"
+                  [ngModel]="store.dateFrom()"
+                  (ngModelChange)="store.dateFrom.set($event); store.applyFilters()"
+                />
+              </div>
+              <div>
+                <label class="ap-kv-label" for="aud-to">To Date</label>
+                <input
+                  id="aud-to"
+                  type="date"
+                  class="bz-input"
+                  [ngModel]="store.dateTo()"
+                  (ngModelChange)="store.dateTo.set($event); store.applyFilters()"
+                />
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="ap-table-wrap">
+    <table class="ap-table ap-table--mobile">
+      <thead>
+        <tr>
+          <th>Event ID</th>
+          <th>Action</th>
+          <th>Actor</th>
+          <th>Target</th>
+          <th>Outcome</th>
+          <th>Timestamp</th>
+          <th>Inspect</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ev of store.pageResult().items; track ev.id) {
+          <tr>
+            <td data-label="Event ID"><span class="ap-mono-tag">{{ ev.id.toUpperCase() }}</span></td>
+            <td data-label="Action">
+              <strong>{{ ev.actionType }}</strong>
+              <div style="font-size: 11.5px; color: var(--bz-text-muted);">{{ ev.summary }}</div>
+            </td>
+            <td data-label="Actor">
+              <strong>{{ ev.actorName }}</strong>
+              <div style="font-size: 11.5px; color: var(--bz-text-muted);">{{ ev.actorRole }}</div>
+            </td>
+            <td data-label="Target">
+              {{ ev.targetEntity }} &middot; {{ ev.targetRecordId }}
+            </td>
+            <td data-label="Outcome"><app-status-badge [status]="ev.outcome" /></td>
+            <td data-label="Timestamp">{{ formatDt(ev.timestampUtc) }}</td>
+            <td data-label="Inspect">
+              <button
+                type="button"
+                class="bz-btn bz-btn-secondary bz-btn-sm"
+                (click)="store.inspectEvent(ev)"
+              >
+                <app-bz-icon name="eye" [size]="13" /> Inspect
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">
+              <app-empty-state
+                title="No audit events found"
+                message="Adjust your category tab, date range, or search filter."
+                icon="shield"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ap-pagination-bar">
+    <span style="font-size: 12px; color: var(--bz-text-muted);">
+      Showing {{ store.pageResult().items.length }} of {{ store.pageResult().totalCount }} event(s) &middot; Page {{ store.pageResult().page }} / {{ store.pageResult().totalPages }}
+    </span>
+    <div style="display: flex; gap: 8px;">
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary bz-btn-sm"
+        [disabled]="!store.pageResult().hasPrevious"
+        (click)="store.goToPage(store.pageResult().page - 1)"
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary bz-btn-sm"
+        [disabled]="!store.pageResult().hasNext"
+        (click)="store.goToPage(store.pageResult().page + 1)"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Redacted Read-Only Event Detail Modal -->
+@if (store.selectedDetail(); as detail) {
+  <div class="ap-modal-backdrop" role="presentation" (click)="store.closeDetail()">
+    <div
+      class="ap-modal ap-modal--lg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="aud-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="ap-modal-head">
+        <div>
+          <h2 id="aud-modal-title" class="ap-modal-title">Audit Event {{ detail.id.toUpperCase() }}</h2>
+          <p class="ap-modal-subtitle">Read-only redacted governance record &middot; Correlation: {{ detail.correlationId }}</p>
+        </div>
+        <button type="button" class="ap-modal-close" aria-label="Close modal" (click)="store.closeDetail()">
+          <app-bz-icon name="x" [size]="15" />
+        </button>
+      </div>
+
+      <div class="ap-modal-body">
+        <div class="ap-banner ap-banner--blue" style="margin-bottom: 12px;">
+          <app-bz-icon name="lock" [size]="15" />
+          <span>{{ detail.redactionNotice }}</span>
+        </div>
+
+        <div class="ap-kv-list" style="margin-bottom: 14px;">
+          <div class="ap-kv-row"><span>Action Type</span><strong>{{ detail.actionType }}</strong></div>
+          <div class="ap-kv-row"><span>Actor</span><strong>{{ detail.actorName }} ({{ detail.actorRole }})</strong></div>
+          <div class="ap-kv-row"><span>Target</span><strong>{{ detail.targetEntity }} &middot; {{ detail.targetRecordId }}</strong></div>
+          <div class="ap-kv-row"><span>Outcome</span><app-status-badge [status]="detail.outcome" /></div>
+          <div class="ap-kv-row"><span>Timestamp (UTC)</span><strong>{{ formatDt(detail.timestampUtc) }}</strong></div>
+          <div class="ap-kv-row"><span>Reason / Summary</span><strong>{{ detail.reason || detail.summary }}</strong></div>
+        </div>
+
+        @if (detail.redactedMetadata.length > 0) {
+          <div class="ap-kv-label" style="margin-bottom: 6px;">Redacted Safe Attributes</div>
+          <div class="ap-kv-list">
+            @for (attr of detail.redactedMetadata; track attr.key) {
+              <div class="ap-kv-row">
+                <span>{{ attr.label }}</span>
+                <span class="ap-mono-tag">{{ attr.value }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="ap-modal-foot">
+        <button type="button" class="bz-btn bz-btn-secondary" (click)="store.closeDetail()">Close</button>
+      </div>
+    </div>
+  </div>
+}
