@@ -7,6 +7,12 @@ import { ADMIN_ALLOW_MOCK_ADAPTERS } from './core/adapters/mock-admin-governance
 import { ADMIN_AUTH_GATEWAY } from './core/ports/admin-auth.port';
 import { ADMIN_GOVERNANCE_GATEWAY } from './core/ports/admin-governance.port';
 import { AdminSessionService } from './core/services/admin-session.service';
+import { MockDashboardRepository } from './features/dashboard/data/mock-dashboard.repository';
+import { DASHBOARD_REPOSITORY } from './features/dashboard/domain/dashboard.repository';
+import { MockProjectsRepository } from './features/projects/data/mock-projects.repository';
+import { PROJECTS_REPOSITORY } from './features/projects/domain/projects.repository';
+import { MockUsersRepository } from './features/users/data/mock-users.repository';
+import { USERS_REPOSITORY } from './features/users/domain/users.repository';
 import { MockVerificationRepository } from './features/verification/data/mock-verification.repository';
 import { VERIFICATION_REPOSITORY } from './features/verification/domain/verification.repository';
 
@@ -36,7 +42,7 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
         period: '30d' as const,
         totalNonAdminUsers: 24,
         totalProjectsCount: 9,
-        pendingVerificationCount: 3,
+        pendingVerificationCount: 4,
         unreadNotificationsCount: 1,
         userGrowthPercent: 8,
         projectGrowthPercent: 12,
@@ -53,25 +59,39 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
       providers: [
         provideRouter(routes),
         MockVerificationRepository,
+        MockUsersRepository,
+        MockProjectsRepository,
+        MockDashboardRepository,
         { provide: ADMIN_ALLOW_MOCK_ADAPTERS, useValue: true },
         { provide: ADMIN_AUTH_GATEWAY, useValue: mockAuthGateway },
         { provide: ADMIN_GOVERNANCE_GATEWAY, useValue: mockGovernanceGateway },
         { provide: VERIFICATION_REPOSITORY, useExisting: MockVerificationRepository },
+        { provide: USERS_REPOSITORY, useExisting: MockUsersRepository },
+        { provide: PROJECTS_REPOSITORY, useExisting: MockProjectsRepository },
+        { provide: DASHBOARD_REPOSITORY, useExisting: MockDashboardRepository },
       ],
     });
   }
 
-  it('redirects unauthenticated root and protected /admin/dashboard requests to /admin/auth?mfa=required', async () => {
+  it('redirects unauthenticated requests to /admin/dashboard, /admin/users, and /admin/projects to /admin/auth?mfa=required', async () => {
     setupTestBed();
     const harness = await RouterTestingHarness.create();
 
     await harness.navigateByUrl('/admin/dashboard');
     expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
+
+    await harness.navigateByUrl('/admin/users');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
+
+    await harness.navigateByUrl('/admin/projects');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
   });
 
-  it('blocks unverified MFA session from entering /admin/users and /admin/verification', async () => {
+  it('blocks unverified MFA, suspended Admin, and non-PlatformAdmin sessions from M7-08 & M7-07 routes', async () => {
     setupTestBed();
     const sessionService = TestBed.inject(AdminSessionService);
+    const harness = await RouterTestingHarness.create();
+
     sessionService.setSession({
       userId: 'adm-unverified',
       email: 'admin@buildzync.lk',
@@ -81,15 +101,22 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
       tokenVersion: 1,
       expiresAtUtc: new Date(Date.now() + 3600_000).toISOString(),
     });
-
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/admin/verification');
+    await harness.navigateByUrl('/admin/users');
     expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
-  });
 
-  it('blocks non-PlatformAdmin role from entering /admin/verification', async () => {
-    setupTestBed();
-    const sessionService = TestBed.inject(AdminSessionService);
+    sessionService.setSession({
+      userId: 'adm-suspended',
+      email: 'suspended@buildzync.lk',
+      fullName: 'Suspended Admin',
+      role: 'PlatformAdmin',
+      mfaVerified: true,
+      accountState: 'Suspended',
+      tokenVersion: 2,
+      expiresAtUtc: new Date(Date.now() + 3600_000).toISOString(),
+    });
+    await harness.navigateByUrl('/admin/projects');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
+
     sessionService.setSession({
       userId: 'usr-contractor',
       email: 'contractor@buildzync.lk',
@@ -99,8 +126,6 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
       tokenVersion: 1,
       expiresAtUtc: new Date(Date.now() + 3600_000).toISOString(),
     });
-
-    const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/admin/verification');
     expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
   });
@@ -113,7 +138,7 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
     expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
   });
 
-  it('renders /admin/dashboard and live M7-07 /admin/verification component for verified PlatformAdmin', async () => {
+  it('renders live M7-08 (/admin/dashboard, /admin/users, /admin/projects) and M7-07 (/admin/verification) routes for verified PlatformAdmin', async () => {
     setupTestBed();
     const sessionService = TestBed.inject(AdminSessionService);
     sessionService.setSession({
@@ -129,6 +154,15 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/admin/dashboard');
     expect(harness.routeNativeElement?.textContent).toContain('Platform Dashboard');
+    expect(harness.routeNativeElement?.textContent).toContain('Account Registrations');
+
+    await harness.navigateByUrl('/admin/users');
+    expect(harness.routeNativeElement?.textContent).toContain('Users & Organisations Directory');
+    expect(harness.routeNativeElement?.textContent).toContain('USR-PM-201');
+
+    await harness.navigateByUrl('/admin/projects');
+    expect(harness.routeNativeElement?.textContent).toContain('Projects Oversight');
+    expect(harness.routeNativeElement?.textContent).toContain('PRJ-2026-001');
 
     await harness.navigateByUrl('/admin/verification');
     expect(harness.routeNativeElement?.textContent).toContain('Business Verification Queue');
