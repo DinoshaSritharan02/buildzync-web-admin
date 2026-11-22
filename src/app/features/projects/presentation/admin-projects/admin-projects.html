@@ -1,0 +1,382 @@
+<section class="apr-page" aria-labelledby="apr-page-heading">
+  <header class="apr-header apr-gap">
+    <div>
+      <p class="ap-breadcrumb">
+        Platform Admin &gt; Projects
+        @if (store.selectedProjectId()) {
+          <span>&gt; {{ store.selectedProjectId() }}</span>
+        }
+      </p>
+      <h1 id="apr-page-heading" class="ap-page-title">Projects Oversight</h1>
+      <p class="ap-page-subtitle">
+        Privacy-limited metadata registry across Sri Lankan construction districts. Read-only governance.
+      </p>
+    </div>
+
+    @if (store.selectedProjectId()) {
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary bz-btn-sm"
+        (click)="store.closeProject()"
+      >
+        ← Back to Project Registry
+      </button>
+    }
+  </header>
+
+  <div class="ap-banner ap-banner--blue apr-gap">
+    <app-bz-icon name="lock" [size]="17" />
+    <span>
+      <strong>Read-Only Metadata Projection (ADM-PRIV-01 / GAP-ADM-13):</strong> Contract sums,
+      financial progress, full street plot addresses, Owner contacts, BOQ pricing, worker wages,
+      private chats, bank slips, and Company AI Vaults are omitted by default.
+    </span>
+    <span class="ap-badge ap-badge--blue">Metadata Only</span>
+  </div>
+
+  @if (!store.selectedProjectId()) {
+    <section class="ap-kpi-strip ap-kpi-strip--4 apr-gap" aria-label="Project lifecycle summary">
+      <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('ALL')">
+        <span class="ap-icon-box ap-icon-box--orange"><app-bz-icon name="briefcase" [size]="16" /></span>
+        <span class="apr-kpi-label">Registered Projects</span>
+        <strong class="apr-kpi-count">{{ store.counts().total }}</strong>
+      </div>
+      <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('Active')">
+        <span class="ap-icon-box ap-icon-box--blue"><app-bz-icon name="chart" [size]="16" /></span>
+        <span class="apr-kpi-label">Active Projects</span>
+        <strong class="apr-kpi-count">{{ store.counts().active }}</strong>
+      </div>
+      <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('Completed')">
+        <span class="ap-icon-box ap-icon-box--green"><app-bz-icon name="check" [size]="16" /></span>
+        <span class="apr-kpi-label">Completed Projects</span>
+        <strong class="apr-kpi-count">{{ store.counts().completed }}</strong>
+      </div>
+      <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('OnHold')">
+        <span class="ap-icon-box ap-icon-box--purple"><app-bz-icon name="alert" [size]="16" /></span>
+        <span class="apr-kpi-label">Draft / Tendering / On Hold</span>
+        <strong class="apr-kpi-count">
+          {{ store.counts().draft + store.counts().tendering + store.counts().onHold }}
+        </strong>
+      </div>
+    </section>
+
+    <section class="ap-card apr-controls-card apr-gap" aria-label="Project registry filters">
+      <div class="ap-underline-tabs" role="tablist" aria-label="Project lifecycle tabs">
+        @for (tab of lifecycleTabs; track tab.key) {
+          <button
+            type="button"
+            role="tab"
+            class="ap-underline-tab"
+            [class.is-active]="store.lifecycleFilter() === tab.key"
+            [attr.aria-selected]="store.lifecycleFilter() === tab.key"
+            (click)="store.setLifecycleFilter(tab.key)"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+
+      <div class="apr-toolbar">
+        <div class="apr-search-wrap">
+          <app-bz-icon name="search" [size]="16" />
+          <input
+            type="search"
+            class="bz-input apr-search-input"
+            aria-label="Search permitted project metadata"
+            placeholder="Search by Project ID, Code, Title, or District..."
+            [ngModel]="store.searchQuery()"
+            (ngModelChange)="store.onSearchInput($event)"
+            (keydown.enter)="store.applySearchImmediately()"
+          />
+        </div>
+
+        <select
+          class="bz-select apr-district-select"
+          aria-label="Filter by Sri Lankan district"
+          [ngModel]="store.districtFilter()"
+          (ngModelChange)="store.setDistrictFilter($event)"
+        >
+          <option value="ALL">All Districts</option>
+          @for (district of store.availableDistricts(); track district) {
+            <option [value]="district">{{ district }}</option>
+          }
+        </select>
+
+        @if (store.activeFilterCount() > 0 || store.searchQuery()) {
+          <button
+            type="button"
+            class="bz-btn bz-btn-ghost bz-btn-sm"
+            (click)="store.clearFilters()"
+          >
+            Clear Filters
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (store.loading()) {
+      <div class="ap-card apr-loading" role="status" aria-live="polite">
+        <p>Loading permitted project metadata registry...</p>
+      </div>
+    } @else if (store.loadError()) {
+      <div class="ap-card">
+        <app-empty-state
+          icon="alert"
+          title="Unable to Load Project Registry"
+          [message]="store.loadError()"
+          actionLabel="Retry"
+          (action)="store.loadProjects()"
+        />
+      </div>
+    } @else if (store.pageResult().items.length === 0) {
+      <div class="ap-card">
+        <app-empty-state
+          icon="search"
+          title="No Matching Projects"
+          message="No projects match the selected lifecycle status, district, or permitted metadata query."
+          actionLabel="Clear Filters"
+          (action)="store.clearFilters()"
+        />
+      </div>
+    } @else {
+      <div class="ap-card apr-registry-card">
+        <div class="ap-table-head-bar">
+          <h2 class="ap-table-title">Project Registry (Metadata Only)</h2>
+          <span class="apr-cell-sub">
+            Showing {{ store.pageResult().items.length }} of {{ store.pageResult().totalCount }} project(s)
+          </span>
+        </div>
+
+        <div class="ap-proj-grid apr-grid-pad">
+          @for (project of store.pageResult().items; track project.projectId) {
+            <article class="apr-proj-card">
+              <div class="apr-card-top">
+                <div class="apr-card-id-row">
+                  <span class="ap-icon-box ap-icon-box--orange">
+                    <app-bz-icon name="briefcase" [size]="16" />
+                  </span>
+                  <div>
+                    <div class="apr-code">{{ project.projectCode }} · {{ project.projectId }}</div>
+                    <div class="apr-cell-sub">{{ project.categoryLabel }}</div>
+                  </div>
+                </div>
+                <app-status-badge [status]="project.lifecycleStatus" />
+              </div>
+
+              <h3 class="apr-card-title">{{ project.title }}</h3>
+
+              <div class="apr-meta-badges">
+                <span class="ap-badge ap-badge--slate">{{ project.district }}</span>
+                <span class="ap-badge ap-badge--blue">{{ originLabel(project.originType) }}</span>
+                <span
+                  class="ap-badge"
+                  [class.ap-badge--amber]="project.complianceStatus === 'FlaggedMetadata'"
+                  [class.ap-badge--slate]="project.complianceStatus === 'Standard'"
+                >
+                  {{ project.complianceStatus === 'FlaggedMetadata' ? 'Compliance Review' : 'Privacy Redacted' }}
+                </span>
+              </div>
+
+              <div class="apr-card-foot">
+                <span class="apr-cell-sub">Created {{ formatDate(project.createdAtUtc) }}</span>
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-secondary bz-btn-sm"
+                  (click)="store.openProject(project.projectId)"
+                >
+                  Inspect Project →
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+
+        <div class="ap-pagination-bar" aria-label="Projects pagination">
+          <span class="apr-cell-sub">
+            Page {{ store.pageResult().page }} of {{ store.pageResult().totalPages }}
+            ({{ store.pageResult().totalCount }} total)
+          </span>
+          <div class="apr-pagination-actions">
+            <button
+              type="button"
+              class="bz-btn bz-btn-secondary bz-btn-sm"
+              [disabled]="!store.pageResult().hasPrevious || store.loading()"
+              (click)="store.goToPage(store.pageResult().page - 1)"
+            >
+              ← Previous
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-secondary bz-btn-sm"
+              [disabled]="!store.pageResult().hasNext || store.loading()"
+              (click)="store.goToPage(store.pageResult().page + 1)"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  } @else {
+    @if (store.detailLoading()) {
+      <div class="ap-card apr-loading" role="status" aria-live="polite">
+        <p>Loading project metadata projection...</p>
+      </div>
+    } @else if (store.detailError()) {
+      <div class="ap-card">
+        <app-empty-state
+          icon="alert"
+          [title]="
+            store.detailErrorStatus() === 404
+              ? 'Project Record Not Found'
+              : 'Unable to Load Project Metadata'
+          "
+          [message]="store.detailError()"
+          actionLabel="Retry"
+          (action)="store.reloadSelectedProject()"
+        />
+      </div>
+    } @else if (store.selectedProject(); as proj) {
+      <div class="ap-detail-grid">
+        <section class="ap-card">
+          <div class="apr-card-id-row apr-gap">
+            <span class="ap-icon-box ap-icon-box--orange">
+              <app-bz-icon name="briefcase" [size]="20" />
+            </span>
+            <div>
+              <div class="apr-code">{{ proj.projectCode }} · {{ proj.projectId }}</div>
+              <h2 class="apr-detail-title">{{ proj.title }}</h2>
+              <p class="apr-cell-sub">
+                Metadata-only inspection · Updated {{ formatDate(proj.updatedAtUtc) }}
+              </p>
+            </div>
+          </div>
+
+          <div class="ap-underline-tabs" role="tablist" aria-label="Project metadata sections">
+            <button
+              type="button"
+              role="tab"
+              class="ap-underline-tab"
+              [class.is-active]="store.detailTab() === 'overview'"
+              [attr.aria-selected]="store.detailTab() === 'overview'"
+              (click)="store.detailTab.set('overview')"
+            >
+              Overview
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="ap-underline-tab"
+              [class.is-active]="store.detailTab() === 'participants'"
+              [attr.aria-selected]="store.detailTab() === 'participants'"
+              (click)="store.detailTab.set('participants')"
+            >
+              Participants
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="ap-underline-tab"
+              [class.is-active]="store.detailTab() === 'history'"
+              [attr.aria-selected]="store.detailTab() === 'history'"
+              (click)="store.detailTab.set('history')"
+            >
+              History &amp; Compliance
+            </button>
+          </div>
+
+          @switch (store.detailTab()) {
+            @case ('overview') {
+              <div class="ap-kv-grid apr-gap">
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Project Code / ID</div>
+                  <div class="ap-kv-val">{{ proj.projectCode }} ({{ proj.projectId }})</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Lifecycle Status</div>
+                  <app-status-badge [status]="proj.lifecycleStatus" />
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">District &amp; Category</div>
+                  <div class="ap-kv-val">{{ proj.district }} · {{ proj.categoryLabel }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Project Origin</div>
+                  <div class="ap-kv-val">{{ originLabel(proj.originType) }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Created Date</div>
+                  <div class="ap-kv-val">{{ formatDate(proj.createdAtUtc) }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Plot Address / Contract Budget</div>
+                  <div class="ap-kv-val apr-redacted">Privacy Redacted (ADM-PRIV-01)</div>
+                </div>
+              </div>
+            }
+
+            @case ('participants') {
+              <div class="ap-kv-grid">
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Project Owner Reference</div>
+                  <div class="ap-kv-val">{{ proj.ownerOrgRef }}</div>
+                  <p class="apr-cell-sub">Direct phone, email &amp; billing remain hidden</p>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Assigned Contractor Org</div>
+                  <div class="ap-kv-val">
+                    {{ proj.contractorOrgName || 'Pending Contractor Assignment' }}
+                  </div>
+                  @if (proj.contractorCidaGrade) {
+                    <p class="apr-cell-sub">
+                      {{ proj.contractorOrgId }} · CIDA {{ proj.contractorCidaGrade }}
+                    </p>
+                  }
+                </div>
+              </div>
+            }
+
+            @case ('history') {
+              @if (proj.lifecycleEvents.length === 0) {
+                <p class="apr-cell-sub">
+                  Initial status ({{ proj.lifecycleStatus }}) registered on
+                  {{ formatDate(proj.createdAtUtc) }}. Private site diaries omitted.
+                </p>
+              } @else {
+                <div class="apr-history-list">
+                  @for (ev of proj.lifecycleEvents; track ev.id) {
+                    <div class="apr-history-row">
+                      <span class="ap-badge ap-badge--blue">{{ ev.actionType }}</span>
+                      <div class="apr-history-body">
+                        <div class="apr-code">{{ ev.actorRoleLabel }}</div>
+                        <div class="apr-cell-sub">{{ ev.summary }}</div>
+                      </div>
+                      <span class="apr-cell-sub">{{ formatDate(ev.occurredAtUtc) }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          }
+        </section>
+
+        <aside class="ap-card" aria-label="Monitoring boundaries">
+          <h3 class="apr-detail-title apr-gap">Monitoring Permissions</h3>
+          <div class="ap-banner ap-banner--green apr-gap">
+            <span>
+              <strong>Allowed Metadata:</strong> Project ID, code, lifecycle state, district, origin,
+              and permitted organisation references.
+            </span>
+          </div>
+          <div class="ap-banner ap-banner--red apr-gap">
+            <span>
+              <strong>Restricted &amp; Read-Only:</strong> Contract sums, BOQs, variations, claims,
+              bank receipts, wages, chats, and Company AI Vaults are inaccessible. Lifecycle/milestone
+              mutations are disabled.
+            </span>
+          </div>
+        </aside>
+      </div>
+    }
+  }
+</section>

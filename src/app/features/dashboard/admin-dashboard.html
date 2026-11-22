@@ -9,16 +9,19 @@
 
   <div class="adm-dash-controls">
     <label class="bz-label" for="adm-period-select">Reporting Window</label>
-    <select
-      id="adm-period-select"
-      class="bz-select"
-      [ngModel]="period()"
-      (ngModelChange)="onPeriodChange($event)"
-    >
-      <option value="30d">Last 30 Days</option>
-      <option value="90d">Last 90 Days</option>
-      <option value="all">All Time</option>
-    </select>
+    <div class="adm-period-wrap">
+      <app-bz-icon name="calendar" [size]="15" />
+      <select
+        id="adm-period-select"
+        class="adm-period-select"
+        [ngModel]="period()"
+        (ngModelChange)="onPeriodChange($event)"
+      >
+        <option value="30d">Last 30 Days</option>
+        <option value="90d">Last 90 Days</option>
+        <option value="all">All Time</option>
+      </select>
+    </div>
   </div>
 </div>
 
@@ -32,7 +35,7 @@
 </div>
 
 @if (loading()) {
-  <div class="ap-card adm-loading-box" aria-live="polite">
+  <div class="ap-card adm-loading-box" role="status" aria-live="polite">
     <span>Loading platform governance metrics…</span>
   </div>
 } @else if (errorMsg()) {
@@ -46,60 +49,213 @@
 } @else if (summary(); as data) {
   <section class="ap-kpi-grid" aria-label="Platform Governance KPIs">
     <app-kpi-card
-      label="Total Non-Admin Users"
+      label="Total Users"
       [value]="data.totalNonAdminUsers"
-      subtitle="Owners, Contractor PMs &amp; Staff"
+      subtitle="Excludes Platform Admins"
       icon="users"
       tone="blue"
-      [growthText]="'+' + data.userGrowthPercent + '%'"
+      [growthText]="data.userGrowthPercent !== null ? '+' + data.userGrowthPercent + '%' : ''"
       routeLink="/admin/users"
     />
     <app-kpi-card
-      label="Projects (Metadata)"
+      label="Projects"
       [value]="data.totalProjectsCount"
-      subtitle="Lifecycle &amp; district oversight only"
+      subtitle="Metadata oversight registry"
       icon="briefcase"
       tone="blue"
-      [growthText]="'+' + data.projectGrowthPercent + '%'"
+      [growthText]="data.projectGrowthPercent !== null ? '+' + data.projectGrowthPercent + '%' : ''"
       routeLink="/admin/projects"
     />
     <app-kpi-card
       label="Pending Verification"
       [value]="data.pendingVerificationCount"
-      subtitle="Needs BRN / CIDA admin review"
+      subtitle="Needs admin review"
       icon="shield"
       tone="orange"
       routeLink="/admin/verification"
     />
   </section>
 
-  <section class="ap-card adm-dist-card" aria-label="Platform User Distribution">
-    <div class="adm-dist-head">
-      <h2>User Category Distribution</h2>
-      <span class="ap-badge ap-badge--slate">Window: {{ data.period }}</span>
-    </div>
-
-    @if (data.roleDistribution.length === 0) {
-      <p class="adm-muted">No user category distribution rows available for this timeframe.</p>
-    } @else {
-      <div class="adm-dist-list">
-        @for (row of data.roleDistribution; track row.roleLabel) {
-          <div class="adm-dist-row">
-            <div class="adm-dist-meta">
-              <span class="adm-dist-dot" [style.background]="row.colorToken"></span>
-              <span class="adm-dist-label">{{ row.roleLabel }}</span>
-              <span class="adm-dist-count">{{ row.count }} ({{ row.percentage }}%)</span>
-            </div>
-            <div class="adm-dist-track">
-              <div
-                class="adm-dist-fill"
-                [style.width.%]="row.percentage"
-                [style.background]="row.colorToken"
-              ></div>
-            </div>
-          </div>
-        }
+  <div class="adm-charts-grid">
+    <section class="ap-card" aria-label="Account Registrations Trend">
+      <div class="adm-dist-head">
+        <h2>Account Registrations</h2>
+        <div class="adm-legend-inline">
+          <span class="adm-dot-lbl"><i style="background: #FF7A00;"></i> Project Owners</span>
+          <span class="adm-dot-lbl"><i style="background: #00A8FF;"></i> Main Contractors</span>
+          <span class="adm-dot-lbl"><i style="background: #8B5CF6;"></i> Contractor Site Staff</span>
+        </div>
       </div>
-    }
-  </section>
+
+      @if (trendCoordinates().length === 0) {
+        <p class="adm-muted">No registration trend series available for this reporting window.</p>
+      } @else {
+        <svg
+          class="adm-line-svg"
+          viewBox="0 0 640 220"
+          role="img"
+          aria-label="Account Registrations trend chart across reporting window"
+        >
+          <defs>
+            <linearGradient id="admAreaOwners" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF7A00" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#FF7A00" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="admAreaContractors" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#00A8FF" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#00A8FF" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          @for (g of gridLines(); track g.y) {
+            <line
+              x1="44"
+              [attr.y1]="g.y"
+              x2="622"
+              [attr.y2]="g.y"
+              stroke="rgba(226, 232, 240, 0.85)"
+              stroke-width="1"
+            />
+            <text x="36" [attr.y]="g.y + 4" text-anchor="end" font-size="11" fill="#64748B">
+              {{ g.label }}
+            </text>
+          }
+
+          @if (ownersArea()) {
+            <path [attr.d]="ownersArea()" fill="url(#admAreaOwners)" />
+          }
+          @if (contractorsArea()) {
+            <path [attr.d]="contractorsArea()" fill="url(#admAreaContractors)" />
+          }
+
+          <path
+            [attr.d]="ownersPath()"
+            fill="none"
+            stroke="#FF7A00"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <path
+            [attr.d]="contractorsPath()"
+            fill="none"
+            stroke="#00A8FF"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <path
+            [attr.d]="staffPath()"
+            fill="none"
+            stroke="#8B5CF6"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+
+          @for (pt of trendCoordinates(); track pt.label) {
+            <text [attr.x]="pt.x" y="206" text-anchor="middle" font-size="11" fill="#64748B">
+              {{ pt.label }}
+            </text>
+            <circle
+              [attr.cx]="pt.x"
+              [attr.cy]="pt.ownerY"
+              r="4"
+              fill="#FFFFFF"
+              stroke="#FF7A00"
+              stroke-width="2"
+              tabindex="0"
+              (mouseenter)="activePoint.set(pt)"
+              (focus)="activePoint.set(pt)"
+            >
+              <title>{{ pt.label }} Owners: {{ pt.projectOwners }}</title>
+            </circle>
+            <circle
+              [attr.cx]="pt.x"
+              [attr.cy]="pt.contractorY"
+              r="4"
+              fill="#FFFFFF"
+              stroke="#00A8FF"
+              stroke-width="2"
+              (mouseenter)="activePoint.set(pt)"
+            >
+              <title>{{ pt.label }} Contractors: {{ pt.mainContractors }}</title>
+            </circle>
+            <circle
+              [attr.cx]="pt.x"
+              [attr.cy]="pt.staffY"
+              r="3.5"
+              fill="#FFFFFF"
+              stroke="#8B5CF6"
+              stroke-width="2"
+              (mouseenter)="activePoint.set(pt)"
+            >
+              <title>{{ pt.label }} Staff: {{ pt.contractorStaff }}</title>
+            </circle>
+          }
+        </svg>
+
+        @if (activePoint(); as pt) {
+          <p class="adm-point-readout" aria-live="polite">
+            <strong>{{ pt.label }}:</strong> Owners {{ pt.projectOwners }} · Main Contractors
+            {{ pt.mainContractors }} · Contractor Staff {{ pt.contractorStaff }}
+          </p>
+        }
+      }
+    </section>
+
+    <section class="ap-card" aria-label="Platform User Distribution">
+      <div class="adm-dist-head">
+        <h2>User Distribution</h2>
+        <a routerLink="/admin/users" class="adm-dir-link">Directory →</a>
+      </div>
+
+      @if (donutSegments().length === 0) {
+        <p class="adm-muted">No user category distribution rows available for this timeframe.</p>
+      } @else {
+        <div class="adm-donut-wrap">
+          <svg
+            class="adm-donut-svg"
+            viewBox="0 0 180 180"
+            role="img"
+            aria-label="User Distribution Donut Chart"
+          >
+            <circle cx="90" cy="90" r="64" fill="none" stroke="#F1F5F9" stroke-width="24" />
+            @for (seg of donutSegments(); track seg.roleLabel) {
+              <circle
+                cx="90"
+                cy="90"
+                r="64"
+                fill="none"
+                [attr.stroke]="seg.colorHex"
+                stroke-width="24"
+                [attr.stroke-dasharray]="seg.dashArray"
+                [attr.stroke-dashoffset]="seg.dashOffset"
+                transform="rotate(-90 90 90)"
+              >
+                <title>{{ seg.roleLabel }}: {{ seg.count }} ({{ seg.percentage }}%)</title>
+              </circle>
+            }
+            <text x="90" y="86" text-anchor="middle" font-size="24" font-weight="800" fill="#0F172A">
+              {{ distributionTotal() }}
+            </text>
+            <text x="90" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">
+              Users
+            </text>
+          </svg>
+
+          <div class="adm-donut-legend">
+            @for (seg of donutSegments(); track seg.roleLabel) {
+              <div class="adm-leg-row">
+                <span class="adm-dot-lbl">
+                  <i [style.background]="seg.colorHex"></i> {{ seg.roleLabel }}
+                </span>
+                <span class="adm-leg-val">
+                  <strong>{{ seg.count }}</strong>
+                  <span class="adm-muted">({{ seg.percentage }}%)</span>
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  </div>
 }

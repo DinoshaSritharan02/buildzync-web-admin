@@ -33,32 +33,26 @@ export const routes: Routes = [
       {
         path: 'users',
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/users/presentation/admin-users/admin-users').then(
+            (m) => m.AdminUsersComponent,
           ),
         data: {
           screenId: 'ADM-SCR-004',
           breadcrumb: 'Platform Admin > Users',
-          title: 'Users & Organizations Directory',
-          subtitle: 'Audit, filter, suspend, and reactivate platform accounts across Sri Lanka.',
-          privacyNote:
-            'Account state (Active/Suspended) is independent of Contractor verification status (ADM-STATE-01). Self-suspension is blocked.',
+          title: 'Users & Organisations Directory',
           milestoneRef: 'M7-08',
         },
       },
       {
         path: 'projects',
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/projects/presentation/admin-projects/admin-projects').then(
+            (m) => m.AdminProjectsComponent,
           ),
         data: {
           screenId: 'ADM-SCR-005',
           breadcrumb: 'Platform Admin > Projects',
           title: 'Projects Oversight',
-          subtitle: 'Metadata-only construction portfolio monitoring.',
-          privacyNote:
-            'ADM-PRIV-01: Contract sums, financial progress, street plot addresses, Owner contacts, private chats, and Company AI Vaults are omitted by default.',
           milestoneRef: 'M7-08',
         },
       },

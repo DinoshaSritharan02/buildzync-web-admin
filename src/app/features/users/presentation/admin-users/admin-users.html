@@ -1,0 +1,579 @@
+<section class="au-page" aria-labelledby="au-page-heading">
+  <header class="au-header">
+    <div>
+      <p class="ap-breadcrumb">
+        Platform Admin &gt; Users
+        @if (store.selectedUserId()) {
+          <span>&gt; User Details</span>
+        }
+      </p>
+      <h1 id="au-page-heading" class="ap-page-title">Users &amp; Organisations Directory</h1>
+      <p class="ap-page-subtitle">
+        Audit, filter, and govern registered BuildZync accounts and linked organisations.
+      </p>
+    </div>
+
+    <div class="au-header-actions">
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary"
+        [disabled]="!store.canExportLocally || store.pageResult().items.length === 0"
+        [title]="
+          store.canExportLocally
+            ? 'Export visible directory rows as CSV (Dev fixture)'
+            : 'Disabled in production pending audited server export endpoint (GAP-ADM-02)'
+        "
+        (click)="store.exportDirectoryCsv()"
+      >
+        <app-bz-icon name="download" [size]="15" />
+        Export Directory
+      </button>
+    </div>
+  </header>
+
+  @if (store.feedbackBanner()) {
+    <div class="ap-banner ap-banner--green au-gap" role="status" aria-live="polite">
+      <app-bz-icon name="check" [size]="17" />
+      <span>{{ store.feedbackBanner() }}</span>
+    </div>
+  }
+
+  @if (!store.selectedUserId()) {
+    <div class="ap-banner ap-banner--blue au-gap">
+      <app-bz-icon name="lock" [size]="16" />
+      <span>
+        Minimised Admin Directory (ADM-PRIV-01 / ADM-STATE-01): Personal phones, private contacts,
+        and credentials are omitted. Account state stays independent of company verification.
+      </span>
+    </div>
+
+    <section class="ap-kpi-strip ap-kpi-strip--6 au-gap" aria-label="User summary counters">
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.roleFilter() === 'ProjectOwner'"
+        [attr.aria-pressed]="store.roleFilter() === 'ProjectOwner'"
+        (click)="store.setRoleFilter(store.roleFilter() === 'ProjectOwner' ? 'ALL' : 'ProjectOwner')"
+      >
+        <span class="ap-icon-box ap-icon-box--orange"><app-bz-icon name="shield" [size]="16" /></span>
+        <span class="au-kpi-label">Project Owners</span>
+        <strong class="au-kpi-count">{{ store.counts().owners }}</strong>
+      </button>
+
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.roleFilter() === 'ContractorPM'"
+        [attr.aria-pressed]="store.roleFilter() === 'ContractorPM'"
+        (click)="store.setRoleFilter(store.roleFilter() === 'ContractorPM' ? 'ALL' : 'ContractorPM')"
+      >
+        <span class="ap-icon-box ap-icon-box--blue"><app-bz-icon name="briefcase" [size]="16" /></span>
+        <span class="au-kpi-label">Main Contractors</span>
+        <strong class="au-kpi-count">{{ store.counts().contractors }}</strong>
+      </button>
+
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.roleFilter() === 'STAFF'"
+        [attr.aria-pressed]="store.roleFilter() === 'STAFF'"
+        (click)="store.setRoleFilter(store.roleFilter() === 'STAFF' ? 'ALL' : 'STAFF')"
+      >
+        <span class="ap-icon-box ap-icon-box--purple"><app-bz-icon name="users" [size]="16" /></span>
+        <span class="au-kpi-label">Contractor Staff</span>
+        <strong class="au-kpi-count">{{ store.counts().staff }}</strong>
+      </button>
+
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.stateFilter() === 'Active'"
+        [attr.aria-pressed]="store.stateFilter() === 'Active'"
+        (click)="store.setStateFilter(store.stateFilter() === 'Active' ? 'ALL' : 'Active')"
+      >
+        <span class="ap-icon-box ap-icon-box--green"><app-bz-icon name="check" [size]="16" /></span>
+        <span class="au-kpi-label">Active Accounts</span>
+        <strong class="au-kpi-count">{{ store.counts().active }}</strong>
+      </button>
+
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.stateFilter() === 'Pending'"
+        [attr.aria-pressed]="store.stateFilter() === 'Pending'"
+        (click)="store.setStateFilter(store.stateFilter() === 'Pending' ? 'ALL' : 'Pending')"
+      >
+        <span class="ap-icon-box ap-icon-box--purple"><app-bz-icon name="clock" [size]="16" /></span>
+        <span class="au-kpi-label">Pending Accounts</span>
+        <strong class="au-kpi-count">{{ store.counts().pending }}</strong>
+      </button>
+
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.stateFilter() === 'Suspended'"
+        [attr.aria-pressed]="store.stateFilter() === 'Suspended'"
+        (click)="store.setStateFilter(store.stateFilter() === 'Suspended' ? 'ALL' : 'Suspended')"
+      >
+        <span class="ap-icon-box ap-icon-box--red"><app-bz-icon name="alert" [size]="16" /></span>
+        <span class="au-kpi-label">Suspended Accounts</span>
+        <strong class="au-kpi-count">{{ store.counts().suspended }}</strong>
+      </button>
+    </section>
+
+    <section class="ap-card au-toolbar-card au-gap" aria-label="Directory search and filters">
+      <div class="au-toolbar">
+        <div class="au-search-wrap">
+          <app-bz-icon name="search" [size]="16" />
+          <input
+            type="search"
+            class="bz-input au-search-input"
+            aria-label="Search user directory"
+            placeholder="Search by User ID, Display Name, or Organisation Name..."
+            [ngModel]="store.searchQuery()"
+            (ngModelChange)="store.onSearchInput($event)"
+            (keydown.enter)="store.applySearchImmediately()"
+          />
+        </div>
+
+        <select
+          class="bz-select au-sort-select"
+          aria-label="Sort directory"
+          [ngModel]="store.sortBy()"
+          (ngModelChange)="onSortChange($event)"
+        >
+          <option value="registeredAtDesc">Sort: Newest Registered</option>
+          <option value="nameAsc">Sort: Name (A–Z)</option>
+          <option value="stateAsc">Sort: Account State</option>
+        </select>
+
+        <div class="au-filter-anchor">
+          <button
+            type="button"
+            class="bz-btn bz-btn-secondary"
+            [class.au-filter-active]="store.activeFilterCount() > 0"
+            [attr.aria-expanded]="filterPopoverOpen()"
+            (click)="toggleFilterPopover()"
+          >
+            <app-bz-icon name="filter" [size]="15" />
+            <span>Filter</span>
+            @if (store.activeFilterCount() > 0) {
+              <span class="au-filter-count">{{ store.activeFilterCount() }}</span>
+            }
+          </button>
+
+          @if (filterPopoverOpen()) {
+            <div class="ap-filter-popover" role="region" aria-label="Directory filter options">
+              <div class="au-popover-head">
+                <span class="au-filter-lbl">Filter Directory</span>
+                @if (store.activeFilterCount() > 0) {
+                  <button
+                    type="button"
+                    class="bz-btn bz-btn-ghost bz-btn-sm"
+                    (click)="store.clearFilters()"
+                  >
+                    Reset
+                  </button>
+                }
+              </div>
+
+              <div class="au-filter-section">
+                <div class="au-filter-lbl">Account Category</div>
+                <div class="ap-chip-group">
+                  @for (opt of roleOptions; track opt.key) {
+                    <button
+                      type="button"
+                      class="ap-chip-opt"
+                      [class.is-active]="store.roleFilter() === opt.key"
+                      [attr.aria-pressed]="store.roleFilter() === opt.key"
+                      (click)="store.setRoleFilter(opt.key)"
+                    >
+                      {{ opt.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="au-filter-section">
+                <div class="au-filter-lbl">Account State</div>
+                <div class="ap-chip-group">
+                  @for (opt of stateOptions; track opt.key) {
+                    <button
+                      type="button"
+                      class="ap-chip-opt"
+                      [class.is-active]="store.stateFilter() === opt.key"
+                      [attr.aria-pressed]="store.stateFilter() === opt.key"
+                      (click)="store.setStateFilter(opt.key)"
+                    >
+                      {{ opt.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="au-popover-actions">
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-primary bz-btn-sm"
+                  (click)="filterPopoverOpen.set(false)"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (store.activeFilterCount() > 0 || store.searchQuery()) {
+          <button
+            type="button"
+            class="bz-btn bz-btn-ghost bz-btn-sm"
+            (click)="store.clearFilters(); filterPopoverOpen.set(false)"
+          >
+            Clear Filters
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (store.loading()) {
+      <div class="ap-card au-loading" role="status" aria-live="polite">
+        <p>Loading platform user directory...</p>
+      </div>
+    } @else if (store.loadError()) {
+      <div class="ap-card">
+        <app-empty-state
+          icon="alert"
+          title="Unable to Load User Directory"
+          [message]="store.loadError()"
+          actionLabel="Retry"
+          (action)="store.loadDirectory()"
+        />
+      </div>
+    } @else if (store.pageResult().items.length === 0) {
+      <div class="ap-card">
+        <app-empty-state
+          icon="search"
+          title="No Matching User Accounts"
+          message="No accounts match the selected search query, role category, or account state."
+          actionLabel="Clear Filters"
+          (action)="store.clearFilters()"
+        />
+      </div>
+    } @else {
+      <div class="ap-card au-table-card">
+        <div class="ap-table-head-bar">
+          <h2 class="ap-table-title">User Directory</h2>
+          <span class="au-cell-sub">
+            Showing {{ store.pageResult().items.length }} of
+            {{ store.pageResult().totalCount }} matching account(s)
+          </span>
+        </div>
+
+        <div class="ap-table-wrap">
+          <table class="ap-table ap-table--mobile au-users-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>User &amp; Organisation</th>
+                <th>Category</th>
+                <th>Account State</th>
+                <th>Registered</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of store.pageResult().items; track user.userId) {
+                <tr>
+                  <td data-label="User ID">
+                    <button
+                      type="button"
+                      class="au-id-link"
+                      (click)="store.openUser(user.userId)"
+                    >
+                      {{ user.userId }}
+                    </button>
+                  </td>
+                  <td data-label="User">
+                    <div class="au-user-cell">
+                      <span class="ap-avatar" [class]="avatarToneClass(user.userId)">
+                        {{ initials(user.displayName) }}
+                      </span>
+                      <div>
+                        <div class="au-cell-title">{{ user.displayName }}</div>
+                        <div class="au-cell-sub">
+                          {{ user.organisationName || 'Independent Owner' }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="Category">
+                    <span [class]="roleBadgeClass(user.category)">
+                      {{ roleLabel(user.category) }}
+                    </span>
+                  </td>
+                  <td data-label="Account State">
+                    <app-status-badge [status]="user.accountState" />
+                  </td>
+                  <td data-label="Registered">
+                    <div class="au-cell-title">{{ formatDate(user.registeredAtUtc) }}</div>
+                    <div class="au-cell-sub">Token v{{ user.tokenVersion }}</div>
+                  </td>
+                  <td data-label="Action">
+                    <button
+                      type="button"
+                      class="bz-btn bz-btn-secondary bz-btn-sm"
+                      (click)="store.openUser(user.userId)"
+                    >
+                      View Details →
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ap-pagination-bar" aria-label="Directory pagination">
+          <span class="au-cell-sub">
+            Page {{ store.pageResult().page }} of {{ store.pageResult().totalPages }}
+            ({{ store.pageResult().totalCount }} total)
+          </span>
+          <div class="au-pagination-actions">
+            <button
+              type="button"
+              class="bz-btn bz-btn-secondary bz-btn-sm"
+              [disabled]="!store.pageResult().hasPrevious || store.loading()"
+              (click)="store.goToPage(store.pageResult().page - 1)"
+            >
+              ← Previous
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-secondary bz-btn-sm"
+              [disabled]="!store.pageResult().hasNext || store.loading()"
+              (click)="store.goToPage(store.pageResult().page + 1)"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="au-back-bar au-gap">
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary bz-btn-sm"
+        (click)="store.closeUser()"
+      >
+        ← Back to Users
+      </button>
+    </div>
+
+    @if (store.detailLoading()) {
+      <div class="ap-card au-loading" role="status" aria-live="polite">
+        <p>Loading permitted user directory profile...</p>
+      </div>
+    } @else if (store.detailError()) {
+      <div class="ap-card">
+        <app-empty-state
+          icon="alert"
+          [title]="
+            store.detailErrorStatus() === 404
+              ? 'User Account Not Found'
+              : 'Unable to Load User Details'
+          "
+          [message]="store.detailError()"
+          actionLabel="Retry"
+          (action)="store.reloadSelectedUser()"
+        />
+      </div>
+    } @else if (store.selectedDetail(); as detail) {
+      <div class="ap-banner ap-banner--amber au-gap">
+        <app-bz-icon name="shield" [size]="16" />
+        <span>
+          <strong>ADM-STATE-01 Separation:</strong> Account restriction governs login access only
+          and never automatically verifies or revokes a firm's CIDA/BRN status.
+        </span>
+      </div>
+
+      <div class="ap-detail-grid">
+        <div class="au-stack">
+          <section class="ap-card">
+            <div class="au-user-cell au-gap">
+              <span class="ap-avatar" [class]="avatarToneClass(detail.user.userId)">
+                {{ initials(detail.user.displayName) }}
+              </span>
+              <div>
+                <h2 class="au-detail-title">{{ detail.user.displayName }}</h2>
+                <p class="au-cell-sub">
+                  {{ detail.user.userId }} · {{ roleLabel(detail.user.category) }} · Row
+                  v{{ detail.user.rowVersion }}
+                </p>
+              </div>
+            </div>
+
+            <div class="ap-kv-grid">
+              <div class="ap-kv-box">
+                <div class="ap-kv-label">User ID</div>
+                <div class="ap-kv-val">{{ detail.user.userId }}</div>
+              </div>
+              <div class="ap-kv-box">
+                <div class="ap-kv-label">Account Category</div>
+                <div class="ap-kv-val">{{ roleLabel(detail.user.category) }}</div>
+              </div>
+              <div class="ap-kv-box">
+                <div class="ap-kv-label">Linked Organisation</div>
+                <div class="ap-kv-val">{{ detail.user.organisationName || 'Independent Owner' }}</div>
+              </div>
+              <div class="ap-kv-box">
+                <div class="ap-kv-label">Registration Date</div>
+                <div class="ap-kv-val">{{ formatDate(detail.user.registeredAtUtc) }}</div>
+              </div>
+              <div class="ap-kv-box">
+                <div class="ap-kv-label">Token Security Version</div>
+                <div class="ap-kv-val">v{{ detail.user.tokenVersion }}</div>
+              </div>
+              <div class="ap-kv-box">
+                <div class="ap-kv-label">Active Sessions</div>
+                <div class="ap-kv-val">{{ detail.user.activeSessionCount }}</div>
+              </div>
+            </div>
+          </section>
+
+          @if (detail.organisation; as org) {
+            <section class="ap-card" aria-label="Organisation Association">
+              <h3 class="au-section-title">Linked Organisation Summary</h3>
+              <p class="au-cell-sub au-gap">
+                {{ org.companyName }} ({{ org.orgId }}) · BRN {{ org.businessRegNo }} · CIDA
+                {{ org.cidaGrade }} · {{ org.district }}
+              </p>
+
+              @if (detail.relatedOrganisationUsers.length > 0) {
+                <div class="au-related-list">
+                  @for (peer of detail.relatedOrganisationUsers; track peer.userId) {
+                    <button
+                      type="button"
+                      class="au-peer-row"
+                      (click)="store.openUser(peer.userId)"
+                    >
+                      <span>
+                        <strong>{{ peer.displayName }}</strong> · {{ roleLabel(peer.category) }}
+                      </span>
+                      <app-status-badge [status]="peer.accountState" />
+                    </button>
+                  }
+                </div>
+              } @else {
+                <p class="au-cell-sub">No additional linked members in this organisation.</p>
+              }
+            </section>
+          }
+
+          <section class="ap-card" aria-label="Linked Project Associations">
+            <h3 class="au-section-title">Permitted Project Associations</h3>
+            @if (detail.user.linkedProjects.length === 0) {
+              <p class="au-cell-sub">No registered project links for this user.</p>
+            } @else {
+              <div class="au-project-pills">
+                @for (proj of detail.user.linkedProjects; track proj.projectId) {
+                  <span class="ap-badge ap-badge--slate">
+                    {{ proj.projectCode }} · {{ proj.title }}
+                  </span>
+                }
+              </div>
+            }
+          </section>
+        </div>
+
+        <div class="au-stack">
+          <section class="ap-card">
+            <h3 class="au-section-title">Independent Status Models</h3>
+            <div class="ap-kv-grid au-gap">
+              <div class="ap-kv-box">
+                <div class="ap-kv-label">Account Access State</div>
+                <app-status-badge [status]="detail.user.accountState" />
+              </div>
+              <div class="ap-kv-box">
+                <div class="ap-kv-label">Business Verification</div>
+                @if (detail.user.organisationVerificationState; as verState) {
+                  <app-status-badge [status]="verState" />
+                } @else {
+                  <span class="ap-badge ap-badge--slate">Not Applicable</span>
+                }
+              </div>
+            </div>
+
+            <div class="au-action-buttons">
+              @if (detail.user.accountState !== 'Suspended' && detail.user.accountState !== 'Deactivated') {
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-danger"
+                  [disabled]="!canSuspendUser(detail.user.accountState, detail.user.userId)"
+                  (click)="store.openRestrictionModal('suspend')"
+                >
+                  <app-bz-icon name="lock" [size]="15" />
+                  Suspend Account
+                </button>
+              } @else if (detail.user.accountState === 'Suspended') {
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-primary"
+                  [disabled]="!canReactivateUser(detail.user.accountState)"
+                  (click)="store.openRestrictionModal('reactivate')"
+                >
+                  <app-bz-icon name="check" [size]="15" />
+                  Reactivate Account
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="ap-card" aria-label="Governance History">
+            <h3 class="au-section-title">Account Restriction History</h3>
+            @if (detail.restrictionHistory.length === 0) {
+              <p class="au-cell-sub">No historical account suspensions recorded.</p>
+            } @else {
+              <div class="au-history-list">
+                @for (evt of detail.restrictionHistory; track evt.id) {
+                  <article class="au-history-card">
+                    <div class="au-history-head">
+                      <span
+                        class="ap-badge"
+                        [class.ap-badge--red]="evt.action === 'Restrict'"
+                        [class.ap-badge--green]="evt.action === 'Reactivate'"
+                      >
+                        {{ evt.action === 'Restrict' ? 'Suspended' : 'Reactivated' }}
+                      </span>
+                      <span class="au-cell-sub">{{ formatDate(evt.timestampUtc) }}</span>
+                    </div>
+                    <p class="au-history-reason">{{ evt.reason }}</p>
+                    <p class="au-cell-sub">
+                      Policy: {{ evt.policyRef }} · Actor: {{ evt.actingAdminName }}
+                    </p>
+                  </article>
+                }
+              </div>
+            }
+          </section>
+        </div>
+      </div>
+    }
+  }
+
+  @if (store.modalMode(); as mode) {
+    @if (store.selectedDetail(); as detail) {
+      <app-user-restriction-modal
+        [user]="detail.user"
+        [mode]="mode"
+        [actorAdminId]="store.currentActorAdminId()"
+        [submitting]="store.mutationSubmitting()"
+        [errorMsg]="store.mutationError()"
+        (confirmSuspend)="onConfirmSuspend($event)"
+        (confirmReactivate)="onConfirmReactivate($event)"
+        (cancelModal)="store.closeRestrictionModal()"
+      />
+    }
+  }
+</section>
