@@ -732,7 +732,114 @@ a {
 @media (max-width: 720px) {
   .ap-kpi-strip--6,
   .ap-kpi-strip--4,
-  .ap-proj-grid {
+  .ap-kpi-strip--3,
+  .ap-proj-grid,
+  .ap-settings-hub-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* M7-09 Notifications, Audit & Settings Shared Primitives */
+.ap-kpi-strip--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ap-pill-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--bz-radius-pill);
+  background: var(--bz-surface);
+  border: 1px solid var(--bz-border);
+  box-shadow: var(--bz-shadow-sm);
+}
+
+.ap-pill-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--bz-text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: var(--bz-radius-pill);
+  cursor: pointer;
+
+  &.is-active {
+    background: var(--bz-orange-cta);
+    color: #FFFFFF;
+  }
+}
+
+.ap-settings-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.ap-settings-hub-card {
+  width: 100%;
+  min-height: 118px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s var(--bz-ease), box-shadow 0.15s var(--bz-ease);
+
+  &:hover {
+    border-color: var(--bz-orange);
+    box-shadow: var(--bz-shadow-md);
+  }
+}
+
+.ap-kv-list {
+  border: 1px solid var(--bz-border);
+  border-radius: var(--bz-radius-md);
+  overflow: hidden;
+  background: var(--bz-surface);
+}
+
+.ap-kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--bz-border);
+  font-size: 13px;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.ap-mono-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--bz-radius-sm);
+  background: var(--bz-slate-soft);
+  border: 1px solid var(--bz-border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--bz-navy);
+}
+
+.ap-md-preview {
+  background: var(--bz-surface-muted);
+  border: 1px solid var(--bz-border);
+  border-radius: var(--bz-radius-sm);
+  padding: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--bz-text);
 }

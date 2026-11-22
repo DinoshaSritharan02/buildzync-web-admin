@@ -1,0 +1,597 @@
+<div class="ap-breadcrumb">
+  <span>Platform Admin</span> &rsaquo;
+  @if (store.section() === 'hub') {
+    <span>Settings</span>
+  } @else {
+    <button type="button" class="set-crumb-btn" (click)="store.requestSectionChange('hub')">Settings</button>
+    &rsaquo; <span>{{ sectionLabel() }}</span>
+  }
+</div>
+
+<div class="set-head">
+  <div>
+    <h1 class="ap-page-title">{{ store.section() === 'hub' ? 'Platform Configuration & Settings' : sectionLabel() }}</h1>
+    <p class="ap-page-subtitle">
+      Templates, legal policies, trilingual taxonomy, privacy isolation controls, and administrator profile/sessions.
+    </p>
+  </div>
+  @if (store.section() !== 'hub') {
+    <button type="button" class="bz-btn bz-btn-secondary" (click)="store.requestSectionChange('hub')">
+      &larr; Back to Settings Hub
+    </button>
+  }
+</div>
+
+@if (store.error()) {
+  <div class="ap-banner ap-banner--red" style="margin-bottom: 14px;">
+    <app-bz-icon name="alert" [size]="16" /><span>{{ store.error() }}</span>
+  </div>
+}
+@if (store.actionMessage()) {
+  <div class="ap-banner ap-banner--green" style="margin-bottom: 14px;">
+    <app-bz-icon name="check" [size]="16" /><span>{{ store.actionMessage() }}</span>
+  </div>
+}
+@if (store.actionError()) {
+  <div class="ap-banner ap-banner--red" style="margin-bottom: 14px;">
+    <app-bz-icon name="alert" [size]="16" /><span>{{ store.actionError() }}</span>
+  </div>
+}
+
+<!-- SUBVIEW 1: HUB -->
+@if (store.section() === 'hub') {
+  <div class="ap-banner ap-banner--blue" style="margin-bottom: 16px;">
+    <app-bz-icon name="lock" [size]="16" />
+    <span>
+      <strong>Controlled Configuration:</strong> Manage communication wording, published legal documentation, service taxonomy, and your MFA-protected administrator sessions.
+    </span>
+  </div>
+
+  <div class="ap-settings-hub-grid">
+    <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('templates')">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <span class="ap-icon-box ap-icon-box--orange"><app-bz-icon name="bell" [size]="18" /></span>
+        <div>
+          <h2 style="margin: 0 0 4px; font-size: 16px;">Notification Templates</h2>
+          <div style="font-size: 22px; font-weight: 800;">{{ store.templateCounts().total }}</div>
+          <div style="font-size: 12px; color: var(--bz-text-muted);">
+            {{ store.templateCounts().published }} published &middot; {{ store.templateCounts().draft }} draft
+          </div>
+        </div>
+      </div>
+      <span class="ap-mono-tag">F-ADM-09 &rsaquo;</span>
+    </button>
+
+    <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('policies')">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <span class="ap-icon-box ap-icon-box--blue"><app-bz-icon name="file" [size]="18" /></span>
+        <div>
+          <h2 style="margin: 0 0 4px; font-size: 16px;">Policy &amp; Help Records</h2>
+          <div style="font-size: 22px; font-weight: 800;">{{ store.policyCounts().total }}</div>
+          <div style="font-size: 12px; color: var(--bz-text-muted);">
+            {{ store.policyCounts().published }} published &middot; {{ store.policyCounts().draft }} draft
+          </div>
+        </div>
+      </div>
+      <span class="ap-mono-tag">F-ADM-10 &rsaquo;</span>
+    </button>
+
+    <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('taxonomy')">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <span class="ap-icon-box ap-icon-box--green"><app-bz-icon name="settings" [size]="18" /></span>
+        <div>
+          <h2 style="margin: 0 0 4px; font-size: 16px;">Service Categories &amp; Privacy</h2>
+          <div style="font-size: 22px; font-weight: 800;">{{ store.categories().length }}</div>
+          <div style="font-size: 12px; color: var(--bz-text-muted);">Trilingual taxonomy &amp; RBAC isolation rules</div>
+        </div>
+      </div>
+      <span class="ap-mono-tag">UC-033/034 &rsaquo;</span>
+    </button>
+
+    <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('profile')">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <span class="ap-icon-box ap-icon-box--purple"><app-bz-icon name="user" [size]="18" /></span>
+        <div>
+          <h2 style="margin: 0 0 4px; font-size: 16px;">My Profile, Security &amp; Sessions</h2>
+          <div style="font-size: 22px; font-weight: 800;">{{ store.sessions().length }}</div>
+          <div style="font-size: 12px; color: var(--bz-text-muted);">Contact details, read-only MFA status &amp; session revocation</div>
+        </div>
+      </div>
+      <span class="ap-mono-tag">F-ADM-11 &rsaquo;</span>
+    </button>
+  </div>
+}
+
+<!-- SUBVIEW 2: NOTIFICATION TEMPLATES (F-ADM-09) -->
+@if (store.section() === 'templates') {
+  <div class="ap-detail-grid">
+    <div class="ap-card" style="padding: 0; overflow: hidden;">
+      <div class="ap-table-head-bar">
+        <h2 class="ap-table-title">Template Library</h2>
+        <button type="button" class="bz-btn bz-btn-primary bz-btn-sm" (click)="store.startNewTemplate()">
+          New Template
+        </button>
+      </div>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Name</th>
+              <th>Channel</th>
+              <th>Ver</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of store.templates(); track t.id) {
+              <tr
+                style="cursor: pointer;"
+                [class.set-row-selected]="store.tplId() === t.id"
+                (click)="store.selectTemplate(t)"
+              >
+                <td><span class="ap-mono-tag">{{ t.templateKey }}</span></td>
+                <td><strong>{{ t.name }}</strong></td>
+                <td>{{ t.channel }}</td>
+                <td>v{{ t.version }}</td>
+                <td><app-status-badge [status]="t.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ap-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin: 0; font-size: 16px;">Template Editor (F-ADM-09)</h3>
+        @if (store.tplDirty()) {
+          <span class="ap-badge ap-badge--amber">Unsaved Edits</span>
+        }
+      </div>
+
+      <div class="bz-grid bz-grid-2">
+        <div class="bz-field">
+          <label class="bz-label" for="tpl-key">Template Key *</label>
+          <input
+            id="tpl-key"
+            class="bz-input"
+            [disabled]="!!store.tplId()"
+            [ngModel]="store.tplKey()"
+            (ngModelChange)="store.tplKey.set($event); store.markTemplateDirty()"
+          />
+        </div>
+        <div class="bz-field">
+          <label class="bz-label" for="tpl-channel">Channel</label>
+          <select
+            id="tpl-channel"
+            class="bz-select"
+            [ngModel]="store.tplChannel()"
+            (ngModelChange)="store.tplChannel.set($event); store.markTemplateDirty()"
+          >
+            <option value="Email">Email</option>
+            <option value="SMS">SMS</option>
+            <option value="InApp">InApp</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bz-field">
+        <label class="bz-label" for="tpl-name">Template Name *</label>
+        <input
+          id="tpl-name"
+          class="bz-input"
+          [ngModel]="store.tplName()"
+          (ngModelChange)="store.tplName.set($event); store.markTemplateDirty()"
+        />
+      </div>
+
+      <div class="bz-field">
+        <label class="bz-label" for="tpl-subject">Subject *</label>
+        <input
+          id="tpl-subject"
+          class="bz-input"
+          [ngModel]="store.tplSubject()"
+          (ngModelChange)="store.tplSubject.set($event); store.markTemplateDirty()"
+        />
+      </div>
+
+      <div class="bz-field">
+        <label class="bz-label" for="tpl-body">Body (Allowed tokens: {{ allowedTokens.join(', ') }}) *</label>
+        <textarea
+          id="tpl-body"
+          class="bz-textarea"
+          rows="4"
+          [ngModel]="store.tplBody()"
+          (ngModelChange)="store.tplBody.set($event); store.markTemplateDirty()"
+        ></textarea>
+      </div>
+
+      <div class="bz-field">
+        <label class="bz-label" for="tpl-status">Status</label>
+        <select
+          id="tpl-status"
+          class="bz-select"
+          [ngModel]="store.tplStatus()"
+          (ngModelChange)="store.tplStatus.set($event); store.markTemplateDirty()"
+        >
+          <option value="Draft">Draft</option>
+          <option value="Published">Published</option>
+        </select>
+      </div>
+
+      <div class="ap-kv-label" style="margin-bottom: 4px;">Escaped Sample Preview</div>
+      <div class="ap-md-preview" style="margin-bottom: 12px;">
+        <strong>{{ store.safeTemplatePreview().subjectPreview }}</strong>
+        <div>{{ store.safeTemplatePreview().bodyPreview }}</div>
+      </div>
+
+      <button type="button" class="bz-btn bz-btn-primary" [disabled]="store.saving()" (click)="store.saveTemplate()">
+        Save Template (v{{ store.tplVersion() }})
+      </button>
+    </div>
+  </div>
+}
+
+<!-- SUBVIEW 3: POLICIES & HELP RECORDS (F-ADM-10) -->
+@if (store.section() === 'policies') {
+  <div class="ap-detail-grid">
+    <div class="ap-card" style="padding: 0; overflow: hidden;">
+      <div class="ap-table-head-bar">
+        <h2 class="ap-table-title">Policy &amp; Help Library</h2>
+        <button type="button" class="bz-btn bz-btn-primary bz-btn-sm" (click)="store.startNewPolicy()">
+          New Policy Record
+        </button>
+      </div>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Lang</th>
+              <th>Rev</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of store.policies(); track p.id) {
+              <tr
+                style="cursor: pointer;"
+                [class.set-row-selected]="store.polId() === p.id"
+                (click)="store.selectPolicy(p)"
+              >
+                <td><strong>{{ p.title }}</strong></td>
+                <td>{{ p.docType }}</td>
+                <td><span class="ap-mono-tag">{{ p.language.toUpperCase() }}</span></td>
+                <td>r{{ p.revisionNumber }}</td>
+                <td><app-status-badge [status]="p.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ap-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin: 0; font-size: 16px;">Policy Editor (F-ADM-10)</h3>
+        @if (store.polDirty()) {
+          <span class="ap-badge ap-badge--amber">Unsaved Edits</span>
+        }
+      </div>
+
+      <div class="bz-field">
+        <label class="bz-label" for="pol-title">Document Title *</label>
+        <input
+          id="pol-title"
+          class="bz-input"
+          [ngModel]="store.polTitle()"
+          (ngModelChange)="store.polTitle.set($event); store.markPolicyDirty()"
+        />
+      </div>
+
+      <div class="bz-grid bz-grid-3">
+        <div class="bz-field">
+          <label class="bz-label" for="pol-type">Type</label>
+          <select
+            id="pol-type"
+            class="bz-select"
+            [ngModel]="store.polDocType()"
+            (ngModelChange)="store.polDocType.set($event); store.markPolicyDirty()"
+          >
+            <option value="Terms of Service">Terms of Service</option>
+            <option value="Privacy Policy">Privacy Policy</option>
+            <option value="Verification Disclaimer">Verification Disclaimer</option>
+            <option value="Field Operations FAQ">Field Operations FAQ</option>
+          </select>
+        </div>
+        <div class="bz-field">
+          <label class="bz-label" for="pol-lang">Language</label>
+          <select
+            id="pol-lang"
+            class="bz-select"
+            [ngModel]="store.polLanguage()"
+            (ngModelChange)="store.polLanguage.set($event); store.markPolicyDirty()"
+          >
+            <option value="en">English (en)</option>
+            <option value="ta">Tamil (ta)</option>
+            <option value="si">Sinhala (si)</option>
+          </select>
+        </div>
+        <div class="bz-field">
+          <label class="bz-label" for="pol-ver">Version Label *</label>
+          <input
+            id="pol-ver"
+            class="bz-input"
+            [ngModel]="store.polVersionLabel()"
+            (ngModelChange)="store.polVersionLabel.set($event); store.markPolicyDirty()"
+          />
+        </div>
+      </div>
+
+      <div class="bz-field">
+        <label class="bz-label" for="pol-md">Markdown Policy Content *</label>
+        <textarea
+          id="pol-md"
+          class="bz-textarea"
+          rows="4"
+          [ngModel]="store.polMarkdown()"
+          (ngModelChange)="store.polMarkdown.set($event); store.markPolicyDirty()"
+        ></textarea>
+      </div>
+
+      <div class="ap-kv-label" style="margin-bottom: 4px;">Sanitized Plain-Text Preview</div>
+      <div class="ap-md-preview" style="margin-bottom: 12px;">{{ store.safePolicyPreview() }}</div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="bz-btn bz-btn-secondary" [disabled]="store.saving()" (click)="store.savePolicy('Draft')">
+          Save Draft
+        </button>
+        <button type="button" class="bz-btn bz-btn-primary" [disabled]="store.saving()" (click)="store.savePolicy('Published')">
+          Publish Revision (r{{ store.polRevision() }})
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- SUBVIEW 4: SERVICE CATEGORIES & PRIVACY ISOLATION (ADM-UC-033, ADM-UC-034) -->
+@if (store.section() === 'taxonomy') {
+  <div class="ap-detail-grid">
+    <div class="ap-card">
+      <h2 style="margin: 0 0 12px; font-size: 16px;">Trilingual Service Categories</h2>
+      <div class="ap-kv-list" style="margin-bottom: 14px;">
+        @for (cat of store.categories(); track cat.id) {
+          <div class="ap-kv-row">
+            <div>
+              <strong>{{ cat.nameEn }}</strong> <span class="ap-mono-tag">{{ cat.code }}</span>
+              <div style="font-size: 12px; color: var(--bz-text-muted);">{{ cat.nameTa }} &middot; {{ cat.nameSi }}</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <app-status-badge [status]="cat.status" />
+              <button
+                type="button"
+                class="bz-btn bz-btn-secondary bz-btn-sm"
+                [disabled]="store.saving()"
+                (click)="store.toggleCategory(cat)"
+              >
+                Toggle
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <h3 style="margin: 0 0 8px; font-size: 14px;">Add Service Category</h3>
+      <div class="bz-grid bz-grid-2">
+        <input
+          class="bz-input"
+          aria-label="Category code"
+          placeholder="Code (e.g. PLUMB-IND)"
+          [ngModel]="store.catCode()"
+          (ngModelChange)="store.catCode.set($event); store.markCategoryDirty()"
+        />
+        <input
+          class="bz-input"
+          aria-label="English label"
+          placeholder="English Label"
+          [ngModel]="store.catNameEn()"
+          (ngModelChange)="store.catNameEn.set($event); store.markCategoryDirty()"
+        />
+        <input
+          class="bz-input"
+          aria-label="Tamil label"
+          placeholder="Tamil Label"
+          [ngModel]="store.catNameTa()"
+          (ngModelChange)="store.catNameTa.set($event); store.markCategoryDirty()"
+        />
+        <input
+          class="bz-input"
+          aria-label="Sinhala label"
+          placeholder="Sinhala Label"
+          [ngModel]="store.catNameSi()"
+          (ngModelChange)="store.catNameSi.set($event); store.markCategoryDirty()"
+        />
+      </div>
+      <button type="button" class="bz-btn bz-btn-primary bz-btn-sm" style="margin-top: 10px;" [disabled]="store.saving()" (click)="store.createCategory()">
+        Create Category
+      </button>
+    </div>
+
+    <div class="ap-card">
+      <h2 style="margin: 0 0 12px; font-size: 16px;">Read-Only Privacy Isolation Rules</h2>
+      @for (rule of store.privacyControls(); track rule.key) {
+        <div class="ap-kv-box" style="margin-bottom: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <strong>{{ rule.label }}</strong>
+            <span class="ap-badge ap-badge--green">{{ rule.value }}</span>
+          </div>
+          <div style="font-size: 12px; color: var(--bz-text-secondary);">{{ rule.description }}</div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- SUBVIEW 5: MY PROFILE, SECURITY & SESSIONS (ADM-UC-030, ADM-UC-031, ADM-UC-032) -->
+@if (store.section() === 'profile' && store.profile(); as prof) {
+  <div class="ap-detail-grid">
+    <div class="ap-card">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+        <span class="set-avatar">{{ initials(prof.fullName) }}</span>
+        <div>
+          <h2 style="margin: 0; font-size: 18px;">{{ prof.fullName }}</h2>
+          <div style="font-size: 12px; color: var(--bz-text-muted);">
+            {{ prof.role }} (Read-Only Role) &middot; {{ prof.accountState }}
+          </div>
+        </div>
+      </div>
+
+      <div class="ap-underline-tabs" role="tablist">
+        <button
+          type="button"
+          class="ap-underline-tab"
+          [class.is-active]="store.profileTab() === 'info'"
+          (click)="store.requestProfileTabChange('info')"
+        >
+          Personal Information
+        </button>
+        <button
+          type="button"
+          class="ap-underline-tab"
+          [class.is-active]="store.profileTab() === 'security'"
+          (click)="store.requestProfileTabChange('security')"
+        >
+          Security Status
+        </button>
+        <button
+          type="button"
+          class="ap-underline-tab"
+          [class.is-active]="store.profileTab() === 'sessions'"
+          (click)="store.requestProfileTabChange('sessions')"
+        >
+          Active Sessions ({{ prof.activeSessionCount }})
+        </button>
+      </div>
+
+      @if (store.profileTab() === 'info') {
+        @if (!store.editingProfile()) {
+          <div class="ap-kv-list" style="margin-bottom: 12px;">
+            <div class="ap-kv-row"><span>Full Name</span><strong>{{ prof.fullName }}</strong></div>
+            <div class="ap-kv-row"><span>Verified Email (Server-Owned)</span><strong>{{ prof.email }}</strong></div>
+            <div class="ap-kv-row"><span>Phone</span><strong>{{ prof.phone }}</strong></div>
+            <div class="ap-kv-row"><span>Department</span><strong>{{ prof.department }}</strong></div>
+            <div class="ap-kv-row"><span>Assigned Role</span><app-status-badge [status]="prof.accountState" /></div>
+          </div>
+          <button type="button" class="bz-btn bz-btn-secondary" (click)="store.startEditProfile()">
+            Edit Contact Details
+          </button>
+        } @else {
+          <div class="bz-field">
+            <label class="bz-label" for="prof-name">Full Name *</label>
+            <input
+              id="prof-name"
+              class="bz-input"
+              [ngModel]="store.profFullName()"
+              (ngModelChange)="store.profFullName.set($event); store.markProfileDirty()"
+            />
+          </div>
+          <div class="bz-field">
+            <label class="bz-label" for="prof-phone">Contact Phone *</label>
+            <input
+              id="prof-phone"
+              class="bz-input"
+              [ngModel]="store.profPhone()"
+              (ngModelChange)="store.profPhone.set($event); store.markProfileDirty()"
+            />
+          </div>
+          <div class="bz-field">
+            <label class="bz-label" for="prof-dept">Department *</label>
+            <input
+              id="prof-dept"
+              class="bz-input"
+              [ngModel]="store.profDepartment()"
+              (ngModelChange)="store.profDepartment.set($event); store.markProfileDirty()"
+            />
+          </div>
+          <div class="ap-banner ap-banner--amber" style="margin-bottom: 12px;">
+            <app-bz-icon name="lock" [size]="15" />
+            <span>Email verification and PlatformAdmin role assignments cannot be escalated via profile edit.</span>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="bz-btn bz-btn-secondary" (click)="store.requestSectionChange('profile')">Cancel</button>
+            <button type="button" class="bz-btn bz-btn-primary" [disabled]="store.saving()" (click)="store.saveProfile()">
+              Save Contact Details
+            </button>
+          </div>
+        }
+      } @else if (store.profileTab() === 'security') {
+        <div class="ap-banner ap-banner--green" style="margin-bottom: 12px;">
+          <app-bz-icon name="shield" [size]="16" />
+          <span>Multi-Factor Authentication Enforced ({{ prof.mfaMethod }})</span>
+        </div>
+        <div class="ap-kv-list">
+          <div class="ap-kv-row"><span>MFA Enforcement</span><app-status-badge status="Active" /></div>
+          <div class="ap-kv-row"><span>TOTP Seeds / Recovery Keys</span><strong>Never exposed in client console</strong></div>
+          <div class="ap-kv-row"><span>Last Verified Sign-In</span><strong>{{ formatDt(prof.lastLoginUtc) }}</strong></div>
+        </div>
+      } @else {
+        <div class="ap-kv-list" style="margin-bottom: 12px;">
+          @for (s of store.sessions(); track s.sessionId) {
+            <div class="ap-kv-row">
+              <div>
+                <strong>{{ s.deviceLabel }}</strong>
+                <div style="font-size: 12px; color: var(--bz-text-muted);">
+                  {{ s.ipMasked }} &middot; Active {{ formatDt(s.lastActiveUtc) }}
+                </div>
+              </div>
+              <app-status-badge [status]="s.status" />
+            </div>
+          }
+        </div>
+        <button type="button" class="bz-btn bz-btn-danger" (click)="store.requestRevokeSessions()">
+          Revoke Other Active Sessions
+        </button>
+      }
+    </div>
+
+    <div class="ap-card">
+      <h3 style="margin: 0 0 10px; font-size: 15px;">Account Security Summary</h3>
+      <div class="ap-kv-box" style="margin-bottom: 10px;">
+        <div class="ap-kv-label">Privileged Role Scope</div>
+        <div class="ap-kv-val">{{ prof.role }} (Read-Only)</div>
+      </div>
+      <div class="ap-kv-box">
+        <div class="ap-kv-label">Mode</div>
+        <div class="ap-kv-val">{{ store.isDevFixture() ? 'Development Simulation Fixture' : 'Authoritative API Mode' }}</div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Revoke Other Sessions Modal -->
+@if (store.revokeModalOpen()) {
+  <app-confirm-modal
+    title="Revoke Other Active Administrator Sessions"
+    message="Terminate all secondary privileged sessions except your current browser session?"
+    confirmLabel="Revoke Other Sessions"
+    tone="danger"
+    bannerText="Secondary privileged tokens are invalidated immediately; MFA remains mandatory for re-authentication."
+    (confirm)="store.confirmRevokeSessions()"
+    (cancel)="store.revokeModalOpen.set(false)"
+  />
+}
+
+<!-- Unsaved Changes Modal -->
+@if (store.unsavedModalOpen()) {
+  <app-confirm-modal
+    title="Unsaved Configuration Changes"
+    message="You have unsaved edits in Settings. Discard changes or continue editing?"
+    confirmLabel="Discard Changes"
+    cancelLabel="Keep Editing"
+    tone="danger"
+    (confirm)="store.discardAndContinue()"
+    (cancel)="store.keepEditing()"
+  />
+}

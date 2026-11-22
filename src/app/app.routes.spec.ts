@@ -15,6 +15,12 @@ import { MockUsersRepository } from './features/users/data/mock-users.repository
 import { USERS_REPOSITORY } from './features/users/domain/users.repository';
 import { MockVerificationRepository } from './features/verification/data/mock-verification.repository';
 import { VERIFICATION_REPOSITORY } from './features/verification/domain/verification.repository';
+import { MockNotificationsRepository } from './features/notifications/data/mock-notifications.repository';
+import { NOTIFICATIONS_REPOSITORY } from './features/notifications/domain/notifications.repository';
+import { MockAuditRepository } from './features/audit/data/mock-audit.repository';
+import { AUDIT_REPOSITORY } from './features/audit/domain/audit.repository';
+import { MockSettingsRepository } from './features/settings/data/mock-settings.repository';
+import { SETTINGS_REPOSITORY } from './features/settings/domain/settings.repository';
 
 describe('Admin App Routing (M0 / M1 / M7)', () => {
   const mockAuthGateway = {
@@ -62,6 +68,9 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
         MockUsersRepository,
         MockProjectsRepository,
         MockDashboardRepository,
+        MockNotificationsRepository,
+        MockAuditRepository,
+        MockSettingsRepository,
         { provide: ADMIN_ALLOW_MOCK_ADAPTERS, useValue: true },
         { provide: ADMIN_AUTH_GATEWAY, useValue: mockAuthGateway },
         { provide: ADMIN_GOVERNANCE_GATEWAY, useValue: mockGovernanceGateway },
@@ -69,6 +78,9 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
         { provide: USERS_REPOSITORY, useExisting: MockUsersRepository },
         { provide: PROJECTS_REPOSITORY, useExisting: MockProjectsRepository },
         { provide: DASHBOARD_REPOSITORY, useExisting: MockDashboardRepository },
+        { provide: NOTIFICATIONS_REPOSITORY, useExisting: MockNotificationsRepository },
+        { provide: AUDIT_REPOSITORY, useExisting: MockAuditRepository },
+        { provide: SETTINGS_REPOSITORY, useExisting: MockSettingsRepository },
       ],
     });
   }
@@ -167,5 +179,35 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
     await harness.navigateByUrl('/admin/verification');
     expect(harness.routeNativeElement?.textContent).toContain('Business Verification Queue');
     expect(harness.routeNativeElement?.textContent).toContain('VER-2026-101');
+
+    await harness.navigateByUrl('/admin/notifications');
+    expect(harness.routeNativeElement?.textContent).toContain('Notifications & Announcements');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Inbox');
+
+    await harness.navigateByUrl('/admin/audit');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Audit & Governance Log');
+    expect(harness.routeNativeElement?.textContent).toContain('AUD-901');
+
+    await harness.navigateByUrl('/admin/settings');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Configuration & Settings');
+    expect(harness.routeNativeElement?.textContent).toContain('Notification Templates');
+
+    await harness.navigateByUrl('/admin/settings?section=profile');
+    expect(harness.routeNativeElement?.textContent).toContain('Personal Information');
+    expect(harness.routeNativeElement?.textContent).toContain('admin@buildzync.lk');
+  });
+
+  it('blocks unauthenticated requests to M7-09 routes (/admin/notifications, /admin/audit, /admin/settings)', async () => {
+    setupTestBed();
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/admin/notifications');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
+
+    await harness.navigateByUrl('/admin/audit');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
+
+    await harness.navigateByUrl('/admin/settings');
+    expect(harness.routeNativeElement?.textContent).toContain('Platform Admin Sign In');
   });
 });
