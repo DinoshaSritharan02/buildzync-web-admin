@@ -1,0 +1,793 @@
+<section class="av-page" aria-labelledby="av-page-heading">
+  <header class="av-header">
+    <div>
+      <p class="ap-breadcrumb">
+        Platform Admin &gt; Verification
+        @if (store.selectedCase()) {
+          <span>&gt; Verification Review</span>
+        }
+      </p>
+      <h1 id="av-page-heading" class="ap-page-title">Business Verification Queue</h1>
+      <p class="ap-page-subtitle">
+        Review CIDA registrations and legal business compliance submissions for contracting firms.
+      </p>
+    </div>
+
+    <div class="av-header-actions">
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary"
+        (click)="policyModalOpen.set(true)"
+      >
+        <app-bz-icon name="file" [size]="15" />
+        Policy &amp; Checklist
+      </button>
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary"
+        [disabled]="!store.canExportLocally || store.filteredCases().length === 0"
+        [title]="
+          store.canExportLocally
+            ? 'Export filtered cases as CSV (Dev fixture)'
+            : 'Disabled in production until GAP-ADM-02 server-side export exists'
+        "
+        (click)="store.exportQueueCsv()"
+      >
+        <app-bz-icon name="download" [size]="15" />
+        Export Queue
+      </button>
+    </div>
+  </header>
+
+  @if (store.feedbackBanner()) {
+    <div class="ap-banner ap-banner--green av-gap" role="status" aria-live="polite">
+      <app-bz-icon name="check" [size]="17" />
+      <span>{{ store.feedbackBanner() }}</span>
+    </div>
+  }
+
+  @if (store.actionError()) {
+    <div class="ap-banner ap-banner--red av-gap" role="alert">
+      <app-bz-icon name="alert" [size]="17" />
+      <span>{{ store.actionError() }}</span>
+    </div>
+  }
+
+  @if (!store.selectedCase()) {
+    <div class="ap-banner ap-banner--blue av-gap">
+      <app-bz-icon name="lock" [size]="16" />
+      <span>
+        Restricted Governance View (ADM-SCR-006): Inspects legal compliance filings only. Project
+        contract sums, wages, and account access controls remain isolated.
+      </span>
+    </div>
+
+    <section class="ap-kpi-strip av-gap" aria-label="Verification status filters">
+      @for (kpi of store.statusKpis(); track kpi.state) {
+        <button
+          type="button"
+          class="ap-kpi-cell"
+          [class.is-selected]="store.stateFilter() === kpi.state"
+          [attr.aria-pressed]="store.stateFilter() === kpi.state"
+          (click)="store.toggleStatusKpi(kpi.state)"
+        >
+          <span class="ap-icon-box" [class]="kpi.boxClass">
+            <app-bz-icon [name]="kpi.icon" [size]="16" />
+          </span>
+          <span class="av-kpi-label">{{ kpi.label }}</span>
+          <strong class="av-kpi-count">{{ kpi.count }}</strong>
+        </button>
+      }
+    </section>
+
+    <section class="ap-card av-toolbar-card av-gap" aria-label="Queue search and filters">
+      <div class="av-toolbar">
+        <div class="av-search-wrap">
+          <app-bz-icon name="search" [size]="16" />
+          <input
+            type="search"
+            class="bz-input av-search-input"
+            aria-label="Search verification queue"
+            placeholder="Search by Case ID, Company Name, Applicant, or BRN..."
+            [ngModel]="store.searchQuery()"
+            (ngModelChange)="store.searchQuery.set($event)"
+          />
+        </div>
+
+        <div class="av-filter-anchor">
+          <button
+            type="button"
+            class="bz-btn bz-btn-secondary"
+            [class.av-filter-active]="store.activeFilterCount() > 0"
+            [attr.aria-expanded]="filterPopoverOpen()"
+            (click)="toggleFilterPopover()"
+          >
+            <app-bz-icon name="filter" [size]="15" />
+            <span>Filter</span>
+            @if (store.activeFilterCount() > 0) {
+              <span class="av-filter-count">{{ store.activeFilterCount() }}</span>
+            }
+          </button>
+
+          @if (filterPopoverOpen()) {
+            <div class="ap-filter-popover" role="region" aria-label="Queue filter options">
+              <div class="av-popover-head">
+                <span class="av-popover-heading">Filter Verification</span>
+                @if (store.activeFilterCount() > 0) {
+                  <button
+                    type="button"
+                    class="bz-btn bz-btn-ghost bz-btn-sm"
+                    (click)="store.clearFilters()"
+                  >
+                    Reset
+                  </button>
+                }
+              </div>
+
+              <div class="av-filter-section">
+                <div class="av-filter-lbl">Verification Status</div>
+                <div class="ap-chip-group">
+                  <button
+                    type="button"
+                    class="ap-chip-opt"
+                    [class.is-active]="store.stateFilter() === 'ALL'"
+                    [attr.aria-pressed]="store.stateFilter() === 'ALL'"
+                    (click)="store.stateFilter.set('ALL')"
+                  >
+                    All
+                  </button>
+                  @for (state of verificationStates; track state) {
+                    <button
+                      type="button"
+                      class="ap-chip-opt"
+                      [class.is-active]="store.stateFilter() === state"
+                      [attr.aria-pressed]="store.stateFilter() === state"
+                      (click)="store.stateFilter.set(state)"
+                    >
+                      {{ state }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="av-filter-section">
+                <div class="av-filter-lbl">Platform Account State</div>
+                <div class="ap-chip-group">
+                  <button
+                    type="button"
+                    class="ap-chip-opt"
+                    [class.is-active]="store.accountFilter() === 'ALL'"
+                    [attr.aria-pressed]="store.accountFilter() === 'ALL'"
+                    (click)="store.accountFilter.set('ALL')"
+                  >
+                    All
+                  </button>
+                  @for (accState of accountStates; track accState) {
+                    <button
+                      type="button"
+                      class="ap-chip-opt"
+                      [class.is-active]="store.accountFilter() === accState"
+                      [attr.aria-pressed]="store.accountFilter() === accState"
+                      (click)="store.accountFilter.set(accState)"
+                    >
+                      {{ accState }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="av-popover-actions">
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-primary bz-btn-sm"
+                  (click)="filterPopoverOpen.set(false)"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (store.activeFilterCount() > 0 || store.searchQuery()) {
+          <button
+            type="button"
+            class="bz-btn bz-btn-ghost bz-btn-sm"
+            (click)="store.clearFilters(); filterPopoverOpen.set(false)"
+          >
+            Clear Filters
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (store.loading()) {
+      <div class="ap-card av-loading" role="status" aria-live="polite">
+        <p>Loading business verification queue...</p>
+      </div>
+    } @else if (store.loadError()) {
+      <div class="ap-card">
+        <app-empty-state
+          icon="alert"
+          title="Unable to Load Verification Queue"
+          [message]="store.loadError()"
+          actionLabel="Retry"
+          (action)="store.loadQueue()"
+        />
+      </div>
+    } @else if (store.filteredCases().length === 0) {
+      <div class="ap-card">
+        <app-empty-state
+          icon="search"
+          title="No Matching Verification Cases"
+          message="No submissions match the selected search text, verification state, or account filter."
+          actionLabel="Clear Filters"
+          (action)="store.clearFilters()"
+        />
+      </div>
+    } @else {
+      <div class="ap-card av-table-card">
+        <div class="ap-table-head-bar">
+          <h2 class="ap-table-title">Verification Requests</h2>
+          <span class="av-cell-sub">
+            Showing {{ store.filteredCases().length }} of {{ store.cases().length }} requests
+          </span>
+        </div>
+
+        <div class="ap-table-wrap">
+          <table class="ap-table ap-table--mobile av-queue-table">
+            <thead>
+              <tr>
+                <th>Case ID / Org</th>
+                <th>Company &amp; Applicant</th>
+                <th>BRN / CIDA</th>
+                <th>Verification</th>
+                <th>Account</th>
+                <th>Submitted</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of store.filteredCases(); track item.id) {
+                <tr>
+                  <td data-label="Case ID">
+                    <button
+                      type="button"
+                      class="av-id-link"
+                      (click)="store.openCase(item.id)"
+                    >
+                      {{ item.id }}
+                    </button>
+                    <div class="av-cell-sub">{{ item.orgId }}</div>
+                  </td>
+                  <td data-label="Company">
+                    <div class="av-company-cell">
+                      <span class="ap-avatar" [class]="avatarToneClass(item.id)">
+                        {{ initials(item.companyName) }}
+                      </span>
+                      <div>
+                        <div class="av-cell-title">{{ item.companyName }}</div>
+                        <div class="av-cell-sub">
+                          {{ item.applicantName }} · {{ item.district }} · v{{ item.currentEvidenceVersion }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="BRN / CIDA">
+                    <div class="av-cell-title">{{ item.businessRegNo }}</div>
+                    <div class="av-cell-sub">CIDA {{ item.cidaGrade }}</div>
+                  </td>
+                  <td data-label="Verification">
+                    <app-status-badge [status]="item.verificationState" />
+                  </td>
+                  <td data-label="Account">
+                    <app-status-badge [status]="item.accountState" />
+                  </td>
+                  <td data-label="Submitted">
+                    <div class="av-cell-title">{{ formatDate(item.submittedAtUtc) }}</div>
+                    <div class="av-cell-sub">Row v{{ item.rowVersion }}</div>
+                  </td>
+                  <td data-label="Action">
+                    <button
+                      type="button"
+                      class="bz-btn bz-btn-secondary bz-btn-sm"
+                      (click)="store.openCase(item.id)"
+                    >
+                      <app-bz-icon name="eye" [size]="14" />
+                      Review Case
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  } @else {
+    @if (store.selectedCase(); as detail) {
+      <div class="av-review-wrap">
+        <div class="av-back-bar av-gap">
+          <button
+            type="button"
+            class="bz-btn bz-btn-secondary bz-btn-sm"
+            (click)="store.closeCase()"
+          >
+            ← Back to Queue
+          </button>
+          <span class="av-version-pill">
+            Case Row v{{ detail.rowVersion }} · Evidence v{{ detail.currentEvidenceVersion }}
+          </span>
+        </div>
+
+        <section class="ap-card av-case-banner av-gap">
+          <div class="av-company-cell">
+            <span class="ap-avatar" [class]="avatarToneClass(detail.id)">
+              {{ initials(detail.companyName) }}
+            </span>
+            <div>
+              <h2 class="av-case-title">{{ detail.companyName }}</h2>
+              <p class="av-cell-sub">
+                {{ detail.id }} · {{ detail.orgId }} · BRN {{ detail.businessRegNo }} · CIDA
+                {{ detail.cidaGrade }}
+              </p>
+            </div>
+          </div>
+
+          <div class="av-case-statuses">
+            <div class="av-status-pair">
+              <span class="av-status-label">Business Verification</span>
+              <app-status-badge [status]="detail.verificationState" />
+            </div>
+            <div class="av-status-pair">
+              <span class="av-status-label">Platform Account Access</span>
+              <app-status-badge [status]="detail.accountState" />
+            </div>
+            <div class="av-status-pair">
+              <span class="av-status-label">Compliance Checklist</span>
+              <span
+                class="ap-badge"
+                [class.ap-badge--green]="store.checklistProgress().allComplete"
+                [class.ap-badge--amber]="!store.checklistProgress().allComplete"
+              >
+                {{ store.checklistProgress().completed }} / {{ store.checklistProgress().total }}
+                Checked
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="ap-card av-gap">
+          <div class="ap-underline-tabs" role="tablist" aria-label="Case review sections">
+            <button
+              type="button"
+              role="tab"
+              class="ap-underline-tab"
+              [class.is-active]="store.reviewTab() === 'overview'"
+              [attr.aria-selected]="store.reviewTab() === 'overview'"
+              (click)="store.reviewTab.set('overview')"
+            >
+              Overview &amp; Company Profile
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="ap-underline-tab"
+              [class.is-active]="store.reviewTab() === 'evidence'"
+              [attr.aria-selected]="store.reviewTab() === 'evidence'"
+              (click)="store.reviewTab.set('evidence')"
+            >
+              Evidence Documents ({{ detail.evidenceHistory.length }} v)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="ap-underline-tab"
+              [class.is-active]="store.reviewTab() === 'checklist'"
+              [attr.aria-selected]="store.reviewTab() === 'checklist'"
+              (click)="store.reviewTab.set('checklist')"
+            >
+              Compliance Checklist ({{ store.checklistProgress().completed }}/{{ store.checklistProgress().total }})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="ap-underline-tab"
+              [class.is-active]="store.reviewTab() === 'history'"
+              [attr.aria-selected]="store.reviewTab() === 'history'"
+              (click)="store.reviewTab.set('history')"
+            >
+              Decision History &amp; Appeals ({{ detail.decisionHistory.length }})
+            </button>
+          </div>
+
+          @switch (store.reviewTab()) {
+            @case ('overview') {
+              @if (detail.appeal) {
+                <div class="ap-banner ap-banner--amber av-gap">
+                  <app-bz-icon name="chat" [size]="16" />
+                  <span>
+                    <strong>Active Appeal ({{ detail.appeal.appealId }}):</strong>
+                    {{ detail.appeal.statement }}
+                  </span>
+                </div>
+              }
+
+              <div class="ap-kv-grid">
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Registered Legal Name</div>
+                  <div class="ap-kv-val">{{ detail.legalName }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Authorized Applicant</div>
+                  <div class="ap-kv-val">{{ detail.applicantName }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Business Registration No. (BRN)</div>
+                  <div class="ap-kv-val">{{ detail.businessRegNo }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">CIDA Registration Grade</div>
+                  <div class="ap-kv-val">{{ detail.cidaGrade }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Operating District &amp; Tenure</div>
+                  <div class="ap-kv-val">
+                    {{ detail.district }} · {{ detail.yearsInBusiness }} years
+                  </div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Submission Timestamp</div>
+                  <div class="ap-kv-val">{{ formatDateTime(detail.submittedAtUtc) }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Verified Scope Wording</div>
+                  <div class="ap-kv-val">{{ detail.verifiedScope || 'Pending Approval' }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Certificate Expiry</div>
+                  <div class="ap-kv-val">{{ formatDate(detail.certificateExpiresAtUtc) }}</div>
+                </div>
+              </div>
+            }
+
+            @case ('evidence') {
+              <div class="ap-banner ap-banner--blue av-gap">
+                <app-bz-icon name="lock" [size]="16" />
+                <span>
+                  Evidence documents are delivered via temporary server preview grants. No files
+                  are permanently cached locally.
+                </span>
+              </div>
+
+              @for (ver of detail.evidenceHistory; track ver.version) {
+                <div class="av-evidence-version">
+                  <div class="av-version-head">
+                    <strong>Submission Evidence v{{ ver.version }}</strong>
+                    <span class="av-cell-sub">
+                      Uploaded by {{ ver.submittedByName }} · {{ formatDateTime(ver.uploadedAtUtc) }}
+                    </span>
+                  </div>
+
+                  <div class="av-evidence-list">
+                    @for (file of ver.files; track file.fileId) {
+                      <div class="av-evidence-row">
+                        <div>
+                          <div class="av-cell-title">{{ file.docType }}</div>
+                          <div class="av-cell-sub">
+                            {{ file.fileName }} · {{ file.fileFormat }} · {{ file.sizeLabel }}
+                          </div>
+                          @if (file.failureHint) {
+                            <div class="av-file-hint">{{ file.failureHint }}</div>
+                          }
+                        </div>
+                        <div class="av-evidence-actions">
+                          <span [class]="evidenceStatusBadgeClass(file.status)">
+                            {{ file.status }}
+                          </span>
+                          <button
+                            type="button"
+                            class="bz-btn bz-btn-secondary bz-btn-sm"
+                            (click)="openPreview(detail.id, file, ver.version)"
+                          >
+                            <app-bz-icon name="eye" [size]="14" />
+                            Open Preview
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            }
+
+            @case ('checklist') {
+              <div class="ap-banner ap-banner--amber av-gap">
+                <app-bz-icon name="alert" [size]="16" />
+                <span>
+                  Manual Document Inspection Only — BuildZync does not query live government ROC or
+                  CIDA external registries automatically.
+                </span>
+              </div>
+
+              <div class="av-checklist">
+                @for (item of detail.checklist; track item.code) {
+                  <div class="av-check-row" [class.is-checked]="item.checked">
+                    <label class="av-check-main">
+                      <input
+                        type="checkbox"
+                        [checked]="item.checked"
+                        [disabled]="store.checklistUpdatingCode() !== null"
+                        (change)="onToggleChecklist(detail, item)"
+                      />
+                      <div>
+                        <div class="av-check-title">
+                          <span class="ap-badge ap-badge--slate">{{ item.code }}</span>
+                          <strong>{{ item.label }}</strong>
+                        </div>
+                        <p class="av-cell-sub">{{ item.description }}</p>
+                      </div>
+                    </label>
+
+                    <input
+                      type="text"
+                      class="bz-input av-check-note"
+                      [attr.aria-label]="'Notes for ' + item.code"
+                      placeholder="Reviewer note..."
+                      [ngModel]="checklistNoteFor(item)"
+                      (ngModelChange)="updateChecklistNote(item.code, $event)"
+                    />
+                  </div>
+                }
+              </div>
+            }
+
+            @case ('history') {
+              @if (detail.appeal) {
+                <div class="av-appeal-card av-gap">
+                  <div class="av-appeal-head">
+                    <strong>Appeal Submission · {{ detail.appeal.appealId }}</strong>
+                    <span class="ap-badge ap-badge--purple">{{ detail.appeal.status }}</span>
+                  </div>
+                  <p class="av-appeal-body">{{ detail.appeal.statement }}</p>
+                  <p class="av-cell-sub">
+                    Previous decision: {{ detail.appeal.previousDecision }} · Submitted
+                    {{ formatDateTime(detail.appeal.submittedAtUtc) }}. Filing or approving an
+                    appeal does not automatically unsuspend platform account access ({{ detail.accountState }}).
+                  </p>
+                </div>
+              }
+
+              @if (detail.decisionHistory.length === 0) {
+                <app-empty-state
+                  icon="clock"
+                  title="No Prior Decisions Recorded"
+                  message="This submission has not yet received an official Admin adjudication decision."
+                />
+              } @else {
+                <div class="av-history-list">
+                  @for (rec of detail.decisionHistory; track rec.id) {
+                    <article class="av-history-card">
+                      <div class="av-history-head">
+                        <div class="av-history-badges">
+                          <app-status-badge [status]="rec.decision" />
+                          <span class="ap-badge ap-badge--slate">v{{ rec.evidenceVersion }}</span>
+                          @if (rec.isSyntheticDevRecord) {
+                            <span class="ap-badge ap-badge--slate">Dev Fixture Record</span>
+                          }
+                        </div>
+                        <span class="av-cell-sub">{{ formatDateTime(rec.timestampUtc) }}</span>
+                      </div>
+                      <p class="av-history-reason">{{ rec.reason }}</p>
+                      <div class="av-cell-sub">
+                        Admin: {{ rec.adminName }} · Scope: {{ rec.verifiedScope || 'N/A' }} ·
+                        Expiry: {{ formatDate(rec.expiresAtUtc) }}
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            }
+          }
+        </section>
+
+        <footer class="ap-card av-decision-bar" aria-label="Verification adjudication actions">
+          <div class="av-decision-meta">
+            <strong>Adjudication Actions</strong>
+            <span class="av-cell-sub">
+              @if (store.checklistProgress().allComplete) {
+                All compliance checks completed. Ready for final determination.
+              } @else {
+                {{ store.checklistProgress().remaining }} checklist check(s) remaining before
+                Approve Verification is enabled.
+              }
+            </span>
+          </div>
+
+          <div class="av-decision-buttons">
+            <button
+              type="button"
+              class="bz-btn bz-btn-primary"
+              [disabled]="
+                !store.allowedDecisions().canApprove ||
+                !store.checklistProgress().allComplete ||
+                store.decisionSubmitting()
+              "
+              (click)="store.openDecisionModal('Approve')"
+            >
+              Approve Verification
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-secondary"
+              [disabled]="!store.allowedDecisions().canNeedsInfo || store.decisionSubmitting()"
+              (click)="store.openDecisionModal('Needs Information')"
+            >
+              Request Information
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-danger"
+              [disabled]="!store.allowedDecisions().canReject || store.decisionSubmitting()"
+              (click)="store.openDecisionModal('Rejected')"
+            >
+              Reject with Reason
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-danger"
+              [disabled]="!store.allowedDecisions().canRevoke || store.decisionSubmitting()"
+              (click)="store.openDecisionModal('Revoked')"
+            >
+              Revoke Verification
+            </button>
+          </div>
+        </footer>
+      </div>
+    }
+  }
+
+  @if (store.previewState().open) {
+    <div class="ap-modal-backdrop" (click)="closePreview()">
+      <div
+        class="ap-modal ap-modal--lg"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="preview-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="ap-modal-head">
+          <div>
+            <h3 id="preview-modal-title" class="ap-modal-title">
+              {{ store.previewState().file?.docType || 'Evidence Preview' }}
+            </h3>
+            <p class="ap-modal-subtitle">
+              {{ store.previewState().file?.fileName }} · v{{ store.previewState().version }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="ap-modal-close"
+            aria-label="Close document preview"
+            (click)="closePreview()"
+          >
+            <app-bz-icon name="x" [size]="16" />
+          </button>
+        </div>
+
+        <div class="ap-modal-body">
+          @if (store.previewState().loading) {
+            <p role="status" aria-live="polite">Requesting secure evidence preview grant...</p>
+          } @else if (store.previewState().errorMsg) {
+            <div class="ap-banner ap-banner--red av-gap" role="alert">
+              <app-bz-icon name="alert" [size]="17" />
+              <div>
+                <strong>Preview Unavailable (HTTP {{ store.previewState().errorStatus }})</strong>
+                <p>{{ store.previewState().errorMsg }}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="bz-btn bz-btn-secondary bz-btn-sm"
+              (click)="store.retryEvidencePreview()"
+            >
+              Retry Preview
+            </button>
+          } @else if (store.previewState().data; as preview) {
+            <div class="av-preview-controls av-gap">
+              <span class="ap-badge ap-badge--green">Grant Verified · {{ preview.fileFormat }}</span>
+              <button
+                type="button"
+                class="bz-btn bz-btn-secondary bz-btn-sm"
+                [attr.aria-pressed]="previewZoomed()"
+                (click)="togglePreviewZoom()"
+              >
+                {{ previewZoomed() ? 'Reset Zoom (100%)' : 'Zoom (135%)' }}
+              </button>
+            </div>
+
+            <div class="av-preview-viewport">
+              <div class="av-preview-sheet" [class.is-zoomed]="previewZoomed()">
+                <h4>{{ preview.docType }} ({{ preview.fileName }})</h4>
+                <p>{{ preview.summaryText }}</p>
+                <p class="av-cell-sub">
+                  Size: {{ preview.sizeLabel }} · Grant expires:
+                  {{ formatDateTime(preview.grantExpiresAtUtc) }}
+                </p>
+              </div>
+            </div>
+
+            <p class="av-cell-sub av-preview-disclaimer">{{ preview.disclaimer }}</p>
+          }
+        </div>
+
+        <div class="ap-modal-foot">
+          <button type="button" class="bz-btn bz-btn-secondary" (click)="closePreview()">
+            Close Preview
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (policyModalOpen()) {
+    <div class="ap-modal-backdrop" (click)="policyModalOpen.set(false)">
+      <div
+        class="ap-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="policy-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="ap-modal-head">
+          <div>
+            <h3 id="policy-modal-title" class="ap-modal-title">
+              Verification Policy &amp; Compliance Checklist
+            </h3>
+            <p class="ap-modal-subtitle">BuildZync Admin URS v2.2 · ADM-UC-015..020</p>
+          </div>
+          <button
+            type="button"
+            class="ap-modal-close"
+            aria-label="Close policy modal"
+            (click)="policyModalOpen.set(false)"
+          >
+            <app-bz-icon name="x" [size]="16" />
+          </button>
+        </div>
+        <div class="ap-modal-body">
+          <p><strong>Required Inspection Codes:</strong> CHK-BRN, CHK-CIDA, CHK-TAX, CHK-ID.</p>
+          <p><strong>Default Approved Scope:</strong> {{ defaultScopeWording }}</p>
+          <p class="av-cell-sub">
+            Approvals apply solely to business registration and CIDA grade documentation. Platform
+            account suspension and reinstatement are governed independently on ADM-SCR-003.
+          </p>
+        </div>
+        <div class="ap-modal-foot">
+          <button
+            type="button"
+            class="bz-btn bz-btn-primary bz-btn-sm"
+            (click)="policyModalOpen.set(false)"
+          >
+            Understood
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (store.activeDecisionModal(); as mode) {
+    @if (store.selectedCase(); as detail) {
+      <app-verification-decision-modal
+        [caseDetail]="detail"
+        [mode]="mode"
+        [submitting]="store.decisionSubmitting()"
+        [errorMsg]="store.decisionError()"
+        [checklistComplete]="store.checklistProgress().allComplete"
+        [remainingChecks]="store.checklistProgress().remaining"
+        (confirmDecision)="onConfirmDecision($event)"
+        (cancelModal)="store.closeDecisionModal()"
+      />
+    }
+  }
+</section>

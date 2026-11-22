@@ -9,6 +9,9 @@ import { MockAdminGovernanceAdapter } from './core/adapters/mock-admin-governanc
 import { problemDetailsInterceptor } from './core/interceptors/problem-details.interceptor';
 import { ADMIN_AUTH_GATEWAY } from './core/ports/admin-auth.port';
 import { ADMIN_GOVERNANCE_GATEWAY } from './core/ports/admin-governance.port';
+import { HttpVerificationRepository } from './features/verification/data/http-verification.repository';
+import { MockVerificationRepository } from './features/verification/data/mock-verification.repository';
+import { VERIFICATION_REPOSITORY } from './features/verification/domain/verification.repository';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,6 +22,8 @@ export const appConfig: ApplicationConfig = {
     MockAdminAuthAdapter,
     HttpAdminGovernanceAdapter,
     MockAdminGovernanceAdapter,
+    HttpVerificationRepository,
+    MockVerificationRepository,
     {
       provide: ADMIN_AUTH_GATEWAY,
       useFactory: (httpAdapter: HttpAdminAuthAdapter, mockAdapter: MockAdminAuthAdapter) =>
@@ -32,6 +37,14 @@ export const appConfig: ApplicationConfig = {
         mockAdapter: MockAdminGovernanceAdapter,
       ) => (isDevMode() ? mockAdapter : httpAdapter),
       deps: [HttpAdminGovernanceAdapter, MockAdminGovernanceAdapter],
+    },
+    {
+      provide: VERIFICATION_REPOSITORY,
+      useFactory: (
+        httpRepo: HttpVerificationRepository,
+        mockRepo: MockVerificationRepository,
+      ) => (isDevMode() ? mockRepo : httpRepo),
+      deps: [HttpVerificationRepository, MockVerificationRepository],
     },
   ],
 };
