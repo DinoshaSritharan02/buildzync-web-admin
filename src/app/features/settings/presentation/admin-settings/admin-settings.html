@@ -40,13 +40,6 @@
 
 <!-- SUBVIEW 1: HUB -->
 @if (store.section() === 'hub') {
-  <div class="ap-banner ap-banner--blue" style="margin-bottom: 16px;">
-    <app-bz-icon name="lock" [size]="16" />
-    <span>
-      <strong>Controlled Configuration:</strong> Manage communication wording, published legal documentation, service taxonomy, and your MFA-protected administrator sessions.
-    </span>
-  </div>
-
   <div class="ap-settings-hub-grid">
     <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('templates')">
       <div style="display: flex; align-items: center; gap: 14px;">
@@ -515,10 +508,6 @@
               (ngModelChange)="store.profDepartment.set($event); store.markProfileDirty()"
             />
           </div>
-          <div class="ap-banner ap-banner--amber" style="margin-bottom: 12px;">
-            <app-bz-icon name="lock" [size]="15" />
-            <span>Email verification and PlatformAdmin role assignments cannot be escalated via profile edit.</span>
-          </div>
           <div style="display: flex; gap: 10px;">
             <button type="button" class="bz-btn bz-btn-secondary" (click)="store.requestSectionChange('profile')">Cancel</button>
             <button type="button" class="bz-btn bz-btn-primary" [disabled]="store.saving()" (click)="store.saveProfile()">
@@ -577,7 +566,6 @@
     message="Terminate all secondary privileged sessions except your current browser session?"
     confirmLabel="Revoke Other Sessions"
     tone="danger"
-    bannerText="Secondary privileged tokens are invalidated immediately; MFA remains mandatory for re-authentication."
     (confirm)="store.confirmRevokeSessions()"
     (cancel)="store.revokeModalOpen.set(false)"
   />

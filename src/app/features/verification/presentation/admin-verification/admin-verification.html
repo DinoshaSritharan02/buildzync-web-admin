@@ -54,14 +54,6 @@
   }
 
   @if (!store.selectedCase()) {
-    <div class="ap-banner ap-banner--blue av-gap">
-      <app-bz-icon name="lock" [size]="16" />
-      <span>
-        Restricted Governance View (ADM-SCR-006): Inspects legal compliance filings only. Project
-        contract sums, wages, and account access controls remain isolated.
-      </span>
-    </div>
-
     <section class="ap-kpi-strip av-gap" aria-label="Verification status filters">
       @for (kpi of store.statusKpis(); track kpi.state) {
         <button
@@ -452,14 +444,6 @@
             }
 
             @case ('evidence') {
-              <div class="ap-banner ap-banner--blue av-gap">
-                <app-bz-icon name="lock" [size]="16" />
-                <span>
-                  Evidence documents are delivered via temporary server preview grants. No files
-                  are permanently cached locally.
-                </span>
-              </div>
-
               @for (ver of detail.evidenceHistory; track ver.version) {
                 <div class="av-evidence-version">
                   <div class="av-version-head">
@@ -502,14 +486,6 @@
             }
 
             @case ('checklist') {
-              <div class="ap-banner ap-banner--amber av-gap">
-                <app-bz-icon name="alert" [size]="16" />
-                <span>
-                  Manual Document Inspection Only — BuildZync does not query live government ROC or
-                  CIDA external registries automatically.
-                </span>
-              </div>
-
               <div class="av-checklist">
                 @for (item of detail.checklist; track item.code) {
                   <div class="av-check-row" [class.is-checked]="item.checked">

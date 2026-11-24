@@ -50,14 +50,6 @@
       }
 
       @if (mode() === 'suspend') {
-        <div class="ap-banner ap-banner--amber urm-spacer">
-          <app-bz-icon name="shield" [size]="16" />
-          <span>
-            Account suspension affects platform login access only and does <strong>not</strong>
-            automatically alter linked company BRN/CIDA verification state.
-          </span>
-        </div>
-
         <div class="bz-field">
           <label class="bz-label" for="urm-policy-input">
             Policy / Incident Reference <span class="req">*</span>
@@ -71,14 +63,6 @@
             (ngModelChange)="policyRef.set($event)"
             [disabled]="submitting() || isSelfTarget()"
           />
-        </div>
-      } @else {
-        <div class="ap-banner ap-banner--blue urm-spacer">
-          <app-bz-icon name="shield" [size]="16" />
-          <span>
-            Reactivating this user restores account access only; company BRN/CIDA verification
-            status remains independent and historical restrictions stay preserved.
-          </span>
         </div>
       }
 

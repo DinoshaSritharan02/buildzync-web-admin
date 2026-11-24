@@ -277,7 +277,6 @@ describe('AdminVerificationComponent (ADM-SCR-006 / M7-07)', () => {
     expect(fixture.nativeElement.querySelector('#decision-modal-title')?.textContent).toContain(
       'Revoke Business Verification',
     );
-    expect(fixture.nativeElement.textContent).toContain('does not suspend or alter platform account');
 
     const reasonInput = fixture.nativeElement.querySelector(
       '#vdm-reason-input',
