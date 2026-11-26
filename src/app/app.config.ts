@@ -56,9 +56,7 @@ export const appConfig: ApplicationConfig = {
     MockSettingsRepository,
     {
       provide: ADMIN_AUTH_GATEWAY,
-      useFactory: (httpAdapter: HttpAdminAuthAdapter, mockAdapter: MockAdminAuthAdapter) =>
-        isDevMode() ? mockAdapter : httpAdapter,
-      deps: [HttpAdminAuthAdapter, MockAdminAuthAdapter],
+      useExisting: HttpAdminAuthAdapter,
     },
     {
       provide: ADMIN_GOVERNANCE_GATEWAY,

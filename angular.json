@@ -58,6 +58,10 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json",
+            "port": 4300
+          },
           "configurations": {
             "production": {
               "buildTarget": "buildzync-web-admin:build:production"
