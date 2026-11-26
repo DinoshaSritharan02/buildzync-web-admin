@@ -38,7 +38,6 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
       { withCredentials: true },
     );
   }
-
   bootstrapCsrf(): Observable<{ csrfToken: string }> {
     return this.http.get<{ csrfToken: string }>(ADMIN_API_ENDPOINTS.auth.csrf, { withCredentials: true });
   }
