@@ -9,6 +9,7 @@ export const ADMIN_API_ENDPOINTS = {
   auth: {
     signIn: `${ADMIN_API_BASE_PATH}/auth/sign-in`,
     mfaVerify: `${ADMIN_API_BASE_PATH}/auth/mfa/verify`,
+    csrf: `${ADMIN_API_BASE_PATH}/auth/session/csrf`,
     refreshSession: `${ADMIN_API_BASE_PATH}/auth/session/refresh`,
     signOut: `${ADMIN_API_BASE_PATH}/auth/sign-out`,
     recoveryStart: `${ADMIN_API_BASE_PATH}/auth/recovery/start`,

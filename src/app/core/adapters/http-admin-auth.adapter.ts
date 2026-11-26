@@ -31,8 +31,20 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
     });
   }
 
-  refreshSession(): Observable<AdminSessionContext> {
-    return this.http.post<AdminSessionContext>(ADMIN_API_ENDPOINTS.auth.refreshSession, {});
+  bootstrapCsrf(): Observable<{ csrfToken: string }> {
+    return this.http.get<{ csrfToken: string }>(ADMIN_API_ENDPOINTS.auth.csrf, { withCredentials: true });
+  }
+
+  refreshSession(csrfToken?: string): Observable<AdminSessionContext> {
+    const headers: Record<string, string> = {};
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
+    return this.http.post<AdminSessionContext>(
+      ADMIN_API_ENDPOINTS.auth.refreshSession,
+      {},
+      { withCredentials: true, headers }
+    );
   }
 
   startRecovery(request: AdminRecoveryStartRequest): Observable<void> {
@@ -43,7 +55,15 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
     return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryComplete, request);
   }
 
-  signOut(): Observable<void> {
-    return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.signOut, {});
+  signOut(csrfToken?: string): Observable<void> {
+    const headers: Record<string, string> = {};
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
+    return this.http.post<void>(
+      ADMIN_API_ENDPOINTS.auth.signOut,
+      {},
+      { withCredentials: true, headers }
+    );
   }
 }
