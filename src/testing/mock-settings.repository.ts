@@ -1,6 +1,6 @@
 import { Inject, Injectable, isDevMode } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
 import {
   AdminProfileInfo,
   AdminSessionRecord,
@@ -16,8 +16,8 @@ import {
   validatePolicyPayload,
   validateProfilePayload,
   validateTemplatePayload,
-} from '../domain/settings.models';
-import { RevokeSessionsResult, SettingsRepository } from '../domain/settings.repository';
+} from '../app/features/settings/domain/settings.models';
+import { RevokeSessionsResult, SettingsRepository } from '../app/features/settings/domain/settings.repository';
 
 const INITIAL_TEMPLATES: readonly NotificationTemplateItem[] = [
   {

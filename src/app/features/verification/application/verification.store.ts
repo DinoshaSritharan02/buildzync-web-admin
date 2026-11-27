@@ -1,6 +1,5 @@
-import { Injectable, computed, inject, isDevMode, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
 import { AccountState, BusinessVerificationState } from '../../../core/models/admin-governance.model';
 import { ApiProblemError } from '../../../core/models/problem-details.model';
 import { ToastService } from '../../../core/services/toast.service';
@@ -16,7 +15,6 @@ import {
   isDecisionAllowedForState,
 } from '../domain/verification.models';
 import { VERIFICATION_REPOSITORY } from '../domain/verification.repository';
-import { canExecuteMockVerification } from '../data/mock-verification.repository';
 
 export interface PreviewDialogState {
   readonly open: boolean;
@@ -53,7 +51,6 @@ function sanitizeCsvCell(value: string | number): string {
 export class VerificationStore {
   private readonly repository = inject(VERIFICATION_REPOSITORY);
   private readonly toastService = inject(ToastService);
-  private readonly allowMocks = inject(ADMIN_ALLOW_MOCK_ADAPTERS);
 
   readonly cases = signal<readonly VerificationCaseDetail[]>([]);
   readonly selectedCaseId = signal<string | null>(null);
@@ -73,7 +70,7 @@ export class VerificationStore {
   readonly activeDecisionModal = signal<VerificationDecisionMode | null>(null);
   readonly previewState = signal<PreviewDialogState>(INITIAL_PREVIEW_STATE);
 
-  readonly canExportLocally = canExecuteMockVerification(isDevMode(), this.allowMocks);
+  readonly canExportLocally = true;
 
   readonly activeFilterCount = computed(
     () => (this.stateFilter() !== 'ALL' ? 1 : 0) + (this.accountFilter() !== 'ALL' ? 1 : 0),
@@ -261,11 +258,8 @@ export class VerificationStore {
         next: (updated) => {
           this.replaceCase(updated);
           this.activeDecisionModal.set(null);
-          const suffix = this.allowMocks
-            ? ' (Development fixture simulation — real contractor notification requires Dev2 backend).'
-            : '';
           this.feedbackBanner.set(
-            `Verification status updated to ${updated.verificationState} (Case v${updated.rowVersion}).${suffix}`,
+            `Verification status updated to ${updated.verificationState} (Case v${updated.rowVersion}).`,
           );
           this.toastService.show(
             'Verification Decision Recorded',

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { ADMIN_API_ENDPOINTS } from '../../../core/config/api-endpoints';
 import { AdminSessionService } from '../../../core/services/admin-session.service';
 import {
@@ -22,25 +22,8 @@ interface ApiListResponse<T> {
   items?: readonly T[];
 }
 
-const STATIC_PRIVACY_CONTROLS: readonly PrivacyIsolationRule[] = [
-  {
-    key: 'PRIV_CHAT',
-    label: 'Private Project & Tender Negotiation Messages',
-    value: 'Enforced Deny',
-    description: 'Platform Admin sessions cannot view private client-contractor negotiation messages.',
-  },
-  {
-    key: 'PRIV_FINANCE',
-    label: 'Contractor Internal Wages & Commercial Markups',
-    value: 'Strictly Segregated',
-    description: 'Internal financial and commercial cost structures remain isolated from Admin views.',
-  },
-];
-
 /**
- * Production HTTP Settings repository wired strictly to registered API v2.4 routes.
- * Pending server contracts (GAP-ADM-09 template creation, GAP-ADM-10 categories CRUD,
- * and Admin profile self-update) fail closed cleanly without fabricating endpoints.
+ * Production HTTP Settings repository wired strictly to BuildZync Admin endpoints.
  */
 @Injectable()
 export class HttpSettingsRepository implements SettingsRepository {
@@ -49,11 +32,11 @@ export class HttpSettingsRepository implements SettingsRepository {
 
   getSettingsSnapshot(): Observable<SettingsSnapshot> {
     const sess = this.sessionService.session();
-    const fallbackProfile: AdminProfileInfo = {
-      userId: sess?.userId ?? 'adm-unknown',
-      fullName: sess?.fullName ?? 'Platform Admin',
-      email: sess?.email ?? 'admin@buildzync.lk',
-      phone: '+94 11 000 0000',
+    const profile: AdminProfileInfo = {
+      userId: sess?.userId ?? '',
+      fullName: sess?.fullName ?? '',
+      email: sess?.email ?? '',
+      phone: '',
       department: 'Platform Governance',
       role: 'PlatformAdmin',
       accountState: sess?.accountState === 'Suspended' ? 'Suspended' : 'Active',
@@ -78,6 +61,12 @@ export class HttpSettingsRepository implements SettingsRepository {
           map((r) => r?.items ?? []),
           catchError(() => of([] as readonly AdminSessionRecord[])),
         ),
+      categories: this.http
+        .get<ApiListResponse<ServiceCategoryItem>>('/v1/admin/categories')
+        .pipe(
+          map((r) => r?.items ?? []),
+          catchError(() => of([] as readonly ServiceCategoryItem[])),
+        ),
       settings: this.http
         .get<ApiListResponse<PrivacyIsolationRule>>(ADMIN_API_ENDPOINTS.governance.settings)
         .pipe(
@@ -89,13 +78,12 @@ export class HttpSettingsRepository implements SettingsRepository {
         templates: res.templates,
         policies: res.policies,
         profile: {
-          ...fallbackProfile,
+          ...profile,
           activeSessionCount: Math.max(1, res.sessions.length),
         },
         sessions: res.sessions,
-        categories: [],
-        privacyControls:
-          res.settings.length > 0 ? res.settings : STATIC_PRIVACY_CONTROLS,
+        categories: res.categories,
+        privacyControls: res.settings,
         isDevFixture: false,
       })),
     );
@@ -103,13 +91,15 @@ export class HttpSettingsRepository implements SettingsRepository {
 
   saveTemplate(payload: SaveTemplatePayload): Observable<NotificationTemplateItem> {
     if (!payload.id) {
-      return throwError(() => ({
-        status: 501,
-        error: {
-          code: 'GAP_ADM_09_TEMPLATE_CREATE_PENDING',
-          detail: 'Creating new notification templates is pending backend endpoint GAP-ADM-09.',
+      return this.http.post<NotificationTemplateItem>(
+        ADMIN_API_ENDPOINTS.governance.notificationTemplates,
+        {
+          name: payload.name.trim(),
+          channel: payload.channel,
+          subject: payload.subject.trim(),
+          body: payload.body.trim(),
         },
-      }));
+      );
     }
     return this.http
       .patch<NotificationTemplateItem>(
@@ -148,14 +138,8 @@ export class HttpSettingsRepository implements SettingsRepository {
     });
   }
 
-  updateProfile(_payload: UpdateProfilePayload): Observable<AdminProfileInfo> {
-    return throwError(() => ({
-      status: 501,
-      error: {
-        code: 'ADMIN_PROFILE_UPDATE_ENDPOINT_PENDING',
-        detail: 'Production Admin profile update endpoint is not yet registered in API v2.4.',
-      },
-    }));
+  updateProfile(payload: UpdateProfilePayload): Observable<AdminProfileInfo> {
+    return this.http.patch<AdminProfileInfo>('/v1/admin/profile', payload);
   }
 
   revokeOtherSessions(): Observable<RevokeSessionsResult> {
@@ -173,26 +157,17 @@ export class HttpSettingsRepository implements SettingsRepository {
       );
   }
 
-  createCategory(_payload: CreateCategoryPayload): Observable<ServiceCategoryItem> {
-    return throwError(() => ({
-      status: 501,
-      error: {
-        code: 'GAP_ADM_10_CATEGORIES_PENDING',
-        detail: 'Production Service Category creation is pending backend endpoint GAP-ADM-10.',
-      },
-    }));
+  createCategory(payload: CreateCategoryPayload): Observable<ServiceCategoryItem> {
+    return this.http.post<ServiceCategoryItem>('/v1/admin/categories', payload);
   }
 
   toggleCategoryStatus(
-    _categoryId: string,
-    _expectedVersion: number,
+    categoryId: string,
+    expectedVersion: number,
   ): Observable<ServiceCategoryItem> {
-    return throwError(() => ({
-      status: 501,
-      error: {
-        code: 'GAP_ADM_10_CATEGORIES_PENDING',
-        detail: 'Production Service Category toggle is pending backend endpoint GAP-ADM-10.',
-      },
-    }));
+    return this.http.post<ServiceCategoryItem>(
+      `/v1/admin/categories/${encodeURIComponent(categoryId)}/toggle`,
+      { expectedVersion },
+    );
   }
 }

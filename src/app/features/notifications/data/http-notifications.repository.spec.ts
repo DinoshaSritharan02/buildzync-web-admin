@@ -78,10 +78,25 @@ describe('HttpNotificationsRepository (M7-09)', () => {
     expect(result.status).toBe('Published');
   });
 
-  it('fails closed on production delivery retry while GAP-ADM-07 is pending backend implementation', async () => {
-    await expect(firstValueFrom(repo.retryDelivery('dlv-1'))).rejects.toMatchObject({
-      status: 501,
-      error: { code: 'GAP_ADM_07_RETRY_PENDING' },
+  it('dispatches delivery retry via POST /v1/admin/announcements/deliveries/{id}/retry', async () => {
+    const promise = firstValueFrom(repo.retryDelivery('dlv-1'));
+    const req = httpMock.expectOne('/v1/admin/announcements/deliveries/dlv-1/retry');
+    expect(req.request.method).toBe('POST');
+    req.flush({
+      id: 'dlv-1',
+      announcementId: 'ann-1',
+      sourceEventRef: 'ann-1',
+      recipientDisplay: 'user@example.lk',
+      recipientRole: 'ContractorPM',
+      title: 'Notice',
+      channel: 'Email',
+      deliveryState: 'Delivered',
+      attemptCount: 2,
+      maxAttempts: 3,
+      lastAttemptAtUtc: '2026-11-27T00:00:00Z',
     });
+
+    const retried = await promise;
+    expect(retried.deliveryState).toBe('Delivered');
   });
 });

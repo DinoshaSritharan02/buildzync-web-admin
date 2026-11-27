@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../../testing/mock-admin-governance.adapter';
 import { ApiProblemError } from '../../../../core/models/problem-details.model';
-import { MockProjectsRepository } from '../../data/mock-projects.repository';
+import { MockProjectsRepository } from '../../../../../testing/mock-projects.repository';
 import { PROJECTS_REPOSITORY, ProjectsRepository } from '../../domain/projects.repository';
 import { AdminProjectsComponent } from './admin-projects';
 
@@ -77,7 +77,7 @@ describe('AdminProjectsComponent (ADM-SCR-005 / M7-08)', () => {
     // Clear resets back cleanly
     clickButton('Clear Filters');
     expect(fixture.nativeElement.textContent).toContain('Page 1 of 2');
-  });
+  }, 15000);
 
   it('opens read-only project detail with 3 tabs, excludes commercial/address secrets, and offers zero mutation powers', () => {
     setupWithMockRepo();

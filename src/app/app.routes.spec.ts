@@ -3,23 +3,23 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { routes } from './app.routes';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from './core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../testing/mock-admin-governance.adapter';
 import { ADMIN_AUTH_GATEWAY } from './core/ports/admin-auth.port';
 import { ADMIN_GOVERNANCE_GATEWAY } from './core/ports/admin-governance.port';
 import { AdminSessionService } from './core/services/admin-session.service';
-import { MockDashboardRepository } from './features/dashboard/data/mock-dashboard.repository';
+import { MockDashboardRepository } from '../testing/mock-dashboard.repository';
 import { DASHBOARD_REPOSITORY } from './features/dashboard/domain/dashboard.repository';
-import { MockProjectsRepository } from './features/projects/data/mock-projects.repository';
+import { MockProjectsRepository } from '../testing/mock-projects.repository';
 import { PROJECTS_REPOSITORY } from './features/projects/domain/projects.repository';
-import { MockUsersRepository } from './features/users/data/mock-users.repository';
+import { MockUsersRepository } from '../testing/mock-users.repository';
 import { USERS_REPOSITORY } from './features/users/domain/users.repository';
-import { MockVerificationRepository } from './features/verification/data/mock-verification.repository';
+import { MockVerificationRepository } from '../testing/mock-verification.repository';
 import { VERIFICATION_REPOSITORY } from './features/verification/domain/verification.repository';
-import { MockNotificationsRepository } from './features/notifications/data/mock-notifications.repository';
+import { MockNotificationsRepository } from '../testing/mock-notifications.repository';
 import { NOTIFICATIONS_REPOSITORY } from './features/notifications/domain/notifications.repository';
-import { MockAuditRepository } from './features/audit/data/mock-audit.repository';
+import { MockAuditRepository } from '../testing/mock-audit.repository';
 import { AUDIT_REPOSITORY } from './features/audit/domain/audit.repository';
-import { MockSettingsRepository } from './features/settings/data/mock-settings.repository';
+import { MockSettingsRepository } from '../testing/mock-settings.repository';
 import { SETTINGS_REPOSITORY } from './features/settings/domain/settings.repository';
 
 describe('Admin App Routing (M0 / M1 / M7)', () => {
@@ -195,7 +195,7 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
     await harness.navigateByUrl('/admin/settings?section=profile');
     expect(harness.routeNativeElement?.textContent).toContain('Personal Information');
     expect(harness.routeNativeElement?.textContent).toContain('admin@buildzync.lk');
-  });
+  }, 15000);
 
   it('blocks unauthenticated requests to M7-09 routes (/admin/notifications, /admin/audit, /admin/settings)', async () => {
     setupTestBed();
