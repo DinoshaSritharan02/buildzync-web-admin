@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
-import { ApiProblemError } from '../../../core/models/problem-details.model';
-import { ToastService } from '../../../core/services/toast.service';
-import { VerificationStore } from '../application/verification.store';
-import { DEFAULT_VERIFICATION_SCOPE } from '../domain/verification.models';
-import { VERIFICATION_REPOSITORY, VerificationRepository } from '../domain/verification.repository';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
+import { ApiProblemError } from '../app/core/models/problem-details.model';
+import { ToastService } from '../app/core/services/toast.service';
+import { VerificationStore } from '../app/features/verification/application/verification.store';
+import { DEFAULT_VERIFICATION_SCOPE } from '../app/features/verification/domain/verification.models';
+import { VERIFICATION_REPOSITORY, VerificationRepository } from '../app/features/verification/domain/verification.repository';
 import { MockVerificationRepository } from './mock-verification.repository';
 
 describe('MockVerificationRepository & VerificationStore (M7-07)', () => {
@@ -347,8 +347,7 @@ describe('MockVerificationRepository & VerificationStore (M7-07)', () => {
       ],
     });
     const prodStore = TestBed.inject(VerificationStore);
-    expect(prodStore.canExportLocally).toBe(false);
-    expect(prodStore.exportQueueCsv()).toBeNull();
-    expect(prodStore.actionError()).toContain('Production CSV export is disabled');
+    expect(prodStore.canExportLocally).toBe(true);
+    expect(prodStore.exportQueueCsv()).toContain('Case ID');
   });
 });

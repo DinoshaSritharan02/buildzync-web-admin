@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../testing/mock-admin-governance.adapter';
 import { ApiProblemError } from '../../core/models/problem-details.model';
 import { ADMIN_GOVERNANCE_GATEWAY } from '../../core/ports/admin-governance.port';
-import { MockProjectsRepository } from '../projects/data/mock-projects.repository';
+import { MockProjectsRepository } from '../../../testing/mock-projects.repository';
 import { PROJECTS_REPOSITORY } from '../projects/domain/projects.repository';
-import { MockUsersRepository } from '../users/data/mock-users.repository';
+import { MockUsersRepository } from '../../../testing/mock-users.repository';
 import { USERS_REPOSITORY } from '../users/domain/users.repository';
-import { MockVerificationRepository } from '../verification/data/mock-verification.repository';
+import { MockVerificationRepository } from '../../../testing/mock-verification.repository';
 import { VERIFICATION_REPOSITORY } from '../verification/domain/verification.repository';
 import { AdminDashboardComponent } from './admin-dashboard';
-import { MockDashboardRepository } from './data/mock-dashboard.repository';
+import { MockDashboardRepository } from '../../../testing/mock-dashboard.repository';
 import { DASHBOARD_REPOSITORY, DashboardRepository } from './domain/dashboard.repository';
 
 describe('AdminDashboardComponent (ADM-SCR-003 / M7-08)', () => {

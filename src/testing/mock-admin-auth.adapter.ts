@@ -7,9 +7,9 @@ import {
   AdminRecoveryCompleteRequest,
   AdminRecoveryStartRequest,
   AdminSessionContext,
-} from '../models/admin-auth.model';
-import { ApiProblemError } from '../models/problem-details.model';
-import { AdminAuthGateway } from '../ports/admin-auth.port';
+} from '../app/core/models/admin-auth.model';
+import { ApiProblemError } from '../app/core/models/problem-details.model';
+import { AdminAuthGateway } from '../app/core/ports/admin-auth.port';
 
 /**
  * Development/test-only Admin Auth fixture adapter.

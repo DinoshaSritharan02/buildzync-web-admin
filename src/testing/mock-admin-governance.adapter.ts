@@ -7,9 +7,9 @@ import {
   AuditLogSummary,
   DashboardPeriod,
   VerificationQueueSummary,
-} from '../models/admin-governance.model';
-import { ApiProblemError } from '../models/problem-details.model';
-import { AdminGovernanceGateway } from '../ports/admin-governance.port';
+} from '../app/core/models/admin-governance.model';
+import { ApiProblemError } from '../app/core/models/problem-details.model';
+import { AdminGovernanceGateway } from '../app/core/ports/admin-governance.port';
 
 export const ADMIN_ALLOW_MOCK_ADAPTERS = new InjectionToken<boolean>(
   'ADMIN_ALLOW_MOCK_ADAPTERS',

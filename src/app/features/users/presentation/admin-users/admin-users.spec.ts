@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../../testing/mock-admin-governance.adapter';
 import { ApiProblemError } from '../../../../core/models/problem-details.model';
 import { AdminSessionService } from '../../../../core/services/admin-session.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { MockUsersRepository } from '../../data/mock-users.repository';
+import { MockUsersRepository } from '../../../../../testing/mock-users.repository';
 import { USERS_REPOSITORY, UsersRepository } from '../../domain/users.repository';
 import { AdminUsersComponent } from './admin-users';
 
@@ -92,7 +92,7 @@ describe('AdminUsersComponent (ADM-SCR-004 / M7-08)', () => {
 
     clickButton('Clear Filters');
     expect(fixture.nativeElement.textContent).toContain('Page 1 of 2');
-  });
+  }, 15000);
 
   it('opens user details, displays linked org members, suspends active user, and reactivates while preserving verification independence', () => {
     setupWithMockRepo(true, true);

@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
-import { AdminSessionService } from '../../../core/services/admin-session.service';
-import { ToastService } from '../../../core/services/toast.service';
-import { UsersStore } from '../application/users.store';
-import { USERS_REPOSITORY } from '../domain/users.repository';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
+import { AdminSessionService } from '../app/core/services/admin-session.service';
+import { ToastService } from '../app/core/services/toast.service';
+import { UsersStore } from '../app/features/users/application/users.store';
+import { USERS_REPOSITORY } from '../app/features/users/domain/users.repository';
 import { MockUsersRepository, canExecuteMockUsers } from './mock-users.repository';
 
 describe('MockUsersRepository & UsersStore (M7-08)', () => {
@@ -193,7 +193,7 @@ describe('MockUsersRepository & UsersStore (M7-08)', () => {
       ],
     });
     const prodStore = TestBed.inject(UsersStore);
-    expect(prodStore.canExportLocally).toBe(false);
-    expect(prodStore.exportDirectoryCsv()).toBeNull();
+    expect(prodStore.canExportLocally).toBe(true);
+    expect(prodStore.exportDirectoryCsv()).toContain('User ID');
   });
 });

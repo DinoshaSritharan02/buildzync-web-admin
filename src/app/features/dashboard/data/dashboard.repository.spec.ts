@@ -2,16 +2,16 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../testing/mock-admin-governance.adapter';
 import { problemDetailsInterceptor } from '../../../core/interceptors/problem-details.interceptor';
-import { MockProjectsRepository } from '../../projects/data/mock-projects.repository';
+import { MockProjectsRepository } from '../../../../testing/mock-projects.repository';
 import { PROJECTS_REPOSITORY } from '../../projects/domain/projects.repository';
-import { MockUsersRepository } from '../../users/data/mock-users.repository';
+import { MockUsersRepository } from '../../../../testing/mock-users.repository';
 import { USERS_REPOSITORY } from '../../users/domain/users.repository';
-import { MockVerificationRepository } from '../../verification/data/mock-verification.repository';
+import { MockVerificationRepository } from '../../../../testing/mock-verification.repository';
 import { VERIFICATION_REPOSITORY } from '../../verification/domain/verification.repository';
 import { HttpDashboardRepository } from './http-dashboard.repository';
-import { MockDashboardRepository, canExecuteMockDashboard } from './mock-dashboard.repository';
+import { MockDashboardRepository, canExecuteMockDashboard } from '../../../../testing/mock-dashboard.repository';
 
 describe('Dashboard Repositories (Mock Coherence & Provisional Http)', () => {
   it('enforces dual production fail-closed guard on MockDashboardRepository', async () => {

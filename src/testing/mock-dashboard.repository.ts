@@ -1,19 +1,19 @@
 import { Injectable, inject, isDevMode } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
-import { DashboardPeriod } from '../../../core/models/admin-governance.model';
-import { ApiProblemError } from '../../../core/models/problem-details.model';
-import { ADMIN_GOVERNANCE_GATEWAY } from '../../../core/ports/admin-governance.port';
-import { PROJECTS_REPOSITORY } from '../../projects/domain/projects.repository';
-import { USERS_REPOSITORY } from '../../users/domain/users.repository';
-import { VERIFICATION_REPOSITORY } from '../../verification/domain/verification.repository';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
+import { DashboardPeriod } from '../app/core/models/admin-governance.model';
+import { ApiProblemError } from '../app/core/models/problem-details.model';
+import { ADMIN_GOVERNANCE_GATEWAY } from '../app/core/ports/admin-governance.port';
+import { PROJECTS_REPOSITORY } from '../app/features/projects/domain/projects.repository';
+import { USERS_REPOSITORY } from '../app/features/users/domain/users.repository';
+import { VERIFICATION_REPOSITORY } from '../app/features/verification/domain/verification.repository';
 import {
   AdminDashboardAnalytics,
   DashboardRegistrationPoint,
   DashboardRoleSegment,
   PENDING_VERIFICATION_STATES,
-} from '../domain/dashboard.models';
-import { DashboardRepository } from '../domain/dashboard.repository';
+} from '../app/features/dashboard/domain/dashboard.models';
+import { DashboardRepository } from '../app/features/dashboard/domain/dashboard.repository';
 
 export function canExecuteMockDashboard(devMode: boolean, allowMocksToken: boolean): boolean {
   return devMode && allowMocksToken;

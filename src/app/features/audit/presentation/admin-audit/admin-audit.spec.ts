@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../../testing/mock-admin-governance.adapter';
 import { buildSafeAuditCsv } from '../../domain/audit.models';
 import { AUDIT_REPOSITORY } from '../../domain/audit.repository';
-import { MockAuditRepository } from '../../data/mock-audit.repository';
+import { MockAuditRepository } from '../../../../../testing/mock-audit.repository';
 import { AdminAuditComponent } from './admin-audit';
 
 describe('AdminAuditComponent (M7-09 / ADM-SCR-008)', () => {

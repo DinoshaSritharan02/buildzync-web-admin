@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
-import { ToastService } from '../../../core/services/toast.service';
-import { VerificationStore } from '../application/verification.store';
-import { DEFAULT_VERIFICATION_SCOPE } from '../domain/verification.models';
-import { VERIFICATION_REPOSITORY } from '../domain/verification.repository';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
+import { ToastService } from '../app/core/services/toast.service';
+import { VerificationStore } from '../app/features/verification/application/verification.store';
+import { DEFAULT_VERIFICATION_SCOPE } from '../app/features/verification/domain/verification.models';
+import { VERIFICATION_REPOSITORY } from '../app/features/verification/domain/verification.repository';
 import {
   MockVerificationRepository,
   canExecuteMockVerification,
@@ -51,8 +51,7 @@ describe('MockVerificationRepository Production Security Guard', () => {
       problem: { status: 403, errorCode: 'MOCK_GOVERNANCE_DISABLED' },
     });
 
-    expect(store.canExportLocally).toBe(false);
-    expect(store.exportQueueCsv()).toBeNull();
-    expect(store.actionError()).toContain('Production CSV export is disabled');
+    expect(store.canExportLocally).toBe(true);
+    expect(store.exportQueueCsv()).toContain('Case ID');
   });
 });

@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../../testing/mock-admin-governance.adapter';
 import { AdminSessionService } from '../../../../core/services/admin-session.service';
-import { MockNotificationsRepository } from '../../data/mock-notifications.repository';
+import { MockNotificationsRepository } from '../../../../../testing/mock-notifications.repository';
 import { NOTIFICATIONS_REPOSITORY } from '../../domain/notifications.repository';
 import { AdminNotificationsComponent } from './admin-notifications';
 

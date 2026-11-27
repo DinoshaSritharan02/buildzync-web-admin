@@ -31,20 +31,21 @@ describe('HttpSettingsRepository (M7-09)', () => {
     httpMock.verify();
   });
 
-  it('loads registered templates, policies, sessions, and settings cleanly', async () => {
+  it('loads registered templates, policies, sessions, settings, and categories cleanly', async () => {
     const snapPromise = firstValueFrom(repo.getSettingsSnapshot());
 
     httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.notificationTemplates).flush({ items: [] });
     httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.policies).flush({ items: [] });
     httpMock.expectOne(ADMIN_API_ENDPOINTS.auth.sessions).flush({ items: [] });
     httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.settings).flush({ items: [] });
+    httpMock.expectOne('/v1/admin/categories').flush({ items: [] });
 
     const snap = await snapPromise;
     expect(snap.isDevFixture).toBe(false);
-    expect(snap.privacyControls.length).toBeGreaterThan(0);
+    expect(snap.privacyControls).toEqual([]);
   });
 
-  it('patches and publishes notification templates and fails closed on unimplemented gap endpoints', async () => {
+  it('patches and publishes notification templates and creates categories via live endpoints', async () => {
     const savePromise = firstValueFrom(
       repo.saveTemplate({
         id: 'tpl-01',
@@ -69,10 +70,13 @@ describe('HttpSettingsRepository (M7-09)', () => {
     const res = await savePromise;
     expect(res.status).toBe('Published');
 
-    await expect(
-      firstValueFrom(
-        repo.createCategory({ code: 'X1', nameEn: 'En', nameTa: 'Ta', nameSi: 'Si' }),
-      ),
-    ).rejects.toMatchObject({ status: 501, error: { code: 'GAP_ADM_10_CATEGORIES_PENDING' } });
+    const catPromise = firstValueFrom(
+      repo.createCategory({ code: 'X1', nameEn: 'En', nameTa: 'Ta', nameSi: 'Si' }),
+    );
+    const catReq = httpMock.expectOne('/v1/admin/categories');
+    expect(catReq.request.method).toBe('POST');
+    catReq.flush({ id: 'cat-x1', code: 'X1', nameEn: 'En', nameTa: 'Ta', nameSi: 'Si', status: 'Active', contractorsCount: 0, updatedAtUtc: '2026-11-27T00:00:00Z' });
+    const createdCat = await catPromise;
+    expect(createdCat.code).toBe('X1');
   });
 });
