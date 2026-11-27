@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { ADMIN_API_ENDPOINTS } from '../../../core/config/api-endpoints';
 import {
   AdminAnnouncementItem,
@@ -59,23 +59,14 @@ export class HttpNotificationsRepository implements NotificationsRepository {
   }
 
   markNotificationRead(notificationId: string): Observable<AdminNotificationItem> {
-    return throwError(() => ({
-      status: 501,
-      error: {
-        code: 'ADMIN_INBOX_ENDPOINT_PENDING',
-        detail: `No API v2.4 endpoint is registered yet to mark inbox notification ${notificationId} read.`,
-      },
-    }));
+    return this.http.post<AdminNotificationItem>(
+      `/v1/admin/notifications/${encodeURIComponent(notificationId)}/read`,
+      {},
+    );
   }
 
   markAllNotificationsRead(): Observable<{ updatedCount: number }> {
-    return throwError(() => ({
-      status: 501,
-      error: {
-        code: 'ADMIN_INBOX_ENDPOINT_PENDING',
-        detail: 'No API v2.4 endpoint is registered yet for bulk Admin inbox read acknowledgement.',
-      },
-    }));
+    return this.http.post<{ updatedCount: number }>('/v1/admin/notifications/read-all', {});
   }
 
   createOrPublishAnnouncement(
@@ -110,12 +101,9 @@ export class HttpNotificationsRepository implements NotificationsRepository {
   }
 
   retryDelivery(deliveryId: string): Observable<AdminDeliveryRecord> {
-    return throwError(() => ({
-      status: 501,
-      error: {
-        code: 'GAP_ADM_07_RETRY_PENDING',
-        detail: `Production delivery retry for ${deliveryId} is pending backend endpoint contract GAP-ADM-07.`,
-      },
-    }));
+    return this.http.post<AdminDeliveryRecord>(
+      `/v1/admin/announcements/deliveries/${encodeURIComponent(deliveryId)}/retry`,
+      {},
+    );
   }
 }
