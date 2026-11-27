@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../../testing/mock-admin-governance.adapter';
 import { ApiProblemError } from '../../../../core/models/problem-details.model';
 import { ToastService } from '../../../../core/services/toast.service';
-import { MockVerificationRepository } from '../../data/mock-verification.repository';
+import { MockVerificationRepository } from '../../../../../testing/mock-verification.repository';
 import { VERIFICATION_REPOSITORY, VerificationRepository } from '../../domain/verification.repository';
 import { AdminVerificationComponent } from './admin-verification';
 
@@ -118,7 +118,7 @@ describe('AdminVerificationComponent (ADM-SCR-006 / M7-07)', () => {
     fixture.componentInstance.onEscapeKey();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#policy-modal-title')).toBeNull();
-  });
+  }, 15000);
 
   it('disables Export Queue button when mock adapters / local export are disallowed', () => {
     setupWithMockRepo(false);

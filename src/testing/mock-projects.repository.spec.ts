@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
 import { MockProjectsRepository, canExecuteMockProjects } from './mock-projects.repository';
 
 const FORBIDDEN_PROJECT_KEYS = [

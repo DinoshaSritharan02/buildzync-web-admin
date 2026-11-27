@@ -1,6 +1,6 @@
 import { Inject, Injectable, isDevMode } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
 import {
   AdminAnnouncementItem,
   AdminDeliveryRecord,
@@ -10,8 +10,8 @@ import {
   maskRecipientIdentifier,
   NotificationsSnapshot,
   validateAnnouncementDraft,
-} from '../domain/notifications.models';
-import { NotificationsRepository } from '../domain/notifications.repository';
+} from '../app/features/notifications/domain/notifications.models';
+import { NotificationsRepository } from '../app/features/notifications/domain/notifications.repository';
 
 const INITIAL_NOTIFICATIONS: readonly AdminNotificationItem[] = [
   {

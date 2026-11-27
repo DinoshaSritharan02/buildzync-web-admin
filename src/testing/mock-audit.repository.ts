@@ -1,15 +1,15 @@
 import { Inject, Injectable, isDevMode } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
-import { paginateItems } from '../../../core/models/admin-pagination.model';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
+import { paginateItems } from '../app/core/models/admin-pagination.model';
 import {
   AdminAuditEvent,
   AdminAuditEventDetail,
   AuditLogQuery,
   AuditPageResult,
   redactAuditMetadata,
-} from '../domain/audit.models';
-import { AuditRepository } from '../domain/audit.repository';
+} from '../app/features/audit/domain/audit.models';
+import { AuditRepository } from '../app/features/audit/domain/audit.repository';
 
 interface SeededRawAuditRecord extends AdminAuditEvent {
   readonly reason: string;

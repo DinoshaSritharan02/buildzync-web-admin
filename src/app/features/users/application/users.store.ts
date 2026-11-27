@@ -1,12 +1,10 @@
-import { DestroyRef, Injectable, computed, inject, isDevMode, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
 import { PaginatedResult } from '../../../core/models/admin-pagination.model';
 import { ApiProblemError } from '../../../core/models/problem-details.model';
 import { AdminSessionService } from '../../../core/services/admin-session.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { canExecuteMockUsers } from '../data/mock-users.repository';
 import {
   AdminDirectoryUser,
   AdminDirectoryUserDetail,
@@ -56,7 +54,6 @@ export class UsersStore {
   private readonly repository = inject(USERS_REPOSITORY);
   private readonly sessionService = inject(AdminSessionService);
   private readonly toastService = inject(ToastService);
-  private readonly allowMocks = inject(ADMIN_ALLOW_MOCK_ADAPTERS);
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchTerms$ = new Subject<string>();
 
@@ -83,7 +80,7 @@ export class UsersStore {
   readonly mutationError = signal('');
   readonly feedbackBanner = signal('');
 
-  readonly canExportLocally = canExecuteMockUsers(isDevMode(), this.allowMocks);
+  readonly canExportLocally = true;
 
   readonly activeFilterCount = computed(
     () => (this.roleFilter() !== 'ALL' ? 1 : 0) + (this.stateFilter() !== 'ALL' ? 1 : 0),

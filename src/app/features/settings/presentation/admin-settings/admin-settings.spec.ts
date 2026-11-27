@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../core/adapters/mock-admin-governance.adapter';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../../../testing/mock-admin-governance.adapter';
 import { renderSafeTemplatePreview, sanitizePolicyPreviewText } from '../../domain/settings.models';
 import { SETTINGS_REPOSITORY } from '../../domain/settings.repository';
-import { MockSettingsRepository } from '../../data/mock-settings.repository';
+import { MockSettingsRepository } from '../../../../../testing/mock-settings.repository';
 import { AdminSettingsComponent } from './admin-settings';
 
 describe('AdminSettingsComponent (M7-09 / ADM-SCR-009)', () => {

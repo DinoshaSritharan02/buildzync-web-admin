@@ -1,8 +1,8 @@
 import { Injectable, inject, isDevMode } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
-import { paginateItems } from '../../../core/models/admin-pagination.model';
-import { ApiProblemError } from '../../../core/models/problem-details.model';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
+import { paginateItems } from '../app/core/models/admin-pagination.model';
+import { ApiProblemError } from '../app/core/models/problem-details.model';
 import {
   AdminDirectoryUser,
   AdminDirectoryUserDetail,
@@ -14,8 +14,8 @@ import {
   AdminUsersQueryResponse,
   validateReactivateRequest,
   validateSuspendRequest,
-} from '../domain/users.models';
-import { UsersRepository } from '../domain/users.repository';
+} from '../app/features/users/domain/users.models';
+import { UsersRepository } from '../app/features/users/domain/users.repository';
 
 export function canExecuteMockUsers(devMode: boolean, allowMocksToken: boolean): boolean {
   return devMode && allowMocksToken;

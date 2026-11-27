@@ -1,7 +1,7 @@
 import { Injectable, inject, isDevMode } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
-import { ApiProblemError } from '../../../core/models/problem-details.model';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
+import { ApiProblemError } from '../app/core/models/problem-details.model';
 import {
   DEFAULT_VERIFICATION_SCOPE,
   VerificationCaseDetail,
@@ -10,8 +10,8 @@ import {
   VerificationEvidencePreviewResult,
   isDecisionAllowedForState,
   VerificationDecisionMode,
-} from '../domain/verification.models';
-import { VerificationRepository } from '../domain/verification.repository';
+} from '../app/features/verification/domain/verification.models';
+import { VerificationRepository } from '../app/features/verification/domain/verification.repository';
 
 function createInitialMockCases(): VerificationCaseDetail[] {
   return [

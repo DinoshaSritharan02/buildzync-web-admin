@@ -1,14 +1,14 @@
 import { Injectable, inject, isDevMode } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { ADMIN_ALLOW_MOCK_ADAPTERS } from '../../../core/adapters/mock-admin-governance.adapter';
-import { paginateItems } from '../../../core/models/admin-pagination.model';
-import { ApiProblemError } from '../../../core/models/problem-details.model';
+import { ADMIN_ALLOW_MOCK_ADAPTERS } from './mock-admin-governance.adapter';
+import { paginateItems } from '../app/core/models/admin-pagination.model';
+import { ApiProblemError } from '../app/core/models/problem-details.model';
 import {
   AdminProjectDetail,
   AdminProjectsQuery,
   AdminProjectsQueryResponse,
-} from '../domain/projects.models';
-import { ProjectsRepository } from '../domain/projects.repository';
+} from '../app/features/projects/domain/projects.models';
+import { ProjectsRepository } from '../app/features/projects/domain/projects.repository';
 
 export function canExecuteMockProjects(devMode: boolean, allowMocksToken: boolean): boolean {
   return devMode && allowMocksToken;
