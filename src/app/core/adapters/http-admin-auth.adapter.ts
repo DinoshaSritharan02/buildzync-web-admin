@@ -17,20 +17,27 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
   private readonly http = inject(HttpClient);
 
   signIn(request: AdminCredentialsRequest): Observable<AdminMfaChallenge> {
-    return this.http.post<AdminMfaChallenge>(ADMIN_API_ENDPOINTS.auth.signIn, request);
-  }
-
-  verifyMfa(request: AdminMfaVerifyRequest): Observable<AdminSessionContext> {
-    return this.http.post<AdminSessionContext>(ADMIN_API_ENDPOINTS.auth.mfaVerify, request);
-  }
-
-  resendMfaChallenge(challengeId: string): Observable<AdminMfaChallenge> {
-    return this.http.post<AdminMfaChallenge>(ADMIN_API_ENDPOINTS.auth.mfaVerify, {
-      challengeId,
-      action: 'resend',
+    return this.http.post<AdminMfaChallenge>(ADMIN_API_ENDPOINTS.auth.signIn, request, {
+      withCredentials: true,
     });
   }
 
+  verifyMfa(request: AdminMfaVerifyRequest): Observable<AdminSessionContext> {
+    return this.http.post<AdminSessionContext>(ADMIN_API_ENDPOINTS.auth.mfaVerify, request, {
+      withCredentials: true,
+    });
+  }
+
+  resendMfaChallenge(challengeId: string): Observable<AdminMfaChallenge> {
+    return this.http.post<AdminMfaChallenge>(
+      ADMIN_API_ENDPOINTS.auth.mfaVerify,
+      {
+        challengeId,
+        action: 'resend',
+      },
+      { withCredentials: true },
+    );
+  }
   bootstrapCsrf(): Observable<{ csrfToken: string }> {
     return this.http.get<{ csrfToken: string }>(ADMIN_API_ENDPOINTS.auth.csrf, { withCredentials: true });
   }
