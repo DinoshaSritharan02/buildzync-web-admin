@@ -13,6 +13,10 @@ const PUBLIC_AUTH_URLS: readonly string[] = [
   ADMIN_API_ENDPOINTS.auth.mfaVerify,
   ADMIN_API_ENDPOINTS.auth.recoveryStart,
   ADMIN_API_ENDPOINTS.auth.recoveryComplete,
+  '/auth/sign-in',
+  '/auth/mfa/verify',
+  '/auth/admin/sign-in',
+  '/auth/admin/mfa/verify',
 ];
 
 function isPublicAuthRequest(url: string): boolean {
