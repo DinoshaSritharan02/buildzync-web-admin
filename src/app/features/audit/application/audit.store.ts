@@ -74,7 +74,12 @@ export class AuditStore {
           this.loading.set(false);
         },
         error: (err) => {
-          this.error.set(err?.error?.detail || 'Failed to load immutable audit events.');
+          this.error.set(
+            err?.problem?.detail ||
+              err?.error?.detail ||
+              err?.message ||
+              'Failed to load immutable audit events.',
+          );
           this.loading.set(false);
         },
       });
@@ -125,7 +130,10 @@ export class AuditStore {
         this.detailLoading.set(false);
       },
       error: (err) => {
-        this.detailError.set(err?.error?.detail || 'Unable to load redacted audit event details.');
+        this.detailError.set(
+          (err?.problem?.detail || err?.error?.detail || err?.message) ||
+            'Unable to load redacted audit event details.',
+        );
         this.detailLoading.set(false);
       },
     });

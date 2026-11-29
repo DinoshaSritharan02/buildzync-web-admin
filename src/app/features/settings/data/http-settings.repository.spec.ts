@@ -31,18 +31,26 @@ describe('HttpSettingsRepository (M7-09)', () => {
     httpMock.verify();
   });
 
-  it('loads registered templates, policies, sessions, settings, and categories cleanly', async () => {
+  it('loads registered templates, policies, sessions, settings, categories, and profile cleanly', async () => {
     const snapPromise = firstValueFrom(repo.getSettingsSnapshot());
 
     httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.notificationTemplates).flush({ items: [] });
     httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.policies).flush({ items: [] });
-    httpMock.expectOne(ADMIN_API_ENDPOINTS.auth.sessions).flush({ items: [] });
-    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.settings).flush({ items: [] });
-    httpMock.expectOne('/v1/admin/categories').flush({ items: [] });
+    httpMock.expectOne(ADMIN_API_ENDPOINTS.auth.sessions).flush({ sessions: [] });
+    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.categories).flush({ items: [] });
+    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.settings).flush([]);
+    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.profile).flush({
+      userId: 'adm-1',
+      fullName: 'A. Perera',
+      email: 'admin@buildzync.lk',
+      phone: '+94771234567',
+      department: 'Platform Governance',
+    });
 
     const snap = await snapPromise;
     expect(snap.isDevFixture).toBe(false);
     expect(snap.privacyControls).toEqual([]);
+    expect(snap.profile.phone).toBe('+94771234567');
   });
 
   it('patches and publishes notification templates and creates categories via live endpoints', async () => {

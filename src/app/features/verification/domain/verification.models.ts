@@ -124,6 +124,10 @@ export interface VerificationEvidencePreviewResult {
   readonly summaryText: string;
   readonly disclaimer: string;
   readonly grantExpiresAtUtc: string;
+  readonly fileAssetId?: string | null;
+  readonly downloadUrl?: string | null;
+  readonly previewUrl?: string | null;
+  readonly storageProvider?: string | null;
 }
 
 export interface VerificationStatusKpi {
