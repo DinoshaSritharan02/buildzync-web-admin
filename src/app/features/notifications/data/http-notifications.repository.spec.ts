@@ -21,10 +21,12 @@ describe('HttpNotificationsRepository (M7-09)', () => {
     httpMock.verify();
   });
 
-  it('loads announcements and linked delivery records from registered API v2.4 routes', async () => {
+  it('loads announcements, inbox notifications, and linked delivery records from live Admin routes', async () => {
     const promise = firstValueFrom(repo.getNotificationsSnapshot());
 
-    const annReq = httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.announcements);
+    const annReq = httpMock.expectOne(
+      (r) => r.url === ADMIN_API_ENDPOINTS.governance.announcements && r.params.get('format') === 'portal',
+    );
     expect(annReq.request.method).toBe('GET');
     annReq.flush({
       items: [
@@ -42,12 +44,17 @@ describe('HttpNotificationsRepository (M7-09)', () => {
       ],
     });
 
+    const inboxReq = httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.notifications);
+    expect(inboxReq.request.method).toBe('GET');
+    inboxReq.flush({ items: [] });
+
     const delReq = httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.announcementDelivery('ann-1'));
     expect(delReq.request.method).toBe('GET');
     delReq.flush({ items: [] });
 
     const snap = await promise;
     expect(snap.announcements.length).toBe(1);
+    expect(snap.notifications).toEqual([]);
     expect(snap.deliveries).toEqual([]);
   });
 

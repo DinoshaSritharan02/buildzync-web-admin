@@ -130,7 +130,12 @@ export class NotificationsStore {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.error?.detail || 'Failed to load communications & delivery data.');
+        this.error.set(
+          err?.problem?.detail ||
+            err?.error?.detail ||
+            err?.message ||
+            'Failed to load communications & delivery data.',
+        );
         this.loading.set(false);
       },
     });
@@ -163,7 +168,7 @@ export class NotificationsStore {
       },
       error: (err) => {
         this.actionError.set(
-          err?.error?.detail || 'Failed to persist notification read status.',
+          (err?.problem?.detail || err?.error?.detail || err?.message) || 'Failed to persist notification read status.',
         );
       },
     });
@@ -178,7 +183,7 @@ export class NotificationsStore {
       },
       error: (err) => {
         this.actionError.set(
-          err?.error?.detail || 'Failed to mark all notifications as read.',
+          (err?.problem?.detail || err?.error?.detail || err?.message) || 'Failed to mark all notifications as read.',
         );
       },
     });
@@ -284,7 +289,7 @@ export class NotificationsStore {
         this.submittingAnnouncement.set(false);
         this.publishConfirmOpen.set(false);
         this.actionError.set(
-          err?.error?.detail || 'Announcement submission failed; draft content was preserved.',
+          (err?.problem?.detail || err?.error?.detail || err?.message) || 'Announcement submission failed; draft content was preserved.',
         );
       },
     });
@@ -328,7 +333,7 @@ export class NotificationsStore {
       error: (err) => {
         this.retryingDeliveryId.set(null);
         this.pendingRetryRecord.set(null);
-        this.actionError.set(err?.error?.detail || 'Delivery retry failed.');
+        this.actionError.set((err?.problem?.detail || err?.error?.detail || err?.message) || 'Delivery retry failed.');
       },
     });
   }

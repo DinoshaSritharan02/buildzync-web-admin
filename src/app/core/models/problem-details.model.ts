@@ -53,7 +53,12 @@ export function normalizeProblemDetails(raw: unknown, fallbackStatus = 500): Pro
       status,
       detail,
       instance: typeof record['instance'] === 'string' ? record['instance'] : undefined,
-      errorCode: typeof record['errorCode'] === 'string' ? record['errorCode'] : undefined,
+      errorCode:
+        typeof record['errorCode'] === 'string'
+          ? record['errorCode']
+          : typeof record['code'] === 'string'
+            ? record['code']
+            : undefined,
       traceId: typeof record['traceId'] === 'string' ? record['traceId'] : undefined,
       fieldErrors: Array.isArray(record['fieldErrors'])
         ? (record['fieldErrors'] as FieldError[]).filter(

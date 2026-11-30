@@ -141,7 +141,12 @@ export class SettingsStore {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(err?.error?.detail || 'Failed to load configuration hub.');
+        this.error.set(
+          err?.problem?.detail ||
+            err?.error?.detail ||
+            err?.message ||
+            'Failed to load configuration hub.',
+        );
         this.loading.set(false);
       },
     });
@@ -228,7 +233,7 @@ export class SettingsStore {
       },
       error: (err) => {
         this.saving.set(false);
-        this.actionError.set(err?.error?.detail || 'Template save failed.');
+        this.actionError.set((err?.problem?.detail || err?.error?.detail || err?.message) || 'Template save failed.');
       },
     });
   }
@@ -293,7 +298,7 @@ export class SettingsStore {
       },
       error: (err) => {
         this.saving.set(false);
-        this.actionError.set(err?.error?.detail || 'Policy save failed.');
+        this.actionError.set((err?.problem?.detail || err?.error?.detail || err?.message) || 'Policy save failed.');
       },
     });
   }
@@ -335,7 +340,7 @@ export class SettingsStore {
       },
       error: (err) => {
         this.saving.set(false);
-        this.actionError.set(err?.error?.detail || 'Profile update failed.');
+        this.actionError.set((err?.problem?.detail || err?.error?.detail || err?.message) || 'Profile update failed.');
       },
     });
   }
@@ -370,7 +375,7 @@ export class SettingsStore {
       error: (err) => {
         this.saving.set(false);
         this.revokeModalOpen.set(false);
-        this.actionError.set(err?.error?.detail || 'Failed to revoke secondary sessions.');
+        this.actionError.set((err?.problem?.detail || err?.error?.detail || err?.message) || 'Failed to revoke secondary sessions.');
       },
     });
   }
@@ -399,7 +404,7 @@ export class SettingsStore {
         },
         error: (err) => {
           this.saving.set(false);
-          this.actionError.set(err?.error?.detail || 'Failed to create category.');
+          this.actionError.set((err?.problem?.detail || err?.error?.detail || err?.message) || 'Failed to create category.');
         },
       });
   }
@@ -418,7 +423,7 @@ export class SettingsStore {
       },
       error: (err) => {
         this.saving.set(false);
-        this.actionError.set(err?.error?.detail || 'Category status update failed.');
+        this.actionError.set((err?.problem?.detail || err?.error?.detail || err?.message) || 'Category status update failed.');
       },
     });
   }
