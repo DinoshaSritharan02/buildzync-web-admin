@@ -1,0 +1,16 @@
+.vdm-spacer {
+  margin-bottom: 14px;
+}
+
+.vdm-hint {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--bz-text-muted);
+}
+
+@media (max-width: 480px) {
+  .vdm-actions .bz-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

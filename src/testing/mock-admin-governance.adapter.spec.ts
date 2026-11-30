@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, Observable } from 'rxjs';
-import { ApiProblemError } from '../models/problem-details.model';
+import { ApiProblemError } from '../app/core/models/problem-details.model';
 import {
   ADMIN_ALLOW_MOCK_ADAPTERS,
   MockAdminGovernanceAdapter,

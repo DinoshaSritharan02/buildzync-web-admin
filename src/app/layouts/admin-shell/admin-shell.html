@@ -5,12 +5,14 @@
 
   <aside class="adm-sidebar" [class.is-open]="mobileOpen()">
     <div class="adm-brand">
-      <a routerLink="/admin/dashboard" class="adm-brand-link" (click)="mobileOpen.set(false)">
-        <span class="adm-logo-pill" aria-hidden="true">BZ</span>
-        <span>
+      <a routerLink="/admin/dashboard" class="adm-brand-link" (click)="mobileOpen.set(false)" title="BuildZync Platform Administration">
+        <div class="adm-logo-pill" aria-hidden="true">
+          <img src="/assets/brand/buildzync_logo.png" alt="BuildZync Logo" class="adm-brand-logo-img" />
+        </div>
+        <div class="adm-brand-meta">
           <span class="adm-brand-title">BuildZync</span>
           <span class="adm-brand-sub">PLATFORM ADMINISTRATION</span>
-        </span>
+        </div>
       </a>
     </div>
 
@@ -102,29 +104,59 @@
           <span class="adm-loading-pill" aria-live="polite">Syncing…</span>
         }
         <div class="adm-profile-wrap" (click)="$event.stopPropagation()">
-          <button type="button" class="adm-profile-trigger" (click)="toggleProfileMenu($event)">
+          <button
+            type="button"
+            class="adm-profile-trigger"
+            [class.is-open]="profileMenuOpen()"
+            (click)="toggleProfileMenu($event)"
+            aria-haspopup="true"
+            [attr.aria-expanded]="profileMenuOpen()"
+          >
             <span class="adm-top-avatar">{{ sessionService.adminInitials() }}</span>
             <span class="adm-top-user">
-              <strong>{{ adminDisplayName() }}</strong>
-              <small>Platform Admin</small>
+              <strong class="adm-user-name">{{ adminDisplayName() }}</strong>
+              <small class="adm-user-role">Platform Admin</small>
             </span>
-            <span class="adm-caret" aria-hidden="true">&#9662;</span>
+            <span class="adm-caret" [class.is-rotated]="profileMenuOpen()" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
           </button>
 
           @if (profileMenuOpen()) {
-            <div class="adm-profile-dropdown">
-              <button type="button" class="adm-drop-item" (click)="navigateToProfile()">
-                <app-bz-icon name="user" [size]="15" />
-                <span>My Profile</span>
-              </button>
-              <button
-                type="button"
-                class="adm-drop-item adm-drop-danger"
-                (click)="profileMenuOpen.set(false); signOutModalOpen.set(true)"
-              >
-                <app-bz-icon name="logout" [size]="15" />
-                <span>Sign Out</span>
-              </button>
+            <div class="adm-profile-dropdown" role="menu">
+              <div class="adm-drop-user-info">
+                <span class="adm-drop-user-name">{{ adminDisplayName() }}</span>
+                <span class="adm-drop-user-email">{{ sessionService.session()?.email || 'admin@buildzync.lk' }}</span>
+                <div class="adm-drop-badge-row">
+                  <span class="ap-badge ap-badge--blue">Platform Admin</span>
+                  <span class="ap-badge ap-badge--green">MFA Active</span>
+                </div>
+              </div>
+
+              <div class="adm-drop-separator"></div>
+
+              <div class="adm-drop-links">
+                <button type="button" class="adm-drop-item" (click)="navigateToProfile()" role="menuitem">
+                  <span class="adm-drop-icon"><app-bz-icon name="user" [size]="15" /></span>
+                  <span>My Profile</span>
+                </button>
+              </div>
+
+              <div class="adm-drop-separator"></div>
+
+              <div class="adm-drop-footer">
+                <button
+                  type="button"
+                  class="adm-drop-item adm-drop-danger"
+                  (click)="profileMenuOpen.set(false); signOutModalOpen.set(true)"
+                  role="menuitem"
+                >
+                  <span class="adm-drop-icon"><app-bz-icon name="logout" [size]="15" /></span>
+                  <span>Sign Out</span>
+                </button>
+              </div>
             </div>
           }
         </div>

@@ -35,7 +35,7 @@ describe('problemDetailsInterceptor', () => {
       role: 'PlatformAdmin',
       mfaVerified: true,
       tokenVersion: 1,
-      expiresAtUtc: '',
+      expiresAtUtc: new Date(Date.now() + 3600_000).toISOString(),
       accessToken: 'test-token',
     });
 
@@ -70,6 +70,49 @@ describe('problemDetailsInterceptor', () => {
     httpMock.verify();
   });
 
+  it('does not redirect on 401 from public credential/MFA verification endpoints', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([problemDetailsInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+
+    const http = TestBed.inject(HttpClient);
+    const httpMock = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router);
+    let navigated = false;
+    router.navigate = (() => {
+      navigated = true;
+      return Promise.resolve(true);
+    }) as typeof router.navigate;
+
+    let capturedError: unknown = null;
+    http.post('/v1/auth/mfa/verify', { challengeId: 'c1', code: '000000' }).subscribe({
+      error: (err) => {
+        capturedError = err;
+      },
+    });
+
+    const req = httpMock.expectOne('/v1/auth/mfa/verify');
+    req.flush(
+      {
+        type: 'https://buildzync.example/problems/mfa',
+        title: 'MFA invalid',
+        status: 401,
+        detail: 'Invalid authenticator code.',
+        errorCode: 'MFA_CODE_INVALID',
+      },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+
+    expect(navigated).toBe(false);
+    expect(capturedError instanceof ApiProblemError).toBe(true);
+    expect((capturedError as ApiProblemError).problem.errorCode).toBe('MFA_CODE_INVALID');
+    httpMock.verify();
+  });
+
   it('normalizes 403, 404, and 500 HTTP failures into ApiProblemError without clearing session', () => {
     TestBed.configureTestingModule({
       providers: [
@@ -91,7 +134,7 @@ describe('problemDetailsInterceptor', () => {
       role: 'PlatformAdmin',
       mfaVerified: true,
       tokenVersion: 1,
-      expiresAtUtc: '',
+      expiresAtUtc: new Date(Date.now() + 3600_000).toISOString(),
       accessToken: 'test-token',
     });
 

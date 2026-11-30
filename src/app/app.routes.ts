@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuestGuard, adminMfaGuard } from './core/guards/admin-mfa.guard';
+import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
 import { AdminShellComponent } from './layouts/admin-shell/admin-shell';
 
 export const routes: Routes = [
@@ -18,6 +19,7 @@ export const routes: Routes = [
     path: 'admin',
     component: AdminShellComponent,
     canActivate: [adminMfaGuard],
+    canActivateChild: [adminMfaGuard],
     children: [
       {
         path: '',
@@ -32,96 +34,77 @@ export const routes: Routes = [
       {
         path: 'users',
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/users/presentation/admin-users/admin-users').then(
+            (m) => m.AdminUsersComponent,
           ),
         data: {
           screenId: 'ADM-SCR-004',
           breadcrumb: 'Platform Admin > Users',
-          title: 'Users & Organizations Directory',
-          subtitle: 'Audit, filter, suspend, and reactivate platform accounts across Sri Lanka.',
-          privacyNote:
-            'Account state (Active/Suspended) is independent of Contractor verification status (ADM-STATE-01). Self-suspension is blocked.',
+          title: 'Users & Organisations Directory',
           milestoneRef: 'M7-08',
         },
       },
       {
         path: 'projects',
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/projects/presentation/admin-projects/admin-projects').then(
+            (m) => m.AdminProjectsComponent,
           ),
         data: {
           screenId: 'ADM-SCR-005',
           breadcrumb: 'Platform Admin > Projects',
           title: 'Projects Oversight',
-          subtitle: 'Metadata-only construction portfolio monitoring.',
-          privacyNote:
-            'ADM-PRIV-01: Contract sums, financial progress, street plot addresses, Owner contacts, private chats, and Company AI Vaults are omitted by default.',
           milestoneRef: 'M7-08',
         },
       },
       {
         path: 'verification',
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/verification/presentation/admin-verification/admin-verification').then(
+            (m) => m.AdminVerificationComponent,
           ),
         data: {
           screenId: 'ADM-SCR-006',
           breadcrumb: 'Platform Admin > Verification',
-          title: 'Business Verification & Compliance Queue',
-          subtitle: 'Adjudicate Contractor BRN/CIDA evidence submissions and appeals (ADM-UC-035).',
-          privacyNote:
-            'Evidence previews require short-lived server grants. Approval requires completed checklist and exact case rowVersion.',
+          title: 'Business Verification Queue',
           milestoneRef: 'M7-07',
         },
       },
       {
         path: 'notifications',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
-          ),
+          import(
+            './features/notifications/presentation/admin-notifications/admin-notifications'
+          ).then((m) => m.AdminNotificationsComponent),
         data: {
           screenId: 'ADM-SCR-007',
           breadcrumb: 'Platform Admin > Notifications',
-          title: 'Platform Communications & Announcements',
-          subtitle: 'Manage platform inbox, targeted broadcasts, and outbox delivery retries.',
-          privacyNote:
-            'Announcement delivery retries must be idempotent; read status never constitutes legal or contract acknowledgement.',
           milestoneRef: 'M7-09',
         },
       },
       {
         path: 'audit',
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/audit/presentation/admin-audit/admin-audit').then(
+            (m) => m.AdminAuditComponent,
           ),
         data: {
           screenId: 'ADM-SCR-008',
           breadcrumb: 'Platform Admin > Audit Log',
-          title: 'Platform Audit & Security Forensics',
-          subtitle: 'Immutable chronological ledger for Activity, Sign-In & MFA, and Access Denied events.',
-          privacyNote:
-            'Auth tokens, secrets, and raw confidential payloads are redacted server-side; CSV exports are audited.',
           milestoneRef: 'M7-09',
         },
       },
       {
         path: 'settings',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
-          import('./features/governance-shells/admin-section-placeholder/admin-section-placeholder').then(
-            (m) => m.AdminSectionPlaceholderComponent,
+          import('./features/settings/presentation/admin-settings/admin-settings').then(
+            (m) => m.AdminSettingsComponent,
           ),
         data: {
           screenId: 'ADM-SCR-009',
           breadcrumb: 'Platform Admin > Settings',
-          title: 'Platform Configuration & Settings Hub',
-          subtitle: 'Notification templates, legal policies, trade categories, and Admin profile/sessions.',
-          privacyNote:
-            'Admin profile updates cannot escalate roles; session revocation invalidates secondary privileged tokens.',
           milestoneRef: 'M7-09',
         },
       },

@@ -1,0 +1,23 @@
+.urm-spacer {
+  margin-bottom: 14px;
+}
+
+.urm-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.urm-summary-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 480px) {
+  .urm-actions .bz-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

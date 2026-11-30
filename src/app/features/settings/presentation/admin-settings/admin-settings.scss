@@ -1,0 +1,37 @@
+.set-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.set-crumb-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: var(--bz-orange-cta);
+  cursor: pointer;
+}
+
+.set-row-selected {
+  background: var(--bz-orange-soft);
+}
+
+.set-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bz-orange-cta);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

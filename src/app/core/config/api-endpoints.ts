@@ -7,8 +7,9 @@ export const ADMIN_API_BASE_PATH = '/v1';
 
 export const ADMIN_API_ENDPOINTS = {
   auth: {
-    signIn: `${ADMIN_API_BASE_PATH}/auth/sign-in`,
-    mfaVerify: `${ADMIN_API_BASE_PATH}/auth/mfa/verify`,
+    signIn: `${ADMIN_API_BASE_PATH}/auth/admin/sign-in`,
+    mfaVerify: `${ADMIN_API_BASE_PATH}/auth/admin/mfa/verify`,
+    csrf: `${ADMIN_API_BASE_PATH}/auth/session/csrf`,
     refreshSession: `${ADMIN_API_BASE_PATH}/auth/session/refresh`,
     signOut: `${ADMIN_API_BASE_PATH}/auth/sign-out`,
     recoveryStart: `${ADMIN_API_BASE_PATH}/auth/recovery/start`,
@@ -44,15 +45,33 @@ export const ADMIN_API_ENDPOINTS = {
     projectById: (projectId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/projects/${encodeURIComponent(projectId)}`,
     announcements: `${ADMIN_API_BASE_PATH}/admin/announcements`,
+    announcementById: (announcementId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/announcements/${encodeURIComponent(announcementId)}`,
     publishAnnouncement: (announcementId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/announcements/${encodeURIComponent(announcementId)}/publish`,
     announcementDelivery: (announcementId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/announcements/${encodeURIComponent(announcementId)}/delivery`,
+    retryAnnouncementDelivery: (deliveryId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/announcements/deliveries/${encodeURIComponent(deliveryId)}/retry`,
+    notifications: `${ADMIN_API_BASE_PATH}/admin/notifications`,
+    markNotificationRead: (notificationId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/notifications/${encodeURIComponent(notificationId)}/read`,
+    markAllNotificationsRead: `${ADMIN_API_BASE_PATH}/admin/notifications/read-all`,
     auditLogs: `${ADMIN_API_BASE_PATH}/admin/audit-logs`,
     auditLogById: (auditEventId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/audit-logs/${encodeURIComponent(auditEventId)}`,
     notificationTemplates: `${ADMIN_API_BASE_PATH}/admin/notification-templates`,
+    notificationTemplateById: (templateId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/notification-templates/${encodeURIComponent(templateId)}`,
+    publishNotificationTemplate: (templateId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/notification-templates/${encodeURIComponent(templateId)}/publish`,
     policies: `${ADMIN_API_BASE_PATH}/admin/policies`,
+    categories: `${ADMIN_API_BASE_PATH}/admin/categories`,
+    toggleCategory: (categoryId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/categories/${encodeURIComponent(categoryId)}/toggle`,
+    profile: `${ADMIN_API_BASE_PATH}/admin/profile`,
     settings: `${ADMIN_API_BASE_PATH}/admin/settings`,
+    settingByKey: (settingKey: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/settings/${encodeURIComponent(settingKey)}`,
   },
 } as const;

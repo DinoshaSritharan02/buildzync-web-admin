@@ -7,8 +7,10 @@ import { AdminSessionService } from '../../core/services/admin-session.service';
 import { AdminShellComponent } from './admin-shell';
 
 describe('AdminShellComponent', () => {
+  const futureUtc = () => new Date(Date.now() + 3600_000).toISOString();
+
   const mockAuthGateway = {
-    signIn: () => of({ challengeId: 'c1', expiresAtUtc: '', maskedEmail: 'a***@buildzync.lk' }),
+    signIn: () => of({ challengeId: 'c1', expiresAtUtc: futureUtc(), maskedEmail: 'a***@buildzync.lk' }),
     verifyMfa: () =>
       of({
         userId: 'u1',
@@ -17,9 +19,19 @@ describe('AdminShellComponent', () => {
         role: 'PlatformAdmin' as const,
         mfaVerified: true,
         tokenVersion: 1,
-        expiresAtUtc: '',
+        expiresAtUtc: futureUtc(),
       }),
-    resendMfaChallenge: () => of({ challengeId: 'c2', expiresAtUtc: '', maskedEmail: 'a***@buildzync.lk' }),
+    resendMfaChallenge: () => of({ challengeId: 'c2', expiresAtUtc: futureUtc(), maskedEmail: 'a***@buildzync.lk' }),
+    refreshSession: () =>
+      of({
+        userId: 'u1',
+        email: 'admin@buildzync.lk',
+        fullName: 'A. Perera',
+        role: 'PlatformAdmin' as const,
+        mfaVerified: true,
+        tokenVersion: 1,
+        expiresAtUtc: futureUtc(),
+      }),
     startRecovery: () => of(void 0),
     completeRecovery: () => of(void 0),
     signOut: () => of(void 0),
@@ -86,7 +98,7 @@ describe('AdminShellComponent', () => {
       role: 'PlatformAdmin',
       mfaVerified: true,
       tokenVersion: 1,
-      expiresAtUtc: '',
+      expiresAtUtc: futureUtc(),
     });
 
     const fixture = TestBed.createComponent(AdminShellComponent);
