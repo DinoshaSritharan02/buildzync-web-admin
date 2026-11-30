@@ -671,7 +671,22 @@
             </button>
           } @else if (store.previewState().data; as preview) {
             <div class="av-preview-controls av-gap">
-              <span class="ap-badge ap-badge--green">Grant Verified · {{ preview.fileFormat }}</span>
+              <span class="ap-badge ap-badge--green">
+                Grant Verified · {{ preview.fileFormat }}
+                @if (preview.storageProvider) {
+                  · {{ preview.storageProvider }}
+                }
+              </span>
+              @if (preview.downloadUrl || preview.previewUrl) {
+                <a
+                  class="bz-btn bz-btn-primary bz-btn-sm"
+                  [href]="preview.downloadUrl || preview.previewUrl"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Open Presigned File
+                </a>
+              }
               <button
                 type="button"
                 class="bz-btn bz-btn-secondary bz-btn-sm"

@@ -22,25 +22,49 @@ interface ApiDeliveryResponse {
 }
 
 /**
- * Production HTTP Notifications & Announcements repository wired strictly to registered API v2.4 routes.
- * Pending server capabilities (GAP-ADM-07 delivery retry) fail closed rather than calling unapproved endpoints.
+ * Production HTTP Notifications & Announcements repository wired strictly to live BuildZync Admin routes.
  */
 @Injectable()
 export class HttpNotificationsRepository implements NotificationsRepository {
   private readonly http = inject(HttpClient);
 
   getNotificationsSnapshot(): Observable<NotificationsSnapshot> {
-    return this.http.get<ApiAnnouncementsResponse>(ADMIN_API_ENDPOINTS.governance.announcements).pipe(
-      switchMap((res) => {
-        const announcements = res?.items ?? res?.announcements ?? [];
-        const notifications = res?.notifications ?? [];
-        const deliveryObservables = announcements
-          .slice(0, 5)
-          .map((a) =>
+    return forkJoin({
+      annRes: this.http.get<ApiAnnouncementsResponse | readonly AdminAnnouncementItem[]>(
+        ADMIN_API_ENDPOINTS.governance.announcements,
+        { params: { format: 'portal' } },
+      ),
+      notifRes: this.http
+        .get<{ items?: readonly AdminNotificationItem[] } | readonly AdminNotificationItem[]>(
+          ADMIN_API_ENDPOINTS.governance.notifications,
+        )
+        .pipe(catchError(() => of([] as readonly AdminNotificationItem[]))),
+    }).pipe(
+      switchMap(({ annRes, notifRes }) => {
+        const announcements: readonly AdminAnnouncementItem[] = Array.isArray(annRes)
+          ? annRes
+          : ((annRes as ApiAnnouncementsResponse)?.items ??
+              (annRes as ApiAnnouncementsResponse)?.announcements ??
+              []);
+        const notificationsFromAnn: readonly AdminNotificationItem[] = Array.isArray(annRes)
+          ? []
+          : ((annRes as ApiAnnouncementsResponse)?.notifications ?? []);
+        const notificationsFromInbox: readonly AdminNotificationItem[] = Array.isArray(notifRes)
+          ? notifRes
+          : ((notifRes as { items?: readonly AdminNotificationItem[] })?.items ?? []);
+        const notifications: readonly AdminNotificationItem[] =
+          notificationsFromInbox.length > 0 ? notificationsFromInbox : notificationsFromAnn;
+
+        const deliveryObservables: readonly Observable<readonly AdminDeliveryRecord[]>[] =
+          announcements.slice(0, 5).map((a: AdminAnnouncementItem) =>
             this.http
-              .get<ApiDeliveryResponse>(ADMIN_API_ENDPOINTS.governance.announcementDelivery(a.id))
+              .get<ApiDeliveryResponse | readonly AdminDeliveryRecord[]>(
+                ADMIN_API_ENDPOINTS.governance.announcementDelivery(a.id),
+              )
               .pipe(
-                map((dRes) => dRes?.items ?? []),
+                map((dRes): readonly AdminDeliveryRecord[] =>
+                  Array.isArray(dRes) ? dRes : ((dRes as ApiDeliveryResponse)?.items ?? []),
+                ),
                 catchError(() => of([] as readonly AdminDeliveryRecord[])),
               ),
           );
@@ -48,7 +72,7 @@ export class HttpNotificationsRepository implements NotificationsRepository {
           return of({ notifications, announcements, deliveries: [] });
         }
         return forkJoin(deliveryObservables).pipe(
-          map((groups) => ({
+          map((groups: readonly (readonly AdminDeliveryRecord[])[]) => ({
             notifications,
             announcements,
             deliveries: groups.flat(),
@@ -60,13 +84,16 @@ export class HttpNotificationsRepository implements NotificationsRepository {
 
   markNotificationRead(notificationId: string): Observable<AdminNotificationItem> {
     return this.http.post<AdminNotificationItem>(
-      `/v1/admin/notifications/${encodeURIComponent(notificationId)}/read`,
+      ADMIN_API_ENDPOINTS.governance.markNotificationRead(notificationId),
       {},
     );
   }
 
   markAllNotificationsRead(): Observable<{ updatedCount: number }> {
-    return this.http.post<{ updatedCount: number }>('/v1/admin/notifications/read-all', {});
+    return this.http.post<{ updatedCount: number }>(
+      ADMIN_API_ENDPOINTS.governance.markAllNotificationsRead,
+      {},
+    );
   }
 
   createOrPublishAnnouncement(
@@ -100,10 +127,15 @@ export class HttpNotificationsRepository implements NotificationsRepository {
       );
   }
 
-  retryDelivery(deliveryId: string): Observable<AdminDeliveryRecord> {
+  retryDelivery(deliveryId: string, idempotencyKey?: string): Observable<AdminDeliveryRecord> {
+    const headers: Record<string, string> = {};
+    if (idempotencyKey) {
+      headers['Idempotency-Key'] = idempotencyKey;
+    }
     return this.http.post<AdminDeliveryRecord>(
-      `/v1/admin/announcements/deliveries/${encodeURIComponent(deliveryId)}/retry`,
+      ADMIN_API_ENDPOINTS.governance.retryAnnouncementDelivery(deliveryId),
       {},
+      { headers },
     );
   }
 }

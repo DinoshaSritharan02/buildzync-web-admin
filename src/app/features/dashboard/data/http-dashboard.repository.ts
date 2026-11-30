@@ -10,10 +10,11 @@ interface ProvisionalDashboardApiResponse extends AdminDashboardSummary {
   readonly registrationTrends?: AdminDashboardAnalytics['registrationTrends'];
   readonly userGrowthPercent: number;
   readonly projectGrowthPercent: number;
+  readonly verificationSource?: string;
 }
 
 /**
- * Provisional HTTP Dashboard repository (GAP-ADM-01 P1 pending Dev2 M7-04 freeze).
+ * Production HTTP Dashboard repository connected to `/v1/admin/dashboard`.
  */
 @Injectable()
 export class HttpDashboardRepository implements DashboardRepository {
@@ -34,25 +35,39 @@ export class HttpDashboardRepository implements DashboardRepository {
             period === 'all' ? null : (res.userGrowthPercent ?? null),
           projectGrowthPercent:
             period === 'all' ? null : (res.projectGrowthPercent ?? null),
-          verificationSource: 'gateway-summary',
+          verificationSource:
+            res.verificationSource === 'verification-repository'
+              ? 'verification-repository'
+              : ('gateway-summary' as const),
           registrationTrends: res.registrationTrends ?? [],
-          roleDistribution: (res.roleDistribution ?? []).map((item, idx) => ({
-            categoryKey:
-              idx === 0
-                ? 'ProjectOwner'
-                : idx === 1
-                  ? 'ContractorPM'
-                  : 'SiteSupervisor',
-            roleLabel: item.roleLabel,
-            count: item.count,
-            percentage: item.percentage,
-            colorHex:
-              item.colorToken === 'var(--bz-orange)'
-                ? '#FF7A00'
-                : item.colorToken === 'var(--bz-blue)'
-                  ? '#00A8FF'
-                  : '#8B5CF6',
-          })),
+          roleDistribution: (res.roleDistribution ?? []).map((item, idx) => {
+            const rawItem = item as unknown as Record<string, unknown>;
+            const rawCat = rawItem['categoryKey'];
+            const categoryKey =
+              rawCat === 'ProjectOwner' || rawCat === 'ContractorPM' || rawCat === 'SiteSupervisor'
+                ? rawCat
+                : idx === 0
+                  ? 'ProjectOwner'
+                  : idx === 1
+                    ? 'ContractorPM'
+                    : 'SiteSupervisor';
+            const rawHex = rawItem['colorHex'];
+            const colorHex =
+              typeof rawHex === 'string' && rawHex.startsWith('#')
+                ? rawHex
+                : item.colorToken === 'var(--bz-orange)' || idx === 0
+                  ? '#FF7A00'
+                  : item.colorToken === 'var(--bz-blue)' || idx === 1
+                    ? '#00A8FF'
+                    : '#8B5CF6';
+            return {
+              categoryKey,
+              roleLabel: item.roleLabel,
+              count: item.count,
+              percentage: item.percentage,
+              colorHex,
+            };
+          }),
         })),
       );
   }
