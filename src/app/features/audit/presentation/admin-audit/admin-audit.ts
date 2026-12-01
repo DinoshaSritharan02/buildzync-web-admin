@@ -20,8 +20,13 @@ export class AdminAuditComponent implements OnInit {
 
   readonly entities: readonly string[] = [
     'all',
-    'BusinessVerification',
+    'Organisation',
+    'VerificationRequest',
     'UserAccount',
+    'PlatformAnnouncement',
+    'PolicyHelpDoc',
+    'AuthSession',
+    'BusinessVerification',
     'Announcement',
     'AdminSession',
     'ProjectPrivateThread',

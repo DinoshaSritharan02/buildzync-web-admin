@@ -35,9 +35,38 @@ describe('HttpSettingsRepository (M7-09)', () => {
     const snapPromise = firstValueFrom(repo.getSettingsSnapshot());
 
     httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.notificationTemplates).flush({ items: [] });
-    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.policies).flush({ items: [] });
-    httpMock.expectOne(ADMIN_API_ENDPOINTS.auth.sessions).flush({ sessions: [] });
-    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.categories).flush({ items: [] });
+    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.policies).flush({
+      items: [
+        {
+          id: 'pol-1',
+          docType: 'Terms & Conditions',
+          title: 'Terms v1',
+          versionLabel: 'v1.0',
+          language: 'en',
+          contentMarkdown: '# Terms',
+          status: 'Published',
+          revisionNumber: 1,
+          updatedAtUtc: '2026-11-28T00:00:00Z',
+        },
+      ],
+    });
+    const sessReq = httpMock.expectOne(ADMIN_API_ENDPOINTS.auth.sessions);
+    expect(sessReq.request.withCredentials).toBe(true);
+    sessReq.flush({ sessions: [] });
+    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.categories).flush({
+      items: [
+        {
+          id: 'cat-1',
+          code: 'MECH',
+          nameEn: 'Mechanical',
+          nameTa: 'மெக்',
+          nameSi: 'මෙක්',
+          status: 'Disabled',
+          isActive: false,
+          version: 1,
+        },
+      ],
+    });
     httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.settings).flush([]);
     httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.profile).flush({
       userId: 'adm-1',
@@ -51,6 +80,36 @@ describe('HttpSettingsRepository (M7-09)', () => {
     expect(snap.isDevFixture).toBe(false);
     expect(snap.privacyControls).toEqual([]);
     expect(snap.profile.phone).toBe('+94771234567');
+    expect(snap.policies[0].docType).toBe('Terms of Service');
+    expect(snap.policies[0].publishedAtUtc).toBe('2026-11-28T00:00:00Z');
+    expect(snap.categories[0].status).toBe('Inactive');
+  });
+
+  it('bootstraps CSRF and sends X-CSRF-Token with withCredentials on DELETE /v1/me/sessions', async () => {
+    const revPromise = firstValueFrom(repo.revokeOtherSessions());
+
+    const csrfReq = httpMock.expectOne(ADMIN_API_ENDPOINTS.auth.csrf);
+    expect(csrfReq.request.method).toBe('GET');
+    expect(csrfReq.request.withCredentials).toBe(true);
+    csrfReq.flush({ csrfToken: 'csrf-settings-1' });
+
+    const delReq = httpMock.expectOne(ADMIN_API_ENDPOINTS.auth.sessions);
+    expect(delReq.request.method).toBe('DELETE');
+    expect(delReq.request.withCredentials).toBe(true);
+    expect(delReq.request.headers.get('X-CSRF-Token')).toBe('csrf-settings-1');
+    delReq.flush({ revokedCount: 2 });
+
+    const listReq = httpMock.expectOne(ADMIN_API_ENDPOINTS.auth.sessions);
+    expect(listReq.request.method).toBe('GET');
+    expect(listReq.request.withCredentials).toBe(true);
+    listReq.flush({
+      sessions: [{ createdAt: '2026-11-29T00:00:00Z', lastActiveAt: '2026-11-29T01:00:00Z', isCurrent: true }],
+    });
+
+    const revRes = await revPromise;
+    expect(revRes.revokedCount).toBe(2);
+    expect(revRes.sessions).toHaveLength(1);
+    expect(revRes.sessions[0].isCurrent).toBe(true);
   });
 
   it('patches and publishes notification templates and creates categories via live endpoints', async () => {

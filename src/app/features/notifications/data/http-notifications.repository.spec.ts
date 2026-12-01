@@ -106,4 +106,39 @@ describe('HttpNotificationsRepository (M7-09)', () => {
     const retried = await promise;
     expect(retried.deliveryState).toBe('Delivered');
   });
+
+  it('normalizes lowercase backend notification categories to UI NotificationCategory values', async () => {
+    const promise = firstValueFrom(repo.getNotificationsSnapshot());
+
+    httpMock
+      .expectOne((r) => r.url === ADMIN_API_ENDPOINTS.governance.announcements)
+      .flush({ items: [] });
+    httpMock.expectOne(ADMIN_API_ENDPOINTS.governance.notifications).flush({
+      items: [
+        {
+          id: 'ntf-v',
+          title: 'Doc check',
+          message: 'New case',
+          category: 'verification',
+          isRead: false,
+          createdAtUtc: '2026-11-28T00:00:00Z',
+          targetRoute: '/admin/verification',
+          sourceLabel: 'VerificationRequest',
+        },
+        {
+          id: 'ntf-a',
+          title: 'Security',
+          message: 'Account suspended',
+          category: 'account',
+          isRead: true,
+          createdAtUtc: '2026-11-28T00:00:00Z',
+          targetRoute: '/admin/users',
+          sourceLabel: 'UserAccount',
+        },
+      ],
+    });
+
+    const snap = await promise;
+    expect(snap.notifications.map((n) => n.category)).toEqual(['Verification', 'Governance']);
+  });
 });

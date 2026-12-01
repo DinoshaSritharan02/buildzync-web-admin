@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, isDevMode, signal } from '@angular/core';
 import { finalize } from 'rxjs';
 import { AccountState, BusinessVerificationState } from '../../../core/models/admin-governance.model';
 import { ApiProblemError } from '../../../core/models/problem-details.model';
@@ -70,7 +70,7 @@ export class VerificationStore {
   readonly activeDecisionModal = signal<VerificationDecisionMode | null>(null);
   readonly previewState = signal<PreviewDialogState>(INITIAL_PREVIEW_STATE);
 
-  readonly canExportLocally = true;
+  readonly canExportLocally = isDevMode();
 
   readonly activeFilterCount = computed(
     () => (this.stateFilter() !== 'ALL' ? 1 : 0) + (this.accountFilter() !== 'ALL' ? 1 : 0),

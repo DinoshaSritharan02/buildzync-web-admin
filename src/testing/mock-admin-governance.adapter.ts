@@ -19,6 +19,10 @@ export const ADMIN_ALLOW_MOCK_ADAPTERS = new InjectionToken<boolean>(
   },
 );
 
+export function canExecuteMockGovernance(devMode: boolean, allowMocksToken: boolean): boolean {
+  return devMode && allowMocksToken;
+}
+
 /**
  * Synthetic M0/M7 metadata fixtures for isolated UI & unit testing.
  * Strictly obeys ADM-PRIV-01: no contract sums, private contacts, or site diaries.
@@ -29,7 +33,7 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   private readonly allowMocks = inject(ADMIN_ALLOW_MOCK_ADAPTERS);
 
   getDashboardSummary(period: DashboardPeriod): Observable<AdminDashboardSummary> {
-    if (!this.allowMocks) {
+    if (!canExecuteMockGovernance(isDevMode(), this.allowMocks)) {
       return this.mockDisabledError();
     }
     const multiplier = period === '30d' ? 1 : period === '90d' ? 2 : 3;
@@ -51,7 +55,7 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   }
 
   getUsers(): Observable<readonly AdminUserSummary[]> {
-    if (!this.allowMocks) {
+    if (!canExecuteMockGovernance(isDevMode(), this.allowMocks)) {
       return this.mockDisabledError();
     }
     return of([
@@ -79,7 +83,7 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   }
 
   getProjectsMetadata(): Observable<readonly AdminProjectMetadata[]> {
-    if (!this.allowMocks) {
+    if (!canExecuteMockGovernance(isDevMode(), this.allowMocks)) {
       return this.mockDisabledError();
     }
     return of([
@@ -98,7 +102,7 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   }
 
   getVerificationQueue(): Observable<readonly VerificationQueueSummary[]> {
-    if (!this.allowMocks) {
+    if (!canExecuteMockGovernance(isDevMode(), this.allowMocks)) {
       return this.mockDisabledError();
     }
     return of([
@@ -118,7 +122,7 @@ export class MockAdminGovernanceAdapter implements AdminGovernanceGateway {
   }
 
   getAuditLogs(): Observable<readonly AuditLogSummary[]> {
-    if (!this.allowMocks) {
+    if (!canExecuteMockGovernance(isDevMode(), this.allowMocks)) {
       return this.mockDisabledError();
     }
     return of([

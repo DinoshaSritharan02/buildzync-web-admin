@@ -30,7 +30,8 @@ export class HttpUsersRepository implements UsersRepository {
       params = params.set('search', query.search.trim());
     }
     if (query.roleFilter !== 'ALL') {
-      params = params.set('role', query.roleFilter);
+      const apiRole = query.roleFilter === 'STAFF' ? 'SiteSupervisor' : query.roleFilter;
+      params = params.set('role', apiRole);
     }
     if (query.stateFilter !== 'ALL') {
       params = params.set('state', query.stateFilter);

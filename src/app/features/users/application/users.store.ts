@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, isDevMode, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { PaginatedResult } from '../../../core/models/admin-pagination.model';
@@ -80,7 +80,7 @@ export class UsersStore {
   readonly mutationError = signal('');
   readonly feedbackBanner = signal('');
 
-  readonly canExportLocally = true;
+  readonly canExportLocally = isDevMode();
 
   readonly activeFilterCount = computed(
     () => (this.roleFilter() !== 'ALL' ? 1 : 0) + (this.stateFilter() !== 'ALL' ? 1 : 0),
