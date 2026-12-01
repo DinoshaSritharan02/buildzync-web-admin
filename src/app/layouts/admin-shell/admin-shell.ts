@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { finalize } from 'rxjs';
+import { catchError, finalize, of, switchMap } from 'rxjs';
 import { ADMIN_AUTH_GATEWAY } from '../../core/ports/admin-auth.port';
 import { ADMIN_GOVERNANCE_GATEWAY } from '../../core/ports/admin-governance.port';
 import { AdminSessionService } from '../../core/services/admin-session.service';
@@ -34,9 +34,10 @@ export class AdminShellComponent implements OnInit {
   readonly pendingVerifications = signal(0);
   readonly unreadNotifications = signal(0);
 
-  readonly adminDisplayName = computed(
-    () => this.sessionService.session()?.fullName || 'Platform Admin',
-  );
+  readonly adminDisplayName = computed(() => {
+    const raw = this.sessionService.session()?.fullName || 'Platform Admin';
+    return raw.replace(/\s*\(Dev Fixture\)/gi, '').trim() || 'Platform Admin';
+  });
 
   ngOnInit(): void {
     this.governanceGateway.getDashboardSummary('30d').subscribe({
@@ -62,9 +63,13 @@ export class AdminShellComponent implements OnInit {
   }
 
   confirmSignOut(): void {
-    this.authGateway
-      .signOut()
+    const csrf$ = this.authGateway.bootstrapCsrf
+      ? this.authGateway.bootstrapCsrf().pipe(catchError(() => of({ csrfToken: '' })))
+      : of({ csrfToken: '' });
+
+    csrf$
       .pipe(
+        switchMap(({ csrfToken }) => this.authGateway.signOut(csrfToken || undefined)),
         finalize(() => {
           this.signOutModalOpen.set(false);
           this.mobileOpen.set(false);

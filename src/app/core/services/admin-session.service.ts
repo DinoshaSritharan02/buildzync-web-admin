@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { AdminSessionContext } from '../models/admin-auth.model';
+import { AdminSessionContext, isUtcTimestampExpired } from '../models/admin-auth.model';
 
 /**
  * Holds the active Platform Admin session state in memory.
@@ -13,10 +13,6 @@ export class AdminSessionService {
   readonly session = this.sessionSignal.asReadonly();
   readonly isAuthenticated = computed(() => this.sessionSignal() !== null);
   readonly isMfaVerified = computed(() => this.sessionSignal()?.mfaVerified === true);
-  readonly hasPrivilegedAccess = computed(() => {
-    const current = this.sessionSignal();
-    return current !== null && current.role === 'PlatformAdmin' && current.mfaVerified === true;
-  });
 
   readonly adminInitials = computed(() => {
     const name = this.sessionSignal()?.fullName?.trim();
@@ -30,8 +26,20 @@ export class AdminSessionService {
     return name.slice(0, 2).toUpperCase();
   });
 
-  setSession(context: AdminSessionContext): void {
-    if (context.role !== 'PlatformAdmin' || !context.mfaVerified) {
+  isExpired(nowMs: number = Date.now()): boolean {
+    const current = this.sessionSignal();
+    if (!current) {
+      return false;
+    }
+    return isUtcTimestampExpired(current.expiresAtUtc, nowMs);
+  }
+
+  hasPrivilegedAccess(nowMs: number = Date.now()): boolean {
+    return this.isSessionEligible(this.sessionSignal(), nowMs);
+  }
+
+  setSession(context: AdminSessionContext, nowMs: number = Date.now()): void {
+    if (!this.isSessionEligible(context, nowMs)) {
       this.sessionSignal.set(null);
       return;
     }
@@ -40,5 +48,18 @@ export class AdminSessionService {
 
   clearSession(): void {
     this.sessionSignal.set(null);
+  }
+
+  private isSessionEligible(context: AdminSessionContext | null, nowMs: number): boolean {
+    if (!context) {
+      return false;
+    }
+    if (context.role !== 'PlatformAdmin' || context.mfaVerified !== true) {
+      return false;
+    }
+    if (context.accountState && context.accountState !== 'Active') {
+      return false;
+    }
+    return !isUtcTimestampExpired(context.expiresAtUtc, nowMs);
   }
 }

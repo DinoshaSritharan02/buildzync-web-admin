@@ -40,5 +40,37 @@ export interface AdminSessionContext {
   readonly mfaVerified: boolean;
   readonly tokenVersion: number;
   readonly expiresAtUtc: string;
+  readonly accountState?: 'Active' | 'Suspended' | 'Deactivated' | 'Pending';
   readonly accessToken?: string;
+}
+
+export const DEFAULT_ADMIN_LANDING_ROUTE = '/admin/dashboard';
+
+/**
+ * Restricts post-auth redirects strictly to internal /admin/* console routes
+ * to prevent open redirects or loops back into /admin/auth.
+ */
+export function sanitizeAdminReturnUrl(url: string | null | undefined): string {
+  if (!url) {
+    return DEFAULT_ADMIN_LANDING_ROUTE;
+  }
+  const trimmed = url.trim();
+  if (!trimmed.startsWith('/admin/') || trimmed.startsWith('/admin/auth')) {
+    return DEFAULT_ADMIN_LANDING_ROUTE;
+  }
+  return trimmed;
+}
+
+/**
+ * Returns true if the UTC timestamp is missing, unparseable, or at/past nowMs.
+ */
+export function isUtcTimestampExpired(
+  isoUtc: string | null | undefined,
+  nowMs: number = Date.now(),
+): boolean {
+  if (!isoUtc || !isoUtc.trim()) {
+    return true;
+  }
+  const parsedMs = Date.parse(isoUtc);
+  return Number.isNaN(parsedMs) || parsedMs <= nowMs;
 }

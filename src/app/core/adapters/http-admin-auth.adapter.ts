@@ -17,18 +17,41 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
   private readonly http = inject(HttpClient);
 
   signIn(request: AdminCredentialsRequest): Observable<AdminMfaChallenge> {
-    return this.http.post<AdminMfaChallenge>(ADMIN_API_ENDPOINTS.auth.signIn, request);
+    return this.http.post<AdminMfaChallenge>(ADMIN_API_ENDPOINTS.auth.signIn, request, {
+      withCredentials: true,
+    });
   }
 
   verifyMfa(request: AdminMfaVerifyRequest): Observable<AdminSessionContext> {
-    return this.http.post<AdminSessionContext>(ADMIN_API_ENDPOINTS.auth.mfaVerify, request);
+    return this.http.post<AdminSessionContext>(ADMIN_API_ENDPOINTS.auth.mfaVerify, request, {
+      withCredentials: true,
+    });
   }
 
   resendMfaChallenge(challengeId: string): Observable<AdminMfaChallenge> {
-    return this.http.post<AdminMfaChallenge>(ADMIN_API_ENDPOINTS.auth.mfaVerify, {
-      challengeId,
-      action: 'resend',
-    });
+    return this.http.post<AdminMfaChallenge>(
+      ADMIN_API_ENDPOINTS.auth.mfaVerify,
+      {
+        challengeId,
+        action: 'resend',
+      },
+      { withCredentials: true },
+    );
+  }
+  bootstrapCsrf(): Observable<{ csrfToken: string }> {
+    return this.http.get<{ csrfToken: string }>(ADMIN_API_ENDPOINTS.auth.csrf, { withCredentials: true });
+  }
+
+  refreshSession(csrfToken?: string): Observable<AdminSessionContext> {
+    const headers: Record<string, string> = {};
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
+    return this.http.post<AdminSessionContext>(
+      ADMIN_API_ENDPOINTS.auth.refreshSession,
+      {},
+      { withCredentials: true, headers }
+    );
   }
 
   startRecovery(request: AdminRecoveryStartRequest): Observable<void> {
@@ -39,7 +62,15 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
     return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryComplete, request);
   }
 
-  signOut(): Observable<void> {
-    return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.signOut, {});
+  signOut(csrfToken?: string): Observable<void> {
+    const headers: Record<string, string> = {};
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
+    return this.http.post<void>(
+      ADMIN_API_ENDPOINTS.auth.signOut,
+      {},
+      { withCredentials: true, headers }
+    );
   }
 }

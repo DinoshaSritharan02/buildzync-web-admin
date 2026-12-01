@@ -1,0 +1,107 @@
+<div class="ap-modal-backdrop" (click)="handleCancel()">
+  <div
+    class="ap-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="decision-modal-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="ap-modal-head">
+      <div>
+        <h3 id="decision-modal-title" class="ap-modal-title">{{ modalTitle() }}</h3>
+        <p class="ap-modal-subtitle">
+          {{ caseDetail().companyName }} · Case {{ caseDetail().id }} (v{{ caseDetail().rowVersion }})
+        </p>
+      </div>
+      <button
+        type="button"
+        class="ap-modal-close"
+        aria-label="Close decision dialog"
+        [disabled]="submitting()"
+        (click)="handleCancel()"
+      >
+        <app-bz-icon name="x" [size]="16" />
+      </button>
+    </div>
+
+    <div class="ap-modal-body">
+      @if (mode() === 'Approve' && !checklistComplete()) {
+        <div class="ap-banner ap-banner--amber vdm-spacer" role="alert">
+          <app-bz-icon name="alert" [size]="16" />
+          <span>
+            {{ remainingChecks() }} compliance checklist item(s) remain unchecked. Complete all
+            checks (CHK-BRN, CHK-CIDA, CHK-TAX, CHK-ID) before approving.
+          </span>
+        </div>
+      }
+
+      @if (mode() === 'Approve') {
+        <div class="bz-field">
+          <label class="bz-label" for="vdm-scope-input">Verified Scope Wording</label>
+          <input
+            id="vdm-scope-input"
+            type="text"
+            class="bz-input"
+            [ngModel]="verifiedScope()"
+            (ngModelChange)="verifiedScope.set($event)"
+            [disabled]="submitting()"
+          />
+          <p class="vdm-hint">
+            Default disclaimer clarifies documentation review only (no workmanship guarantee).
+          </p>
+        </div>
+
+        <div class="bz-field">
+          <label class="bz-label" for="vdm-expiry-input">Certificate Expiry Date</label>
+          <input
+            id="vdm-expiry-input"
+            type="date"
+            class="bz-input"
+            [ngModel]="expiresAtDate()"
+            (ngModelChange)="expiresAtDate.set($event)"
+            [disabled]="submitting()"
+          />
+        </div>
+      }
+
+      <div class="bz-field">
+        <label class="bz-label" for="vdm-reason-input">
+          {{ reasonLabel() }} <span class="req">*</span>
+        </label>
+        <textarea
+          #reasonField
+          id="vdm-reason-input"
+          class="bz-textarea"
+          rows="4"
+          placeholder="Document the exact evidence findings and reason (minimum 5 characters)..."
+          [ngModel]="reason()"
+          (ngModelChange)="reason.set($event)"
+          [disabled]="submitting()"
+        ></textarea>
+      </div>
+
+      @if (combinedError()) {
+        <p class="bz-error-text" role="alert">{{ combinedError() }}</p>
+      }
+    </div>
+
+    <div class="ap-modal-foot vdm-actions">
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary"
+        [disabled]="submitting()"
+        (click)="handleCancel()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        [class]="confirmButtonClass()"
+        [disabled]="submitting() || (mode() === 'Approve' && !checklistComplete())"
+        (click)="handleSubmit()"
+      >
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</div>

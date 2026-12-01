@@ -15,12 +15,19 @@ export class StatusBadgeComponent {
       case 'Verified':
       case 'Completed':
       case 'Success':
+      case 'Published':
+      case 'Delivered':
+      case 'Sent':
         return 'ap-badge ap-badge--green';
       case 'Pending':
       case 'Pending Review':
       case 'Needs Information':
       case 'Tendering':
       case 'OnHold':
+      case 'Queued':
+      case 'Dispatched':
+      case 'Scheduled':
+      case 'Unread':
         return 'ap-badge ap-badge--amber';
       case 'Suspended':
       case 'Deactivated':
@@ -34,6 +41,8 @@ export class StatusBadgeComponent {
       case 'Draft':
       case 'Standard':
         return 'ap-badge ap-badge--blue';
+      case 'Inactive':
+      case 'Read':
       default:
         return 'ap-badge ap-badge--slate';
     }
