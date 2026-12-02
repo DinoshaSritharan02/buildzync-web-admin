@@ -1,9 +1,10 @@
+import { environment } from '../../../environments/environment';
+
 /**
  * Registered API v2.4 endpoint anchors consumed by Platform Admin Angular.
- * Note: Per api_contract_index.md & Admin_API_Gap_Register.csv, only select flows
- * are fully typed in OpenAPI v2.4; remaining DTOs must be frozen per feature with Dev1/Dev2.
+ * Uses `/v1` via proxy in local dev and full cloud API URL in production builds.
  */
-export const ADMIN_API_BASE_PATH = '/v1';
+export const ADMIN_API_BASE_PATH = environment.apiBaseUrl;
 
 export const ADMIN_API_ENDPOINTS = {
   auth: {

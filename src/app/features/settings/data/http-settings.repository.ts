@@ -182,9 +182,9 @@ export class HttpSettingsRepository implements SettingsRepository {
         profile: {
           ...fallbackProfile,
           ...(res.profile ?? {}),
-          role: 'PlatformAdmin',
+          role: 'PlatformAdmin' as const,
           accountState:
-            res.profile?.accountState === 'Suspended' ? 'Suspended' : fallbackProfile.accountState,
+            res.profile?.accountState === 'Suspended' ? ('Suspended' as const) : fallbackProfile.accountState,
           activeSessionCount: Math.max(
             1,
             res.sessions.length || res.profile?.activeSessionCount || 1,

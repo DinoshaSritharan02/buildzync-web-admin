@@ -37,6 +37,7 @@ export class AdminAuthComponent implements OnInit {
   readonly errorBanner = signal('');
   readonly infoBanner = signal('');
   readonly lockedNotice = signal('');
+  readonly sessionLimitReached = signal(false);
   readonly challenge = signal<AdminMfaChallenge | null>(null);
   readonly challengeExpired = signal(false);
   readonly resendCooldownSeconds = signal(0);
@@ -124,7 +125,7 @@ export class AdminAuthComponent implements OnInit {
       });
   }
 
-  submitMfa(): void {
+  submitMfa(replaceOldestSession = false): void {
     if (this.isThrottled()) {
       return;
     }
@@ -150,7 +151,11 @@ export class AdminAuthComponent implements OnInit {
 
     const { code } = this.mfaForm.getRawValue();
     this.authGateway
-      .verifyMfa({ challengeId: activeChallenge.challengeId, code })
+      .verifyMfa({
+        challengeId: activeChallenge.challengeId,
+        code,
+        ...(replaceOldestSession ? { replaceOldestSession: true } : {}),
+      })
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: (session) => {
@@ -290,6 +295,13 @@ export class AdminAuthComponent implements OnInit {
       this.challengeExpired.set(true);
     }
 
+    if (
+      errorCode === 'SESSION_ACTIVE_FAMILY_LIMIT_REACHED' ||
+      /active family limit reached|session limit exceeded/i.test(message)
+    ) {
+      this.sessionLimitReached.set(true);
+    }
+
     this.errorBanner.set(message);
   }
 
@@ -297,6 +309,7 @@ export class AdminAuthComponent implements OnInit {
     this.errorBanner.set('');
     this.infoBanner.set('');
     this.lockedNotice.set('');
+    this.sessionLimitReached.set(false);
   }
 
   private isChallengeTimestampExpired(isoUtc: string): boolean {
