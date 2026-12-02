@@ -64,12 +64,12 @@ export class AdminShellComponent implements OnInit {
 
   confirmSignOut(): void {
     const csrf$ = this.authGateway.bootstrapCsrf
-      ? this.authGateway.bootstrapCsrf().pipe(catchError(() => of(null)))
-      : of(null);
+      ? this.authGateway.bootstrapCsrf().pipe(catchError(() => of({ csrfToken: '' })))
+      : of({ csrfToken: '' });
 
     csrf$
       .pipe(
-        switchMap((csrf) => this.authGateway.signOut(csrf?.csrfToken)),
+        switchMap(({ csrfToken }) => this.authGateway.signOut(csrfToken || undefined)),
         finalize(() => {
           this.signOutModalOpen.set(false);
           this.mobileOpen.set(false);

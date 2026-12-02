@@ -109,34 +109,44 @@ describe('AdminShellComponent', () => {
     expect(navigatedTarget).toEqual(['/admin/auth']);
   });
 
-  it('bootstraps CSRF and forwards token to signOut when gateway supports bootstrapCsrf', () => {
-    let receivedToken: string | undefined;
+  it('bootstraps CSRF token and passes it to signOut when gateway supports bootstrapCsrf', () => {
+    let signOutCsrfArg: string | undefined;
+    const csrfAuthGateway = {
+      ...mockAuthGateway,
+      bootstrapCsrf: () => of({ csrfToken: 'shell-csrf-1' }),
+      signOut: (csrfToken?: string) => {
+        signOutCsrfArg = csrfToken;
+        return of(void 0);
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [AdminShellComponent],
       providers: [
         provideRouter([]),
-        {
-          provide: ADMIN_AUTH_GATEWAY,
-          useValue: {
-            ...mockAuthGateway,
-            bootstrapCsrf: () => of({ csrfToken: 'admin_csrf_tok_99' }),
-            signOut: (token?: string) => {
-              receivedToken = token;
-              return of(void 0);
-            },
-          },
-        },
+        { provide: ADMIN_AUTH_GATEWAY, useValue: csrfAuthGateway },
         { provide: ADMIN_GOVERNANCE_GATEWAY, useValue: mockGovernanceGateway },
       ],
     });
 
+    const sessionService = TestBed.inject(AdminSessionService);
     const router = TestBed.inject(Router);
     router.navigate = (() => Promise.resolve(true)) as typeof router.navigate;
+    sessionService.setSession({
+      userId: 'u1',
+      email: 'admin@buildzync.lk',
+      fullName: 'A. Perera',
+      role: 'PlatformAdmin',
+      mfaVerified: true,
+      tokenVersion: 1,
+      expiresAtUtc: futureUtc(),
+    });
 
     const fixture = TestBed.createComponent(AdminShellComponent);
     fixture.detectChanges();
     fixture.componentInstance.confirmSignOut();
 
-    expect(receivedToken).toBe('admin_csrf_tok_99');
+    expect(signOutCsrfArg).toBe('shell-csrf-1');
+    expect(sessionService.hasPrivilegedAccess()).toBe(false);
   });
 });

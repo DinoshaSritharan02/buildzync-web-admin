@@ -4,9 +4,17 @@ import { ApiProblemError } from '../app/core/models/problem-details.model';
 import {
   ADMIN_ALLOW_MOCK_ADAPTERS,
   MockAdminGovernanceAdapter,
+  canExecuteMockGovernance,
 } from './mock-admin-governance.adapter';
 
 describe('MockAdminGovernanceAdapter', () => {
+  it('fails closed in non-dev mode regardless of ADMIN_ALLOW_MOCK_ADAPTERS DI override', () => {
+    expect(canExecuteMockGovernance(false, true)).toBe(false);
+    expect(canExecuteMockGovernance(false, false)).toBe(false);
+    expect(canExecuteMockGovernance(true, false)).toBe(false);
+    expect(canExecuteMockGovernance(true, true)).toBe(true);
+  });
+
   it('fails closed with 403 MOCK_GOVERNANCE_DISABLED when mock adapters are disallowed', async () => {
     TestBed.configureTestingModule({
       providers: [

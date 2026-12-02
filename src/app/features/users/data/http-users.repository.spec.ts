@@ -117,4 +117,27 @@ describe('HttpUsersRepository (Provisional M7-03 Contract)', () => {
 
     await expect(conflictPending).rejects.toBeInstanceOf(ApiProblemError);
   });
+
+  it('maps UI STAFF role filter to backend SiteSupervisor category query parameter', async () => {
+    const pending = firstValueFrom(
+      repo.queryUsers({
+        search: '',
+        roleFilter: 'STAFF',
+        stateFilter: 'ALL',
+        sortBy: 'registeredAtDesc',
+        page: 1,
+        pageSize: 6,
+      }),
+    );
+
+    const req = httpMock.expectOne(
+      (r) => r.url === '/v1/admin/users' && r.params.get('role') === 'SiteSupervisor',
+    );
+    req.flush({
+      pageResult: { items: [], totalCount: 0, page: 1, pageSize: 6, totalPages: 1, hasPrevious: false, hasNext: false },
+      counts: { total: 0, owners: 0, contractors: 0, staff: 0, active: 0, pending: 0, suspended: 0 },
+    });
+
+    await pending;
+  });
 });

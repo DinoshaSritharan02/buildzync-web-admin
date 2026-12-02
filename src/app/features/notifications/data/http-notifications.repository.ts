@@ -7,9 +7,34 @@ import {
   AdminDeliveryRecord,
   AdminNotificationItem,
   CreateAnnouncementDraft,
+  NotificationCategory,
   NotificationsSnapshot,
 } from '../domain/notifications.models';
 import { NotificationsRepository } from '../domain/notifications.repository';
+
+function mapApiNotificationCategory(raw: string | undefined): NotificationCategory {
+  switch ((raw ?? '').trim().toLowerCase()) {
+    case 'finance':
+      return 'Finance';
+    case 'verification':
+      return 'Verification';
+    case 'tender':
+      return 'Tender';
+    case 'account':
+    case 'security':
+    case 'governance':
+      return 'Governance';
+    default:
+      return 'System';
+  }
+}
+
+function mapApiNotification(item: AdminNotificationItem): AdminNotificationItem {
+  return {
+    ...item,
+    category: mapApiNotificationCategory(item.category),
+  };
+}
 
 interface ApiAnnouncementsResponse {
   items?: readonly AdminAnnouncementItem[];
@@ -52,8 +77,9 @@ export class HttpNotificationsRepository implements NotificationsRepository {
         const notificationsFromInbox: readonly AdminNotificationItem[] = Array.isArray(notifRes)
           ? notifRes
           : ((notifRes as { items?: readonly AdminNotificationItem[] })?.items ?? []);
-        const notifications: readonly AdminNotificationItem[] =
-          notificationsFromInbox.length > 0 ? notificationsFromInbox : notificationsFromAnn;
+        const notifications: readonly AdminNotificationItem[] = (
+          notificationsFromInbox.length > 0 ? notificationsFromInbox : notificationsFromAnn
+        ).map(mapApiNotification);
 
         const deliveryObservables: readonly Observable<readonly AdminDeliveryRecord[]>[] =
           announcements.slice(0, 5).map((a: AdminAnnouncementItem) =>
@@ -83,10 +109,12 @@ export class HttpNotificationsRepository implements NotificationsRepository {
   }
 
   markNotificationRead(notificationId: string): Observable<AdminNotificationItem> {
-    return this.http.post<AdminNotificationItem>(
-      ADMIN_API_ENDPOINTS.governance.markNotificationRead(notificationId),
-      {},
-    );
+    return this.http
+      .post<AdminNotificationItem>(
+        ADMIN_API_ENDPOINTS.governance.markNotificationRead(notificationId),
+        {},
+      )
+      .pipe(map(mapApiNotification));
   }
 
   markAllNotificationsRead(): Observable<{ updatedCount: number }> {

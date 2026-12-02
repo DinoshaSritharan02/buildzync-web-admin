@@ -1,5 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { HttpAdminAuthAdapter } from './core/adapters/http-admin-auth.adapter';
@@ -21,10 +22,22 @@ import { HttpAuditRepository } from './features/audit/data/http-audit.repository
 import { AUDIT_REPOSITORY } from './features/audit/domain/audit.repository';
 import { HttpSettingsRepository } from './features/settings/data/http-settings.repository';
 import { SETTINGS_REPOSITORY } from './features/settings/domain/settings.repository';
+import { AdminSessionService } from './core/services/admin-session.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideAppInitializer(async () => {
+      const authGateway = inject(ADMIN_AUTH_GATEWAY);
+      const sessionService = inject(AdminSessionService);
+      try {
+        const csrf = await firstValueFrom(authGateway.bootstrapCsrf!());
+        const session = await firstValueFrom(authGateway.refreshSession(csrf.csrfToken));
+        sessionService.setSession(session);
+      } catch {
+        sessionService.clearSession();
+      }
+    }),
     provideRouter(routes),
     provideHttpClient(withInterceptors([problemDetailsInterceptor])),
     HttpAdminAuthAdapter,
