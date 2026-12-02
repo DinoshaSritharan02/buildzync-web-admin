@@ -306,6 +306,12 @@
                   </td>
                   <td data-label="Account State">
                     <app-status-badge [status]="user.accountState" />
+                    @if (user.organisationVerificationState; as verState) {
+                      <div class="au-cell-sub" style="margin-top: 4px; display: flex; align-items: center; gap: 4px;">
+                        <span>Firm:</span>
+                        <app-status-badge [status]="verState" />
+                      </div>
+                    }
                   </td>
                   <td data-label="Registered">
                     <div class="au-cell-title">{{ formatDate(user.registeredAtUtc) }}</div>

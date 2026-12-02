@@ -108,4 +108,35 @@ describe('AdminShellComponent', () => {
     expect(sessionService.hasPrivilegedAccess()).toBe(false);
     expect(navigatedTarget).toEqual(['/admin/auth']);
   });
+
+  it('bootstraps CSRF and forwards token to signOut when gateway supports bootstrapCsrf', () => {
+    let receivedToken: string | undefined;
+    TestBed.configureTestingModule({
+      imports: [AdminShellComponent],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ADMIN_AUTH_GATEWAY,
+          useValue: {
+            ...mockAuthGateway,
+            bootstrapCsrf: () => of({ csrfToken: 'admin_csrf_tok_99' }),
+            signOut: (token?: string) => {
+              receivedToken = token;
+              return of(void 0);
+            },
+          },
+        },
+        { provide: ADMIN_GOVERNANCE_GATEWAY, useValue: mockGovernanceGateway },
+      ],
+    });
+
+    const router = TestBed.inject(Router);
+    router.navigate = (() => Promise.resolve(true)) as typeof router.navigate;
+
+    const fixture = TestBed.createComponent(AdminShellComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.confirmSignOut();
+
+    expect(receivedToken).toBe('admin_csrf_tok_99');
+  });
 });

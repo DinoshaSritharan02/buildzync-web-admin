@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { finalize } from 'rxjs';
+import { catchError, finalize, of, switchMap } from 'rxjs';
 import { ADMIN_AUTH_GATEWAY } from '../../core/ports/admin-auth.port';
 import { ADMIN_GOVERNANCE_GATEWAY } from '../../core/ports/admin-governance.port';
 import { AdminSessionService } from '../../core/services/admin-session.service';
@@ -63,9 +63,13 @@ export class AdminShellComponent implements OnInit {
   }
 
   confirmSignOut(): void {
-    this.authGateway
-      .signOut()
+    const csrf$ = this.authGateway.bootstrapCsrf
+      ? this.authGateway.bootstrapCsrf().pipe(catchError(() => of(null)))
+      : of(null);
+
+    csrf$
       .pipe(
+        switchMap((csrf) => this.authGateway.signOut(csrf?.csrfToken)),
         finalize(() => {
           this.signOutModalOpen.set(false);
           this.mobileOpen.set(false);

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { ADMIN_API_ENDPOINTS } from '../../../core/config/api-endpoints';
+import { AdminSessionService } from '../../../core/services/admin-session.service';
 import {
   AdminProfileInfo,
   AdminSessionRecord,
@@ -76,6 +77,7 @@ function mapApiSettings(raw: unknown): readonly PrivacyIsolationRule[] {
 @Injectable()
 export class HttpSettingsRepository implements SettingsRepository {
   private readonly http = inject(HttpClient);
+  private readonly sessionService = inject(AdminSessionService);
 
   getSettingsSnapshot(): Observable<SettingsSnapshot> {
     const sess = this.sessionService.session();
@@ -94,7 +96,6 @@ export class HttpSettingsRepository implements SettingsRepository {
     };
 
     return forkJoin({
-      profile: this.http.get<AdminProfileInfo>('/v1/admin/profile'),
       templates: this.http
         .get<ApiListResponse<NotificationTemplateItem>>(
           ADMIN_API_ENDPOINTS.governance.notificationTemplates,
@@ -128,13 +129,12 @@ export class HttpSettingsRepository implements SettingsRepository {
       map((res) => ({
         templates: res.templates,
         policies: res.policies,
-        profile: { ...res.profile, role: 'PlatformAdmin' as const },
         profile: {
           ...fallbackProfile,
           ...(res.profile ?? {}),
-          role: 'PlatformAdmin',
+          role: 'PlatformAdmin' as const,
           accountState:
-            res.profile?.accountState === 'Suspended' ? 'Suspended' : fallbackProfile.accountState,
+            res.profile?.accountState === 'Suspended' ? ('Suspended' as const) : fallbackProfile.accountState,
           activeSessionCount: Math.max(
             1,
             res.sessions.length || res.profile?.activeSessionCount || 1,

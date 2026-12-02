@@ -95,12 +95,26 @@
       }
 
       @if (errorBanner()) {
-        <div class="ap-banner ap-banner--red adm-auth-alert" role="alert" aria-live="assertive">
+        <div class="ap-banner ap-banner--red adm-auth-alert" role="alert" aria-live="assertive" style="align-items: flex-start;">
           <app-bz-icon name="alert" [size]="18" />
-          <div>
-            {{ errorBanner() }}
-            @if (isThrottled()) {
-              <span> (Retry available in {{ retryCooldownSeconds() }}s)</span>
+          <div style="flex: 1;">
+            <div>
+              {{ errorBanner() }}
+              @if (isThrottled()) {
+                <span> (Retry available in {{ retryCooldownSeconds() }}s)</span>
+              }
+            </div>
+            @if (sessionLimitReached() && step() === 'mfa') {
+              <div style="margin-top: 10px;">
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-secondary bz-btn-sm"
+                  [disabled]="submitting() || isThrottled()"
+                  (click)="submitMfa(true)"
+                >
+                  {{ submitting() ? 'Signing out oldest session…' : 'Sign out oldest session & enter console' }}
+                </button>
+              </div>
             }
           </div>
         </div>

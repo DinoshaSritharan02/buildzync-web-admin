@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, finalize, throwError } from 'rxjs';
-import { ADMIN_API_ENDPOINTS } from '../config/api-endpoints';
+import { ADMIN_API_BASE_PATH, ADMIN_API_ENDPOINTS } from '../config/api-endpoints';
 import { DEFAULT_ADMIN_LANDING_ROUTE, sanitizeAdminReturnUrl } from '../models/admin-auth.model';
 import { ApiProblemError, normalizeProblemDetails } from '../models/problem-details.model';
 import { AdminSessionService } from '../services/admin-session.service';
@@ -48,7 +48,16 @@ export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
     headers = headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const tracedReq = req.clone({ headers });
+  const trimmedBase = ADMIN_API_BASE_PATH.replace(/\/+$/, '');
+  const isAbsoluteBase =
+    trimmedBase.startsWith('http://') || trimmedBase.startsWith('https://');
+  const apiOrigin = isAbsoluteBase ? trimmedBase.replace(/\/v1$/, '') : '';
+  const resolvedUrl =
+    isAbsoluteBase && (req.url === '/v1' || req.url.startsWith('/v1/'))
+      ? `${apiOrigin}${req.url}`
+      : req.url;
+
+  const tracedReq = req.clone({ url: resolvedUrl, headers });
   loadingService.begin();
 
   return next(tracedReq).pipe(

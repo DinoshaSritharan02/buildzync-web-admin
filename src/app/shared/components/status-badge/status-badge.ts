@@ -9,6 +9,17 @@ import { Component, computed, input } from '@angular/core';
 export class StatusBadgeComponent {
   readonly status = input.required<string>();
 
+  readonly label = computed(() => {
+    switch (this.status()) {
+      case 'PendingReview':
+        return 'Pending Review';
+      case 'NeedsInformation':
+        return 'Needs Information';
+      default:
+        return this.status();
+    }
+  });
+
   readonly badgeClass = computed(() => {
     switch (this.status()) {
       case 'Active':
@@ -20,7 +31,9 @@ export class StatusBadgeComponent {
       case 'Sent':
         return 'ap-badge ap-badge--green';
       case 'Pending':
+      case 'PendingReview':
       case 'Pending Review':
+      case 'NeedsInformation':
       case 'Needs Information':
       case 'Tendering':
       case 'OnHold':
