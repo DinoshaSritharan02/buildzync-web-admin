@@ -45,6 +45,15 @@ export class AdminDashboardComponent implements OnInit {
   readonly errorMsg = signal('');
   readonly summary = signal<AdminDashboardAnalytics | null>(null);
   readonly activePoint = signal<DashboardRegistrationPoint | null>(null);
+  readonly activeSegmentLabel = signal<string | null>(null);
+
+  readonly activePointCoords = computed(() => {
+    const active = this.activePoint();
+    if (!active) {
+      return null;
+    }
+    return this.trendCoordinates().find((pt) => pt.label === active.label) ?? null;
+  });
 
   readonly chartScaleMax = computed(() => {
     const pts = this.summary()?.registrationTrends ?? [];
@@ -58,7 +67,7 @@ export class AdminDashboardComponent implements OnInit {
   readonly gridLines = computed(() => {
     const max = this.chartScaleMax();
     return [0, 0.25, 0.5, 0.75, 1].map((ratio) => ({
-      y: Math.round(180 - ratio * 150),
+      y: Math.round(166 - ratio * 136),
       label: String(Math.round(max * ratio)),
     }));
   });
@@ -72,7 +81,7 @@ export class AdminDashboardComponent implements OnInit {
     const minX = 68;
     const spanX = 540;
     const stepX = pts.length > 1 ? spanX / (pts.length - 1) : 0;
-    const toY = (val: number) => Math.round(180 - (val / max) * 150);
+    const toY = (val: number) => Math.round(166 - (val / max) * 136);
 
     return pts.map((pt, idx) => ({
       ...pt,
@@ -95,7 +104,7 @@ export class AdminDashboardComponent implements OnInit {
     if (coords.length < 2) {
       return '';
     }
-    return `${this.ownersPath()} L ${coords[coords.length - 1].x} 180 L ${coords[0].x} 180 Z`;
+    return `${this.ownersPath()} L ${coords[coords.length - 1].x} 166 L ${coords[0].x} 166 Z`;
   });
 
   readonly contractorsArea = computed(() => {
@@ -103,7 +112,7 @@ export class AdminDashboardComponent implements OnInit {
     if (coords.length < 2) {
       return '';
     }
-    return `${this.contractorsPath()} L ${coords[coords.length - 1].x} 180 L ${coords[0].x} 180 Z`;
+    return `${this.contractorsPath()} L ${coords[coords.length - 1].x} 166 L ${coords[0].x} 166 Z`;
   });
 
   readonly distributionTotal = computed(() => {
@@ -148,6 +157,13 @@ export class AdminDashboardComponent implements OnInit {
     this.period.set(nextPeriod);
     this.activePoint.set(null);
     this.loadDashboard();
+  }
+
+  formatGrowth(percent: number | null): string {
+    if (percent === null || percent === undefined) {
+      return '';
+    }
+    return percent > 0 ? `+${percent}%` : `${percent}%`;
   }
 
   loadDashboard(): void {
@@ -216,6 +232,19 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   private buildLinePath(pts: readonly { x: number; y: number }[]): string {
-    return pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+    if (pts.length === 0) {
+      return '';
+    }
+    if (pts.length === 1) {
+      return `M ${pts[0].x} ${pts[0].y}`;
+    }
+    let path = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      const cx = ((p0.x + p1.x) / 2).toFixed(1);
+      path += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+    }
+    return path;
   }
 }

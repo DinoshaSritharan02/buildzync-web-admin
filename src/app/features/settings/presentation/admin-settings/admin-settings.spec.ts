@@ -73,6 +73,18 @@ describe('AdminSettingsComponent (M7-09 / ADM-SCR-009)', () => {
   it('prevents role escalation in My Profile, keeps MFA read-only, and confirms session revocation', () => {
     const { fixture, component } = setup('profile');
     expect(fixture.nativeElement.textContent).toContain('PlatformAdmin (Read-Only Role)');
+    expect(fixture.nativeElement.textContent).toContain('PlatformAdmin (Read-Only)');
+
+    component.store.startEditProfile();
+    component.store.profFullName.set('Modified Admin Name');
+    component.store.markProfileDirty();
+    fixture.detectChanges();
+    expect(component.store.editingProfile()).toBe(true);
+
+    component.store.cancelEditProfile();
+    fixture.detectChanges();
+    expect(component.store.editingProfile()).toBe(false);
+    expect(component.store.profDirty()).toBe(false);
 
     component.store.requestProfileTabChange('security');
     fixture.detectChanges();

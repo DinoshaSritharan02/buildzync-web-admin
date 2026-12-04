@@ -30,6 +30,12 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import('./features/dashboard/admin-dashboard').then((m) => m.AdminDashboardComponent),
+        data: {
+          screenId: 'ADM-SCR-003',
+          breadcrumb: 'Platform Admin > Dashboard',
+          title: 'Platform Dashboard',
+          milestoneRef: 'M7-08',
+        },
       },
       {
         path: 'users',
@@ -80,6 +86,7 @@ export const routes: Routes = [
         data: {
           screenId: 'ADM-SCR-007',
           breadcrumb: 'Platform Admin > Notifications',
+          title: 'Notifications & Announcements',
           milestoneRef: 'M7-09',
         },
       },
@@ -92,6 +99,7 @@ export const routes: Routes = [
         data: {
           screenId: 'ADM-SCR-008',
           breadcrumb: 'Platform Admin > Audit Log',
+          title: 'Platform Audit & Governance Log',
           milestoneRef: 'M7-09',
         },
       },
@@ -105,6 +113,7 @@ export const routes: Routes = [
         data: {
           screenId: 'ADM-SCR-009',
           breadcrumb: 'Platform Admin > Settings',
+          title: 'Platform Configuration & Settings',
           milestoneRef: 'M7-09',
         },
       },

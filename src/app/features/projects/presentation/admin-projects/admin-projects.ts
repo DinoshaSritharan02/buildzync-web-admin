@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminProjectLifecycleStatus } from '../../../../core/models/admin-governance.model';
 import { BzIconComponent } from '../../../../shared/components/bz-icon/bz-icon';
@@ -7,8 +7,68 @@ import { StatusBadgeComponent } from '../../../../shared/components/status-badge
 import { ProjectsStore } from '../../application/projects.store';
 import {
   AdminProjectLifecycleFilter,
+  AdminProjectListItem,
   formatProjectDate,
 } from '../../domain/projects.models';
+
+const PROJECT_COVER_IMAGES: readonly string[] = [
+  '/assets/images/projects/hero_villa.png',
+  '/assets/images/projects/portfolio_1.png',
+  '/assets/images/projects/portfolio_2.png',
+  '/assets/images/projects/portfolio_3.png',
+  '/assets/images/projects/interior_thumb.png',
+  '/assets/images/projects/skyline_thumb.png',
+  '/assets/images/projects/hero_architecture.jpg',
+  '/assets/images/projects/hero_studio.jpg',
+];
+
+const CATEGORY_COVER_POOLS: readonly { match: string; images: readonly string[] }[] = [
+  {
+    match: 'commercial',
+    images: [
+      '/assets/images/projects/skyline_thumb.png',
+      '/assets/images/projects/portfolio_2.png',
+      '/assets/images/projects/hero_architecture.jpg',
+    ],
+  },
+  {
+    match: 'interior',
+    images: [
+      '/assets/images/projects/interior_thumb.png',
+      '/assets/images/projects/hero_studio.jpg',
+      '/assets/images/projects/portfolio_3.png',
+    ],
+  },
+  {
+    match: 'villa',
+    images: [
+      '/assets/images/projects/hero_villa.png',
+      '/assets/images/projects/portfolio_1.png',
+      '/assets/images/projects/portfolio_3.png',
+      '/assets/images/projects/hero_architecture.jpg',
+      '/assets/images/projects/portfolio_2.png',
+      '/assets/images/projects/hero_studio.jpg',
+    ],
+  },
+  {
+    match: 'residential',
+    images: [
+      '/assets/images/projects/portfolio_1.png',
+      '/assets/images/projects/hero_villa.png',
+      '/assets/images/projects/interior_thumb.png',
+      '/assets/images/projects/portfolio_3.png',
+      '/assets/images/projects/hero_studio.jpg',
+    ],
+  },
+];
+
+function hashProjectKey(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
 
 const LIFECYCLE_TABS: readonly { key: AdminProjectLifecycleFilter; label: string }[] = [
   { key: 'ALL', label: 'All Projects' },
@@ -29,34 +89,43 @@ const LIFECYCLE_TABS: readonly { key: AdminProjectLifecycleFilter; label: string
 })
 export class AdminProjectsComponent implements OnInit {
   readonly store = inject(ProjectsStore);
-
   readonly lifecycleTabs = LIFECYCLE_TABS;
-  readonly filterPopoverOpen = signal(false);
 
   ngOnInit(): void {
     this.store.loadProjects();
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.filterPopoverOpen()) {
-      this.filterPopoverOpen.set(false);
-    }
-  }
-
-  toggleFilterPopover(): void {
-    this.filterPopoverOpen.update((open) => !open);
   }
 
   originLabel(originType: 'OwnerTender' | 'ContractorPrivate'): string {
     return originType === 'OwnerTender' ? 'Owner Tender' : 'Contractor Initiated';
   }
 
-  lifecycleBadgeLabel(status: AdminProjectLifecycleStatus): string {
-    return status === 'OnHold' ? 'On Hold' : status;
+  iconToneClass(status: AdminProjectLifecycleStatus): string {
+    switch (status) {
+      case 'Active':
+        return 'ap-icon-box--green';
+      case 'Completed':
+        return 'ap-icon-box--blue';
+      case 'Tendering':
+        return 'ap-icon-box--orange';
+      case 'OnHold':
+      case 'Draft':
+      default:
+        return 'ap-icon-box--purple';
+    }
   }
 
   formatDate(isoUtc: string | null | undefined): string {
     return formatProjectDate(isoUtc);
+  }
+
+  /**
+   * Returns a curated showcase cover image without accessing restricted tenant sitePhotos
+   * (preserves ADM-PRIV-01 metadata-only isolation).
+   */
+  coverImageFor(project: Pick<AdminProjectListItem, 'projectId' | 'categoryLabel'>): string {
+    const category = (project.categoryLabel || '').toLowerCase();
+    const matched = CATEGORY_COVER_POOLS.find((entry) => category.includes(entry.match));
+    const pool = matched ? matched.images : PROJECT_COVER_IMAGES;
+    return pool[hashProjectKey(project.projectId) % pool.length];
   }
 }

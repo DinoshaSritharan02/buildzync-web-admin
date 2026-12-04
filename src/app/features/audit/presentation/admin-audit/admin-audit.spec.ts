@@ -81,4 +81,37 @@ describe('AdminAuditComponent (M7-09 / ADM-SCR-008)', () => {
     prodFixture.componentInstance.store.exportDevCsv();
     expect(prodFixture.componentInstance.store.csvError()).toContain('GAP-ADM-08');
   });
+
+  it('keeps filter popover open across combined filter selections and renders redactionNotice in modal', () => {
+    TestBed.configureTestingModule({
+      imports: [AdminAuditComponent],
+      providers: [
+        MockAuditRepository,
+        { provide: ADMIN_ALLOW_MOCK_ADAPTERS, useValue: true },
+        { provide: AUDIT_REPOSITORY, useExisting: MockAuditRepository },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(AdminAuditComponent);
+    fixture.detectChanges();
+    const comp = fixture.componentInstance;
+
+    comp.store.filterOpen.set(true);
+    comp.store.outcomeFilter.set('Success');
+    comp.store.applyFilters();
+    fixture.detectChanges();
+
+    expect(comp.store.filterOpen()).toBe(true);
+
+    const first = comp.store.pageResult().items[0];
+    if (first) {
+      comp.store.inspectEvent(first);
+      fixture.detectChanges();
+      if (comp.store.selectedDetail()?.redactionNotice) {
+        expect(fixture.nativeElement.textContent).toContain(
+          comp.store.selectedDetail()!.redactionNotice,
+        );
+      }
+    }
+  });
 });

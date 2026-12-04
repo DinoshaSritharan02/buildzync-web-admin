@@ -1,7 +1,8 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, startWith } from 'rxjs';
 import {
   AdminAuthStep,
   AdminMfaChallenge,
@@ -14,6 +15,8 @@ import { ADMIN_AUTH_GATEWAY } from '../../core/ports/admin-auth.port';
 import { AdminSessionService } from '../../core/services/admin-session.service';
 import { ToastService } from '../../core/services/toast.service';
 import { BzIconComponent } from '../../shared/components/bz-icon/bz-icon';
+
+export type AdminHudMode = 'idle' | 'verifying' | 'mfa' | 'alert' | 'recovery' | 'success';
 
 @Component({
   selector: 'app-admin-auth',
@@ -42,14 +45,74 @@ export class AdminAuthComponent implements OnInit {
   readonly challengeExpired = signal(false);
   readonly resendCooldownSeconds = signal(0);
   readonly retryCooldownSeconds = signal(0);
+  readonly mfaRemainingSeconds = signal(0);
+  readonly mfaTotalSeconds = signal(300);
+  readonly shakeTrigger = signal(0);
+  readonly cardSpotX = signal('50%');
+  readonly cardSpotY = signal('0%');
   readonly returnUrl = signal(DEFAULT_ADMIN_LANDING_ROUTE);
+
+  readonly otpSlots = [0, 1, 2, 3, 4, 5] as const;
 
   readonly isThrottled = computed(() => this.retryCooldownSeconds() > 0);
   readonly canResendChallenge = computed(
     () => !this.submitting() && this.resendCooldownSeconds() === 0 && !this.isThrottled(),
   );
 
+  readonly hudMode = computed<AdminHudMode>(() => {
+    if (this.lockedNotice() || this.errorBanner()) {
+      return 'alert';
+    }
+    if (this.submitting()) {
+      return 'verifying';
+    }
+    switch (this.step()) {
+      case 'mfa':
+        return 'mfa';
+      case 'forgot':
+      case 'reset-password':
+        return 'recovery';
+      case 'reset-success':
+        return 'success';
+      default:
+        return 'idle';
+    }
+  });
+
+  readonly hudTelemetryLabel = computed(() => {
+    switch (this.hudMode()) {
+      case 'verifying':
+        return 'VERIFYING ADMIN IDENTITY';
+      case 'mfa':
+        return this.mfaRemainingSeconds() > 0
+          ? `MFA WINDOW • ${this.formatCountdown(this.mfaRemainingSeconds())}`
+          : 'AWAITING TOTP VERIFICATION';
+      case 'alert':
+        return 'SECURITY INTERLOCK ACTIVE';
+      case 'recovery':
+        return 'ENCRYPTED RECOVERY CHANNEL';
+      case 'success':
+        return 'CREDENTIALS UPDATED';
+      default:
+        return 'ENCRYPTED TELEMETRY';
+    }
+  });
+
+  readonly mfaExpiryProgressPct = computed(() => {
+    const total = this.mfaTotalSeconds();
+    if (total <= 0) {
+      return 0;
+    }
+    return Math.min(100, Math.max(0, Math.round((this.mfaRemainingSeconds() / total) * 100)));
+  });
+
+  readonly mfaCountdownText = computed(() => this.formatCountdown(this.mfaRemainingSeconds()));
+  readonly throttleProgressPct = computed(() =>
+    Math.min(100, Math.max(0, Math.round((this.retryCooldownSeconds() / 30) * 100))),
+  );
+
   private timerId: ReturnType<typeof setInterval> | null = null;
+  private shakeTimerId: ReturnType<typeof setTimeout> | null = null;
 
   readonly credentialsForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -59,6 +122,11 @@ export class AdminAuthComponent implements OnInit {
   readonly mfaForm = this.fb.nonNullable.group({
     code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
+
+  readonly mfaCode = toSignal(
+    this.mfaForm.controls.code.valueChanges.pipe(startWith('')),
+    { initialValue: '' },
+  );
 
   readonly forgotForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -73,8 +141,34 @@ export class AdminAuthComponent implements OnInit {
     confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
   });
 
+  readonly resetNewPw = toSignal(
+    this.resetForm.controls.newPassword.valueChanges.pipe(startWith('')),
+    { initialValue: '' },
+  );
+
+  readonly resetConfirmPw = toSignal(
+    this.resetForm.controls.confirmPassword.valueChanges.pipe(startWith('')),
+    { initialValue: '' },
+  );
+
+  readonly pwChecks = computed(() => {
+    const pw = this.resetNewPw();
+    const confirm = this.resetConfirmPw();
+    return {
+      minLen: pw.length >= 8,
+      hasLetter: /[A-Za-z]/.test(pw),
+      hasNumber: /\d/.test(pw),
+      matches: pw.length > 0 && pw === confirm,
+    };
+  });
+
   constructor() {
-    this.destroyRef.onDestroy(() => this.stopCooldownTimer());
+    this.destroyRef.onDestroy(() => {
+      this.stopCooldownTimer();
+      if (this.shakeTimerId !== null) {
+        clearTimeout(this.shakeTimerId);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -95,6 +189,41 @@ export class AdminAuthComponent implements OnInit {
     }
   }
 
+  onCardPointerMove(event: PointerEvent): void {
+    const target = event.currentTarget as HTMLElement | null;
+    if (!target) {
+      return;
+    }
+    const rect = target.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
+    this.cardSpotX.set(`${Math.round(event.clientX - rect.left)}px`);
+    this.cardSpotY.set(`${Math.round(event.clientY - rect.top)}px`);
+  }
+
+  onMfaInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const prevLength = this.mfaCode().length;
+    const sanitized = input.value.replace(/\D/g, '').slice(0, 6);
+    if (sanitized !== input.value) {
+      input.value = sanitized;
+    }
+    if (sanitized !== this.mfaForm.controls.code.value) {
+      this.mfaForm.controls.code.setValue(sanitized);
+    }
+    if (
+      sanitized.length === 6 &&
+      prevLength < 6 &&
+      !this.submitting() &&
+      !this.isThrottled() &&
+      this.challenge() &&
+      !this.challengeExpired()
+    ) {
+      this.submitMfa();
+    }
+  }
+
   submitCredentials(): void {
     if (this.isThrottled()) {
       return;
@@ -103,6 +232,7 @@ export class AdminAuthComponent implements OnInit {
     if (this.credentialsForm.invalid) {
       this.credentialsForm.markAllAsTouched();
       this.errorBanner.set('Enter a valid administrator email and password.');
+      this.triggerShake();
       return;
     }
 
@@ -134,6 +264,7 @@ export class AdminAuthComponent implements OnInit {
     if (!activeChallenge || this.isChallengeTimestampExpired(activeChallenge.expiresAtUtc)) {
       this.challengeExpired.set(true);
       this.errorBanner.set('Authentication challenge missing or expired. Request a new code or sign in again.');
+      this.triggerShake();
       if (!activeChallenge) {
         this.step.set('credentials');
       }
@@ -143,6 +274,7 @@ export class AdminAuthComponent implements OnInit {
     if (this.mfaForm.invalid) {
       this.mfaForm.markAllAsTouched();
       this.errorBanner.set('Enter the 6-digit verification code from your authenticator app.');
+      this.triggerShake();
       return;
     }
 
@@ -162,6 +294,7 @@ export class AdminAuthComponent implements OnInit {
           this.sessionService.setSession(session);
           if (!this.sessionService.hasPrivilegedAccess()) {
             this.errorBanner.set('Server did not grant an active MFA-verified Platform Admin session.');
+            this.triggerShake();
             return;
           }
           this.stopCooldownTimer();
@@ -188,6 +321,7 @@ export class AdminAuthComponent implements OnInit {
       .subscribe({
         next: (updated) => {
           this.applyMfaChallenge(updated);
+          this.mfaForm.reset({ code: '' });
           this.infoBanner.set('A refreshed MFA challenge has been issued.');
         },
         error: (err: unknown) => {
@@ -200,6 +334,7 @@ export class AdminAuthComponent implements OnInit {
     if (this.forgotForm.invalid) {
       this.forgotForm.markAllAsTouched();
       this.errorBanner.set('Enter a valid administrator email address.');
+      this.triggerShake();
       return;
     }
     this.clearAlerts();
@@ -223,11 +358,13 @@ export class AdminAuthComponent implements OnInit {
       this.errorBanner.set(
         'Enter your 6+ character recovery code and a new password (8+ chars with letters and numbers).',
       );
+      this.triggerShake();
       return;
     }
     const { recoveryCode, newPassword, confirmPassword } = this.resetForm.getRawValue();
     if (newPassword !== confirmPassword) {
       this.errorBanner.set('New password and confirmation must match.');
+      this.triggerShake();
       return;
     }
     this.clearAlerts();
@@ -253,19 +390,25 @@ export class AdminAuthComponent implements OnInit {
       this.challenge.set(null);
       this.challengeExpired.set(false);
       this.resendCooldownSeconds.set(0);
+      this.mfaRemainingSeconds.set(0);
     }
     this.step.set(nextStep);
   }
 
   private applyMfaChallenge(challenge: AdminMfaChallenge): void {
     this.challenge.set(challenge);
-    this.challengeExpired.set(this.isChallengeTimestampExpired(challenge.expiresAtUtc));
+    const expired = this.isChallengeTimestampExpired(challenge.expiresAtUtc);
+    this.challengeExpired.set(expired);
     const resendWait = this.secondsUntilUtc(challenge.resendAvailableAtUtc);
+    const ttlWait = expired ? 0 : this.secondsUntilUtc(challenge.expiresAtUtc);
     this.resendCooldownSeconds.set(resendWait);
+    this.mfaRemainingSeconds.set(ttlWait);
+    this.mfaTotalSeconds.set(Math.max(ttlWait, 1));
     this.ensureCooldownTimer();
   }
 
   private handleAuthProblem(err: unknown, fallback: string): void {
+    this.triggerShake();
     if (!(err instanceof ApiProblemError)) {
       this.errorBanner.set(fallback);
       return;
@@ -312,6 +455,23 @@ export class AdminAuthComponent implements OnInit {
     this.sessionLimitReached.set(false);
   }
 
+  private triggerShake(): void {
+    this.shakeTrigger.update((n) => n + 1);
+    if (this.shakeTimerId !== null) {
+      clearTimeout(this.shakeTimerId);
+    }
+    this.shakeTimerId = setTimeout(() => {
+      this.shakeTrigger.set(0);
+      this.shakeTimerId = null;
+    }, 450);
+  }
+
+  private formatCountdown(totalSeconds: number): string {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
   private isChallengeTimestampExpired(isoUtc: string): boolean {
     if (!isoUtc || !isoUtc.trim()) {
       return false;
@@ -331,7 +491,11 @@ export class AdminAuthComponent implements OnInit {
   }
 
   private ensureCooldownTimer(): void {
-    if (this.resendCooldownSeconds() === 0 && this.retryCooldownSeconds() === 0) {
+    if (
+      this.resendCooldownSeconds() === 0 &&
+      this.retryCooldownSeconds() === 0 &&
+      this.mfaRemainingSeconds() === 0
+    ) {
       return;
     }
     if (this.timerId !== null) {
@@ -344,7 +508,20 @@ export class AdminAuthComponent implements OnInit {
       if (this.retryCooldownSeconds() > 0) {
         this.retryCooldownSeconds.update((s) => Math.max(0, s - 1));
       }
-      if (this.resendCooldownSeconds() === 0 && this.retryCooldownSeconds() === 0) {
+      if (this.mfaRemainingSeconds() > 0) {
+        this.mfaRemainingSeconds.update((s) => {
+          const next = Math.max(0, s - 1);
+          if (next === 0 && this.step() === 'mfa') {
+            this.challengeExpired.set(true);
+          }
+          return next;
+        });
+      }
+      if (
+        this.resendCooldownSeconds() === 0 &&
+        this.retryCooldownSeconds() === 0 &&
+        this.mfaRemainingSeconds() === 0
+      ) {
         this.stopCooldownTimer();
       }
     }, 1000);

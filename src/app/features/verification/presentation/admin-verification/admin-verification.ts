@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AccountState, BusinessVerificationState } from '../../../../core/models/admin-governance.model';
 import { BzIconComponent } from '../../../../shared/components/bz-icon/bz-icon';
@@ -41,6 +41,9 @@ const ALL_ACCOUNT_STATES: readonly AccountState[] = ['Active', 'Pending', 'Suspe
     VerificationDecisionModalComponent,
   ],
   providers: [VerificationStore],
+  host: {
+    '(document:click)': 'filterPopoverOpen.set(false)',
+  },
   templateUrl: './admin-verification.html',
   styleUrl: './admin-verification.scss',
 })
@@ -55,6 +58,13 @@ export class AdminVerificationComponent implements OnInit {
   readonly policyModalOpen = signal(false);
   readonly previewZoomed = signal(false);
   readonly checklistNotes = signal<Partial<Record<VerificationChecklistCode, string>>>({});
+
+  constructor() {
+    effect(() => {
+      this.store.selectedCaseId();
+      this.checklistNotes.set({});
+    });
+  }
 
   ngOnInit(): void {
     this.store.loadQueue();
@@ -125,7 +135,8 @@ export class AdminVerificationComponent implements OnInit {
     }
   }
 
-  toggleFilterPopover(): void {
+  toggleFilterPopover(event?: Event): void {
+    event?.stopPropagation();
     this.filterPopoverOpen.update((open) => !open);
   }
 
@@ -135,6 +146,14 @@ export class AdminVerificationComponent implements OnInit {
 
   updateChecklistNote(code: VerificationChecklistCode, notes: string): void {
     this.checklistNotes.update((prev) => ({ ...prev, [code]: notes }));
+  }
+
+  saveChecklistNote(caseDetail: VerificationCaseDetail, item: VerificationChecklistItem): void {
+    const edited = this.checklistNotes()[item.code];
+    if (edited === undefined || edited === item.notes || !item.checked) {
+      return;
+    }
+    this.store.toggleChecklistItem(caseDetail, item.code, item.checked, edited);
   }
 
   onToggleChecklist(caseDetail: VerificationCaseDetail, item: VerificationChecklistItem): void {

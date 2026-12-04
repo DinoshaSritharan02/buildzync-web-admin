@@ -54,6 +54,7 @@
         role="tab"
         class="ap-underline-tab"
         [class.is-active]="store.categoryTab() === 'activity'"
+        [attr.aria-selected]="store.categoryTab() === 'activity'"
         (click)="store.switchTab('activity')"
       >
         Activity Log
@@ -63,6 +64,7 @@
         role="tab"
         class="ap-underline-tab"
         [class.is-active]="store.categoryTab() === 'signin'"
+        [attr.aria-selected]="store.categoryTab() === 'signin'"
         (click)="store.switchTab('signin')"
       >
         Sign-In &amp; MFA
@@ -72,6 +74,7 @@
         role="tab"
         class="ap-underline-tab"
         [class.is-active]="store.categoryTab() === 'access'"
+        [attr.aria-selected]="store.categoryTab() === 'access'"
         (click)="store.switchTab('access')"
       >
         Access Denied / Security
@@ -79,20 +82,24 @@
     </div>
 
     <div class="aud-toolbar">
-      <input
-        class="bz-input aud-search"
-        type="search"
-        aria-label="Search audit events"
-        [ngModel]="store.searchQuery()"
-        (ngModelChange)="store.onSearchChange($event)"
-        placeholder="Search actor, action, target ID or correlation ref..."
-      />
+      <div class="ap-search-input-wrap aud-search">
+        <span class="ap-search-icon" aria-hidden="true"><app-bz-icon name="search" [size]="15" /></span>
+        <input
+          class="bz-input"
+          type="search"
+          aria-label="Search audit events"
+          [ngModel]="store.searchQuery()"
+          (ngModelChange)="store.onSearchChange($event)"
+          placeholder="Search actor, action, target ID or correlation ref..."
+        />
+      </div>
 
-      <div class="aud-filter-wrap">
+      <div class="aud-filter-wrap" (click)="$event.stopPropagation()">
         <button
           type="button"
           class="bz-btn bz-btn-secondary bz-btn-sm"
-          (click)="store.filterOpen.set(!store.filterOpen())"
+          [attr.aria-expanded]="store.filterOpen()"
+          (click)="toggleFilterPopover($event)"
         >
           <app-bz-icon name="filter" [size]="14" />
           Filter
@@ -102,11 +109,11 @@
         </button>
 
         @if (store.filterOpen()) {
-          <div class="ap-filter-popover aud-filter-pop">
+          <div class="ap-filter-popover aud-filter-pop" role="region" aria-label="Audit record filter options">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <strong style="font-size: 12px; text-transform: uppercase;">Filter Audit Records</strong>
               @if (store.activeFilterCount() > 0) {
-                <button type="button" class="bz-btn bz-btn-secondary bz-btn-sm" (click)="store.clearFilters()">
+                <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="store.clearFilters()">
                   Reset
                 </button>
               }
@@ -120,6 +127,7 @@
                     type="button"
                     class="ap-chip-opt"
                     [class.is-active]="store.outcomeFilter() === opt"
+                    [attr.aria-pressed]="store.outcomeFilter() === opt"
                     (click)="store.outcomeFilter.set($any(opt)); store.applyFilters()"
                   >
                     {{ opt === 'all' ? 'All' : opt }}
@@ -142,7 +150,7 @@
               </select>
             </div>
 
-            <div class="bz-grid bz-grid-2">
+            <div class="bz-grid bz-grid-2" style="margin-bottom: 12px;">
               <div>
                 <label class="ap-kv-label" for="aud-from">From Date</label>
                 <input
@@ -164,12 +172,29 @@
                 />
               </div>
             </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button
+                type="button"
+                class="bz-btn bz-btn-primary bz-btn-sm"
+                (click)="store.filterOpen.set(false)"
+              >
+                Done
+              </button>
+            </div>
           </div>
         }
       </div>
     </div>
   </div>
 
+  @if (store.loading()) {
+    <div class="ap-skeleton-stack" role="status" aria-live="polite" aria-label="Loading audit events">
+      <div class="ap-skeleton ap-skeleton-row"></div>
+      <div class="ap-skeleton ap-skeleton-row"></div>
+      <div class="ap-skeleton ap-skeleton-row"></div>
+    </div>
+  } @else {
   <div class="ap-table-wrap">
     <table class="ap-table ap-table--mobile">
       <thead>
@@ -224,6 +249,7 @@
       </tbody>
     </table>
   </div>
+  }
 
   <div class="ap-pagination-bar">
     <span style="font-size: 12px; color: var(--bz-text-muted);">
@@ -271,6 +297,13 @@
       </div>
 
       <div class="ap-modal-body">
+        @if (detail.redactionNotice) {
+          <div class="ap-banner ap-banner--blue" style="margin-bottom: 14px;">
+            <app-bz-icon name="shield" [size]="16" />
+            <span>{{ detail.redactionNotice }}</span>
+          </div>
+        }
+
         <div class="ap-kv-list" style="margin-bottom: 14px;">
           <div class="ap-kv-row"><span>Action Type</span><strong>{{ detail.actionType }}</strong></div>
           <div class="ap-kv-row"><span>Actor</span><strong>{{ detail.actorName }} ({{ detail.actorRole }})</strong></div>

@@ -39,6 +39,7 @@ export class UserRestrictionModalComponent {
   readonly confirmReactivate = output<AdminReactivateUserRequest>();
   readonly cancelModal = output<void>();
 
+  readonly policyField = viewChild<ElementRef<HTMLInputElement>>('policyField');
   readonly reasonField = viewChild<ElementRef<HTMLTextAreaElement>>('reasonField');
 
   readonly policyRef = signal('SEC-2026-001');
@@ -54,10 +55,16 @@ export class UserRestrictionModalComponent {
 
   constructor() {
     effect(() => {
-      this.mode();
+      const currentMode = this.mode();
       this.validationError.set('');
       this.reason.set('');
-      queueMicrotask(() => this.reasonField()?.nativeElement.focus());
+      queueMicrotask(() => {
+        if (currentMode === 'suspend') {
+          this.policyField()?.nativeElement.focus();
+        } else {
+          this.reasonField()?.nativeElement.focus();
+        }
+      });
     });
   }
 

@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, HostListener, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BzIconComponent } from '../bz-icon/bz-icon';
 
@@ -13,6 +13,7 @@ export class ConfirmModalComponent {
   readonly title = input.required<string>();
   readonly message = input.required<string>();
   readonly confirmLabel = input<string>('Confirm');
+  readonly cancelLabel = input<string>('Cancel');
   readonly tone = input<'warning' | 'danger' | 'info' | 'success'>('warning');
   readonly bannerText = input<string>('');
   readonly requireReason = input<boolean>(false);
@@ -25,6 +26,11 @@ export class ConfirmModalComponent {
 
   readonly reasonValue = signal<string>('');
   readonly errorMsg = signal<string>('');
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.cancel.emit();
+  }
 
   handleConfirm(): void {
     const trimmed = this.reasonValue().trim();

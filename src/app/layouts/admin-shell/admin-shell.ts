@@ -15,6 +15,7 @@ import { ConfirmModalComponent } from '../../shared/components/confirm-modal/con
   imports: [RouterOutlet, RouterLink, RouterLinkActive, BzIconComponent, ConfirmModalComponent],
   host: {
     '(document:click)': 'profileMenuOpen.set(false)',
+    '(document:keydown.escape)': 'onEscapeKey()',
   },
   templateUrl: './admin-shell.html',
   styleUrl: './admin-shell.scss',
@@ -54,6 +55,11 @@ export class AdminShellComponent implements OnInit {
   toggleProfileMenu(event: Event): void {
     event.stopPropagation();
     this.profileMenuOpen.update((open) => !open);
+  }
+
+  onEscapeKey(): void {
+    this.profileMenuOpen.set(false);
+    this.mobileOpen.set(false);
   }
 
   navigateToProfile(): void {
