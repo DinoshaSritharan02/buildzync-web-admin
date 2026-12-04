@@ -181,6 +181,18 @@
                 <div class="adm-ttl-fill" [style.width.%]="throttleProgressPct()"></div>
               </div>
             }
+            @if (sessionLimitReached() && step() === 'mfa') {
+              <div style="margin-top: 10px;">
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-secondary bz-btn-sm"
+                  [disabled]="submitting() || isThrottled()"
+                  (click)="submitMfa(true)"
+                >
+                  {{ submitting() ? 'Signing out oldest session…' : 'Sign out oldest session & enter console' }}
+                </button>
+              </div>
+            }
           </div>
         </div>
       }

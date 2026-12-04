@@ -10,17 +10,16 @@ export class StatusBadgeComponent {
   readonly status = input.required<string>();
 
   readonly displayLabel = computed(() => {
-    const raw = this.status();
-    if (raw === 'OnHold') {
-      return 'On Hold';
+    switch (this.status()) {
+      case 'OnHold':
+        return 'On Hold';
+      case 'PendingReview':
+        return 'Pending Review';
+      case 'NeedsInformation':
+        return 'Needs Information';
+      default:
+        return this.status();
     }
-    if (raw === 'PendingReview') {
-      return 'Pending Review';
-    }
-    if (raw === 'NeedsInformation') {
-      return 'Needs Information';
-    }
-    return raw;
   });
 
   readonly badgeClass = computed(() => {
@@ -34,16 +33,16 @@ export class StatusBadgeComponent {
       case 'Sent':
         return 'ap-badge ap-badge--green';
       case 'Pending':
-      case 'Pending Review':
       case 'PendingReview':
+      case 'Pending Review':
+      case 'NeedsInformation':
+      case 'Needs Information':
       case 'Tendering':
       case 'Queued':
       case 'Dispatched':
       case 'Scheduled':
       case 'Unread':
         return 'ap-badge ap-badge--amber';
-      case 'Needs Information':
-      case 'NeedsInformation':
       case 'Draft':
       case 'Standard':
         return 'ap-badge ap-badge--blue';

@@ -20,6 +20,7 @@ export interface AdminMfaChallenge {
 export interface AdminMfaVerifyRequest {
   readonly challengeId: string;
   readonly code: string;
+  readonly replaceOldestSession?: boolean;
 }
 
 export interface AdminRecoveryStartRequest {
