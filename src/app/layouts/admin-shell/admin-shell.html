@@ -11,69 +11,110 @@
         </div>
         <div class="adm-brand-meta">
           <span class="adm-brand-title">BuildZync</span>
-          <span class="adm-brand-sub">PLATFORM ADMINISTRATION</span>
+          <span class="adm-brand-sub">PLATFORM GOVERNANCE</span>
         </div>
       </a>
     </div>
 
     <nav class="adm-nav" aria-label="Admin Portal Navigation">
-      <a routerLink="/admin/dashboard" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+      <div class="adm-nav-group">Overview</div>
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="is-active"
+        #rlaDash="routerLinkActive"
+        [attr.aria-current]="rlaDash.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
         <app-bz-icon name="dashboard" [size]="17" />
         <span>Dashboard</span>
       </a>
-      <a routerLink="/admin/users" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="is-active"
+        #rlaUsers="routerLinkActive"
+        [attr.aria-current]="rlaUsers.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
         <app-bz-icon name="users" [size]="17" />
         <span>Users</span>
       </a>
-      <a routerLink="/admin/projects" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+      <a
+        routerLink="/admin/projects"
+        routerLinkActive="is-active"
+        #rlaProj="routerLinkActive"
+        [attr.aria-current]="rlaProj.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
         <app-bz-icon name="briefcase" [size]="17" />
         <span>Projects</span>
       </a>
-      <a routerLink="/admin/verification" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+
+      <div class="adm-nav-group">Governance</div>
+      <a
+        routerLink="/admin/verification"
+        routerLinkActive="is-active"
+        #rlaVer="routerLinkActive"
+        [attr.aria-current]="rlaVer.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
         <app-bz-icon name="shield" [size]="17" />
         <span>Verification</span>
         @if (pendingVerifications() > 0) {
           <span class="adm-nav-count">{{ pendingVerifications() }}</span>
         }
       </a>
-      <a routerLink="/admin/notifications" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+      <a
+        routerLink="/admin/notifications"
+        routerLinkActive="is-active"
+        #rlaNotif="routerLinkActive"
+        [attr.aria-current]="rlaNotif.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
         <app-bz-icon name="bell" [size]="17" />
         <span>Notifications</span>
         @if (unreadNotifications() > 0) {
           <span class="adm-orange-dot" aria-label="Unread notifications"></span>
         }
       </a>
-      <a routerLink="/admin/audit" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+      <a
+        routerLink="/admin/audit"
+        routerLinkActive="is-active"
+        #rlaAudit="routerLinkActive"
+        [attr.aria-current]="rlaAudit.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
         <app-bz-icon name="file" [size]="17" />
         <span>Audit Log</span>
       </a>
-      <a routerLink="/admin/settings" routerLinkActive="is-active" class="adm-link" (click)="mobileOpen.set(false)">
+
+      <div class="adm-nav-group">System</div>
+      <a
+        routerLink="/admin/settings"
+        routerLinkActive="is-active"
+        #rlaSettings="routerLinkActive"
+        [attr.aria-current]="rlaSettings.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
         <app-bz-icon name="settings" [size]="17" />
         <span>Settings</span>
       </a>
     </nav>
 
     <div class="adm-sidebar-bottom">
-      <svg class="adm-skyline" viewBox="0 0 220 110" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="bzTowerA" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.7" />
-            <stop offset="100%" stop-color="#0F172A" stop-opacity="0.9" />
-          </linearGradient>
-          <linearGradient id="bzTowerB" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.78" />
-            <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.85" />
-          </linearGradient>
-        </defs>
-        <rect x="26" y="42" width="38" height="62" rx="4" fill="url(#bzTowerA)" />
-        <rect x="74" y="18" width="52" height="86" rx="5" fill="url(#bzTowerB)" />
-        <rect x="134" y="34" width="44" height="70" rx="4" fill="url(#bzTowerA)" />
-        <rect x="85" y="28" width="8" height="10" rx="1.5" fill="#93C5FD" fill-opacity="0.55" />
-        <rect x="98" y="28" width="8" height="10" rx="1.5" fill="#93C5FD" fill-opacity="0.55" />
-        <rect x="85" y="44" width="8" height="10" rx="1.5" fill="#93C5FD" fill-opacity="0.55" />
-        <rect x="98" y="44" width="8" height="10" rx="1.5" fill="#93C5FD" fill-opacity="0.55" />
-        <ellipse cx="110" cy="104" rx="88" ry="8" fill="#1D4ED8" fill-opacity="0.22" />
-      </svg>
+      <div class="adm-posture-card" aria-hidden="true">
+        <div class="adm-posture-row">
+          <span class="adm-posture-dot"></span>
+          <span>Zero-Trust Enforced</span>
+        </div>
+        <span class="adm-posture-sub">Tenant privacy isolation active</span>
+      </div>
 
       <button type="button" class="adm-signout-btn" (click)="signOutModalOpen.set(true)">
         <app-bz-icon name="logout" [size]="16" />
@@ -89,19 +130,24 @@
           type="button"
           class="adm-menu-btn"
           (click)="mobileOpen.set(!mobileOpen())"
+          [attr.aria-expanded]="mobileOpen()"
           aria-label="Toggle navigation menu"
         >
           <app-bz-icon name="menu" [size]="18" />
         </button>
-        <span class="ap-badge ap-badge--blue">
-          <app-bz-icon name="lock" [size]="13" />
+        <span class="adm-console-pill">
+          <span class="adm-console-dot" aria-hidden="true"></span>
+          <app-bz-icon name="lock" [size]="12" />
           <span>MFA Protected Console</span>
         </span>
       </div>
 
       <div class="adm-top-right">
         @if (loadingService.isLoading()) {
-          <span class="adm-loading-pill" aria-live="polite">Syncing…</span>
+          <span class="adm-loading-pill" aria-live="polite">
+            <span class="adm-sync-dot" aria-hidden="true"></span>
+            <span>Syncing…</span>
+          </span>
         }
         <div class="adm-profile-wrap" (click)="$event.stopPropagation()">
           <button
@@ -118,9 +164,7 @@
               <small class="adm-user-role">Platform Admin</small>
             </span>
             <span class="adm-caret" [class.is-rotated]="profileMenuOpen()" aria-hidden="true">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+              <app-bz-icon name="chevron-down" [size]="13" />
             </span>
           </button>
 

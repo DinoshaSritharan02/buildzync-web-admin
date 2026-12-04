@@ -2,8 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(7, 13, 30, 0.58);
-  backdrop-filter: blur(4px);
+  background: rgba(7, 13, 30, 0.56);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,36 +11,55 @@
 }
 
 .adm-modal {
-  width: min(460px, 100%);
+  width: min(472px, 100%);
   background: var(--bz-surface);
-  border-radius: var(--bz-radius-lg);
-  box-shadow: var(--bz-shadow-lg);
+  border-radius: 20px;
+  box-shadow: 0 28px 60px -14px rgba(11, 19, 43, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.06);
   overflow: hidden;
   border: 1px solid var(--bz-border);
+  animation: apModalIn 0.22s var(--bz-ease);
 }
 
 .adm-modal-head {
-  background: var(--bz-navy);
-  color: #FFFFFF;
-  padding: 14px 18px;
+  background: var(--bz-surface);
+  padding: 18px 22px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--bz-border);
+}
+
+.adm-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .adm-modal-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--bz-text);
+  letter-spacing: -0.015em;
 }
 
-.adm-modal-close {
-  color: #FFFFFF;
+.adm-confirm-crest {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &--warning { background: var(--bz-amber-soft); color: #B45309; border: 1px solid var(--bz-amber-border); }
+  &--danger { background: var(--bz-red-soft); color: var(--bz-red-dark); border: 1px solid var(--bz-red-border); }
+  &--info { background: var(--bz-blue-soft); color: var(--bz-blue-dark); border: 1px solid var(--bz-blue-border); }
+  &--success { background: var(--bz-emerald-soft); color: #047857; border: 1px solid var(--bz-emerald-border); }
 }
 
 .adm-modal-body {
-  padding: 18px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -49,6 +68,7 @@
 .adm-modal-msg {
   margin: 0;
   font-size: 13px;
+  line-height: 1.55;
   color: var(--bz-text-secondary);
 }
 
@@ -56,7 +76,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding: 12px 18px 16px;
+  padding: 14px 22px 18px;
   border-top: 1px solid var(--bz-border);
   background: var(--bz-surface-muted);
 }

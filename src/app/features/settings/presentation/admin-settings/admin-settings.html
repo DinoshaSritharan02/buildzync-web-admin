@@ -39,58 +39,78 @@
 }
 
 <!-- SUBVIEW 1: HUB -->
-@if (store.section() === 'hub') {
+@if (store.loading()) {
+  <div class="ap-card" role="status" aria-live="polite" aria-label="Loading platform settings">
+    <div class="ap-skeleton-stack">
+      <div class="ap-skeleton ap-skeleton-row"></div>
+      <div class="ap-skeleton ap-skeleton-row"></div>
+      <div class="ap-skeleton ap-skeleton-row"></div>
+    </div>
+  </div>
+} @else if (store.section() === 'hub') {
   <div class="ap-settings-hub-grid">
     <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('templates')">
-      <div style="display: flex; align-items: center; gap: 14px;">
+      <div class="set-hub-left">
         <span class="ap-icon-box ap-icon-box--orange"><app-bz-icon name="bell" [size]="18" /></span>
         <div>
-          <h2 style="margin: 0 0 4px; font-size: 16px;">Notification Templates</h2>
-          <div style="font-size: 22px; font-weight: 800;">{{ store.templateCounts().total }}</div>
-          <div style="font-size: 12px; color: var(--bz-text-muted);">
+          <h2 class="set-hub-title">Notification Templates</h2>
+          <div class="set-hub-count">{{ store.templateCounts().total }}</div>
+          <div class="set-hub-sub">
             {{ store.templateCounts().published }} published &middot; {{ store.templateCounts().draft }} draft
           </div>
         </div>
       </div>
-      <span class="ap-mono-tag">F-ADM-09 &rsaquo;</span>
+      <span class="set-hub-cta">
+        <span>Configure</span>
+        <app-bz-icon name="chevron-right" [size]="15" />
+      </span>
     </button>
 
     <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('policies')">
-      <div style="display: flex; align-items: center; gap: 14px;">
+      <div class="set-hub-left">
         <span class="ap-icon-box ap-icon-box--blue"><app-bz-icon name="file" [size]="18" /></span>
         <div>
-          <h2 style="margin: 0 0 4px; font-size: 16px;">Policy &amp; Help Records</h2>
-          <div style="font-size: 22px; font-weight: 800;">{{ store.policyCounts().total }}</div>
-          <div style="font-size: 12px; color: var(--bz-text-muted);">
+          <h2 class="set-hub-title">Policy &amp; Help Records</h2>
+          <div class="set-hub-count">{{ store.policyCounts().total }}</div>
+          <div class="set-hub-sub">
             {{ store.policyCounts().published }} published &middot; {{ store.policyCounts().draft }} draft
           </div>
         </div>
       </div>
-      <span class="ap-mono-tag">F-ADM-10 &rsaquo;</span>
+      <span class="set-hub-cta">
+        <span>Configure</span>
+        <app-bz-icon name="chevron-right" [size]="15" />
+      </span>
     </button>
 
     <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('taxonomy')">
-      <div style="display: flex; align-items: center; gap: 14px;">
+      <div class="set-hub-left">
         <span class="ap-icon-box ap-icon-box--green"><app-bz-icon name="settings" [size]="18" /></span>
         <div>
-          <h2 style="margin: 0 0 4px; font-size: 16px;">Service Categories &amp; Privacy</h2>
-          <div style="font-size: 22px; font-weight: 800;">{{ store.categories().length }}</div>
-          <div style="font-size: 12px; color: var(--bz-text-muted);">Trilingual taxonomy &amp; RBAC isolation rules</div>
+          <h2 class="set-hub-title">Service Categories &amp; Privacy</h2>
+          <div class="set-hub-count">{{ store.categories().length }}</div>
+          <div class="set-hub-sub">Trilingual taxonomy &amp; RBAC isolation rules</div>
         </div>
       </div>
-      <span class="ap-mono-tag">UC-033/034 &rsaquo;</span>
+      <span class="set-hub-cta">
+        <span>Configure</span>
+        <app-bz-icon name="chevron-right" [size]="15" />
+      </span>
     </button>
 
     <button type="button" class="ap-card ap-settings-hub-card" (click)="store.requestSectionChange('profile')">
-      <div style="display: flex; align-items: center; gap: 14px;">
+      <div class="set-hub-left">
         <span class="ap-icon-box ap-icon-box--purple"><app-bz-icon name="user" [size]="18" /></span>
         <div>
-          <h2 style="margin: 0 0 4px; font-size: 16px;">My Profile, Security &amp; Sessions</h2>
-          <div style="font-size: 22px; font-weight: 800;">{{ store.sessions().length }}</div>
-          <div style="font-size: 12px; color: var(--bz-text-muted);">Contact details, read-only MFA status &amp; session revocation</div>
+          <h2 class="set-hub-title">My Profile, Security &amp; Sessions</h2>
+          <div class="set-hub-count">{{ store.sessions().length }}</div>
+          <div class="set-hub-sub">Contact details, read-only MFA status &amp; session revocation</div>
         </div>
       </div>
-      <span class="ap-mono-tag">F-ADM-11 &rsaquo;</span>
+      <span class="set-hub-cta">
+        <span>Manage</span>
+        <app-bz-icon name="chevron-right" [size]="15" />
+      </span>
     </button>
   </div>
 }
@@ -120,14 +140,22 @@
             @for (t of store.templates(); track t.id) {
               <tr
                 style="cursor: pointer;"
+                tabindex="0"
                 [class.set-row-selected]="store.tplId() === t.id"
                 (click)="store.selectTemplate(t)"
+                (keydown.enter)="store.selectTemplate(t)"
               >
                 <td><span class="ap-mono-tag">{{ t.templateKey }}</span></td>
                 <td><strong>{{ t.name }}</strong></td>
                 <td>{{ t.channel }}</td>
                 <td>v{{ t.version }}</td>
                 <td><app-status-badge [status]="t.status" /></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--bz-text-muted); padding: 20px;">
+                  No notification templates configured yet.
+                </td>
               </tr>
             }
           </tbody>
@@ -251,14 +279,22 @@
             @for (p of store.policies(); track p.id) {
               <tr
                 style="cursor: pointer;"
+                tabindex="0"
                 [class.set-row-selected]="store.polId() === p.id"
                 (click)="store.selectPolicy(p)"
+                (keydown.enter)="store.selectPolicy(p)"
               >
                 <td><strong>{{ p.title }}</strong></td>
                 <td>{{ p.docType }}</td>
                 <td><span class="ap-mono-tag">{{ p.language.toUpperCase() }}</span></td>
                 <td>r{{ p.revisionNumber }}</td>
                 <td><app-status-badge [status]="p.status" /></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--bz-text-muted); padding: 20px;">
+                  No policy or help documents created yet.
+                </td>
               </tr>
             }
           </tbody>
@@ -376,36 +412,48 @@
         }
       </div>
 
-      <h3 style="margin: 0 0 8px; font-size: 14px;">Add Service Category</h3>
+      <h3 style="margin: 0 0 10px; font-size: 14px;">Add Service Category</h3>
       <div class="bz-grid bz-grid-2">
-        <input
-          class="bz-input"
-          aria-label="Category code"
-          placeholder="Code (e.g. PLUMB-IND)"
-          [ngModel]="store.catCode()"
-          (ngModelChange)="store.catCode.set($event); store.markCategoryDirty()"
-        />
-        <input
-          class="bz-input"
-          aria-label="English label"
-          placeholder="English Label"
-          [ngModel]="store.catNameEn()"
-          (ngModelChange)="store.catNameEn.set($event); store.markCategoryDirty()"
-        />
-        <input
-          class="bz-input"
-          aria-label="Tamil label"
-          placeholder="Tamil Label"
-          [ngModel]="store.catNameTa()"
-          (ngModelChange)="store.catNameTa.set($event); store.markCategoryDirty()"
-        />
-        <input
-          class="bz-input"
-          aria-label="Sinhala label"
-          placeholder="Sinhala Label"
-          [ngModel]="store.catNameSi()"
-          (ngModelChange)="store.catNameSi.set($event); store.markCategoryDirty()"
-        />
+        <div class="bz-field" style="margin-bottom: 0;">
+          <label class="bz-label" for="cat-code">Category Code *</label>
+          <input
+            id="cat-code"
+            class="bz-input"
+            placeholder="Code (e.g. PLUMB-IND)"
+            [ngModel]="store.catCode()"
+            (ngModelChange)="store.catCode.set($event); store.markCategoryDirty()"
+          />
+        </div>
+        <div class="bz-field" style="margin-bottom: 0;">
+          <label class="bz-label" for="cat-en">English Label *</label>
+          <input
+            id="cat-en"
+            class="bz-input"
+            placeholder="English Label"
+            [ngModel]="store.catNameEn()"
+            (ngModelChange)="store.catNameEn.set($event); store.markCategoryDirty()"
+          />
+        </div>
+        <div class="bz-field" style="margin-bottom: 0;">
+          <label class="bz-label" for="cat-ta">Tamil Label</label>
+          <input
+            id="cat-ta"
+            class="bz-input"
+            placeholder="Tamil Label"
+            [ngModel]="store.catNameTa()"
+            (ngModelChange)="store.catNameTa.set($event); store.markCategoryDirty()"
+          />
+        </div>
+        <div class="bz-field" style="margin-bottom: 0;">
+          <label class="bz-label" for="cat-si">Sinhala Label</label>
+          <input
+            id="cat-si"
+            class="bz-input"
+            placeholder="Sinhala Label"
+            [ngModel]="store.catNameSi()"
+            (ngModelChange)="store.catNameSi.set($event); store.markCategoryDirty()"
+          />
+        </div>
       </div>
       <button type="button" class="bz-btn bz-btn-primary bz-btn-sm" style="margin-top: 10px;" [disabled]="store.saving()" (click)="store.createCategory()">
         Create Category
@@ -441,27 +489,33 @@
         </div>
       </div>
 
-      <div class="ap-underline-tabs" role="tablist">
+      <div class="ap-underline-tabs" role="tablist" aria-label="Profile settings sections">
         <button
           type="button"
+          role="tab"
           class="ap-underline-tab"
           [class.is-active]="store.profileTab() === 'info'"
+          [attr.aria-selected]="store.profileTab() === 'info'"
           (click)="store.requestProfileTabChange('info')"
         >
           Personal Information
         </button>
         <button
           type="button"
+          role="tab"
           class="ap-underline-tab"
           [class.is-active]="store.profileTab() === 'security'"
+          [attr.aria-selected]="store.profileTab() === 'security'"
           (click)="store.requestProfileTabChange('security')"
         >
           Security Status
         </button>
         <button
           type="button"
+          role="tab"
           class="ap-underline-tab"
           [class.is-active]="store.profileTab() === 'sessions'"
+          [attr.aria-selected]="store.profileTab() === 'sessions'"
           (click)="store.requestProfileTabChange('sessions')"
         >
           Active Sessions ({{ prof.activeSessionCount }})
@@ -475,7 +529,7 @@
             <div class="ap-kv-row"><span>Verified Email (Server-Owned)</span><strong>{{ prof.email }}</strong></div>
             <div class="ap-kv-row"><span>Phone</span><strong>{{ prof.phone }}</strong></div>
             <div class="ap-kv-row"><span>Department</span><strong>{{ prof.department }}</strong></div>
-            <div class="ap-kv-row"><span>Assigned Role</span><app-status-badge [status]="prof.accountState" /></div>
+            <div class="ap-kv-row"><span>Assigned Role</span><span class="ap-badge ap-badge--blue">{{ prof.role }} (Read-Only)</span></div>
           </div>
           <button type="button" class="bz-btn bz-btn-secondary" (click)="store.startEditProfile()">
             Edit Contact Details
@@ -509,7 +563,7 @@
             />
           </div>
           <div style="display: flex; gap: 10px;">
-            <button type="button" class="bz-btn bz-btn-secondary" (click)="store.requestSectionChange('profile')">Cancel</button>
+            <button type="button" class="bz-btn bz-btn-secondary" (click)="store.cancelEditProfile()">Cancel</button>
             <button type="button" class="bz-btn bz-btn-primary" [disabled]="store.saving()" (click)="store.saveProfile()">
               Save Contact Details
             </button>

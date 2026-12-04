@@ -26,6 +26,12 @@ function defaultExpiryOneYearIsoDate(): string {
   return date.toISOString().slice(0, 10);
 }
 
+function minFutureIsoDate(): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 @Component({
   selector: 'app-verification-decision-modal',
   standalone: true,
@@ -48,6 +54,7 @@ export class VerificationDecisionModalComponent {
 
   readonly verifiedScope = signal<string>(DEFAULT_VERIFICATION_SCOPE);
   readonly expiresAtDate = signal<string>(defaultExpiryOneYearIsoDate());
+  readonly minExpiryDate = minFutureIsoDate();
   readonly reason = signal<string>('');
   readonly validationError = signal<string>('');
 

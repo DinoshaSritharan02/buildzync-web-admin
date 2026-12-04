@@ -145,4 +145,34 @@ describe('AdminProjectsComponent (ADM-SCR-005 / M7-08)', () => {
     expect(calls).toBe(2);
     expect(fixture.nativeElement.querySelectorAll('.apr-proj-card')).toHaveLength(6);
   });
+
+  it('renders keyboard-accessible KPI buttons with aria-pressed state instead of clickable divs', () => {
+    setupWithMockRepo();
+
+    const kpiButtons = Array.from(
+      fixture.nativeElement.querySelectorAll('button.ap-kpi-cell'),
+    ) as HTMLButtonElement[];
+    expect(kpiButtons).toHaveLength(4);
+    expect(kpiButtons[0].getAttribute('aria-pressed')).toBe('true');
+
+    kpiButtons[2].click();
+    fixture.detectChanges();
+    expect(kpiButtons[2].getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('renders a curated architectural cover image on every project card without private sitePhotos', () => {
+    setupWithMockRepo();
+
+    const cards = Array.from(
+      fixture.nativeElement.querySelectorAll('.apr-proj-card'),
+    ) as HTMLElement[];
+    expect(cards).toHaveLength(6);
+
+    for (const card of cards) {
+      const img = card.querySelector('img.apr-cover-img') as HTMLImageElement | null;
+      expect(img).not.toBeNull();
+      expect(img?.getAttribute('src')).toMatch(/^\/assets\/images\/projects\/.+\.(png|jpg)$/);
+      expect(img?.getAttribute('alt')).toContain('showcase cover');
+    }
+  });
 });

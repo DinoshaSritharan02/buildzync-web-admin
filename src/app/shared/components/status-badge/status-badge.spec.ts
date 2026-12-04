@@ -24,6 +24,16 @@ describe('StatusBadgeComponent', () => {
     expect(fixture.nativeElement.querySelector('.ap-badge--purple')).toBeTruthy();
   });
 
+  it('formats OnHold cleanly as On Hold with slate tone', () => {
+    TestBed.configureTestingModule({ imports: [StatusBadgeComponent] });
+    const fixture = TestBed.createComponent(StatusBadgeComponent);
+
+    fixture.componentRef.setInput('status', 'OnHold');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent.trim()).toBe('On Hold');
+    expect(fixture.nativeElement.querySelector('.ap-badge--slate')).toBeTruthy();
+  });
+
   it('normalizes backend PendingReview and NeedsInformation to amber badges with spaces', () => {
     TestBed.configureTestingModule({ imports: [StatusBadgeComponent] });
     const fixture = TestBed.createComponent(StatusBadgeComponent);

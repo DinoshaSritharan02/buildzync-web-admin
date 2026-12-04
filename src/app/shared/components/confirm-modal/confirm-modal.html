@@ -1,17 +1,29 @@
-<div class="adm-modal-backdrop" role="dialog" aria-modal="true" (click)="cancel.emit()">
+<div
+  class="adm-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="adm-confirm-title"
+  aria-describedby="adm-confirm-msg"
+  (click)="cancel.emit()"
+>
   <div class="adm-modal" (click)="$event.stopPropagation()">
     <div class="adm-modal-head">
-      <div class="adm-modal-title">
-        <app-bz-icon [name]="tone() === 'danger' ? 'alert' : 'shield'" [size]="18" />
-        <strong>{{ title() }}</strong>
+      <div class="adm-modal-title-wrap">
+        <span [class]="'adm-confirm-crest adm-confirm-crest--' + tone()" aria-hidden="true">
+          <app-bz-icon
+            [name]="tone() === 'danger' || tone() === 'warning' ? 'alert' : tone() === 'success' ? 'check-circle' : 'shield'"
+            [size]="18"
+          />
+        </span>
+        <strong id="adm-confirm-title" class="adm-modal-title">{{ title() }}</strong>
       </div>
       <button
         type="button"
-        class="bz-btn bz-btn-ghost bz-btn-sm adm-modal-close"
+        class="ap-modal-close"
         aria-label="Close modal"
         (click)="cancel.emit()"
       >
-        <app-bz-icon name="x" [size]="18" />
+        <app-bz-icon name="x" [size]="16" />
       </button>
     </div>
 
@@ -34,7 +46,7 @@
         </div>
       }
 
-      <p class="adm-modal-msg">{{ message() }}</p>
+      <p id="adm-confirm-msg" class="adm-modal-msg">{{ message() }}</p>
 
       @if (requireReason()) {
         <div class="bz-field">
@@ -56,7 +68,9 @@
     </div>
 
     <div class="adm-modal-foot">
-      <button type="button" class="bz-btn bz-btn-secondary" (click)="cancel.emit()">Cancel</button>
+      <button type="button" class="bz-btn bz-btn-secondary" (click)="cancel.emit()">
+        {{ cancelLabel() }}
+      </button>
       <button
         type="button"
         [class]="tone() === 'danger' ? 'bz-btn bz-btn-danger' : 'bz-btn bz-btn-primary'"

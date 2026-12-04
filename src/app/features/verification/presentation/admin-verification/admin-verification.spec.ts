@@ -492,4 +492,16 @@ describe('AdminVerificationComponent (ADM-SCR-006 / M7-07)', () => {
     expect(fixture.componentInstance.store.selectedCase()?.verificationState).toBe('Pending Review');
     expect(fixture.componentInstance.store.selectedCase()?.decisionHistory).toHaveLength(0);
   });
+
+  it('clears unsaved local checklistNotes when switching between verification cases', () => {
+    setupWithMockRepo(true);
+    openCaseById('VER-2026-101');
+    fixture.componentInstance.updateChecklistNote('CHK-BRN', 'Temporary note on 101');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.checklistNotes()['CHK-BRN']).toBe('Temporary note on 101');
+
+    fixture.componentInstance.store.closeCase();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.checklistNotes()['CHK-BRN']).toBeUndefined();
+  });
 });

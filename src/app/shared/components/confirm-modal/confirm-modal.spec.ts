@@ -42,4 +42,22 @@ describe('ConfirmModalComponent', () => {
 
     expect(emitted).toBe('Policy SEC-2026-001 violation');
   });
+
+  it('supports custom cancelLabel and closes on Escape key', () => {
+    TestBed.configureTestingModule({ imports: [ConfirmModalComponent] });
+    const fixture = TestBed.createComponent(ConfirmModalComponent);
+    fixture.componentRef.setInput('title', 'Unsaved Changes');
+    fixture.componentRef.setInput('message', 'Discard edits?');
+    fixture.componentRef.setInput('cancelLabel', 'Keep Editing');
+
+    let cancelCount = 0;
+    fixture.componentInstance.cancel.subscribe(() => {
+      cancelCount += 1;
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Keep Editing');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(cancelCount).toBe(1);
+  });
 });

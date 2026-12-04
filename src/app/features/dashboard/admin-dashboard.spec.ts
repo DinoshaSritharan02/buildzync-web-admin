@@ -57,6 +57,39 @@ describe('AdminDashboardComponent (ADM-SCR-003 / M7-08)', () => {
     expect(fixture.nativeElement.textContent).toContain('96');
   });
 
+  it('formats negative growth percentages cleanly without a plus prefix and applies negative styling', () => {
+    const mockGateway = {
+      getDashboardSummary: () =>
+        of({
+          period: '30d' as const,
+          totalNonAdminUsers: 13,
+          totalProjectsCount: 5,
+          pendingVerificationCount: 1,
+          unreadNotificationsCount: 3,
+          userGrowthPercent: 550,
+          projectGrowthPercent: -29,
+          roleDistribution: [],
+        }),
+      getUsers: () => of([]),
+      getProjectsMetadata: () => of([]),
+      getVerificationQueue: () => of([]),
+      getAuditLogs: () => of([]),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [AdminDashboardComponent],
+      providers: [provideRouter([]), { provide: ADMIN_GOVERNANCE_GATEWAY, useValue: mockGateway }],
+    });
+
+    const fixture = TestBed.createComponent(AdminDashboardComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('+550%');
+    expect(fixture.nativeElement.textContent).toContain('-29%');
+    expect(fixture.nativeElement.textContent).not.toContain('+-29%');
+    expect(fixture.nativeElement.querySelector('.ap-kpi-growth.is-negative')).toBeTruthy();
+  });
+
   it('renders coherent KPIs, SVG registration trend chart, SVG donut percentages, and deep links with M7-08 repositories', () => {
     TestBed.configureTestingModule({
       imports: [AdminDashboardComponent],
@@ -89,11 +122,13 @@ describe('AdminDashboardComponent (ADM-SCR-003 / M7-08)', () => {
     expect(text).toContain('Account Registrations');
     expect(text).toContain('User Distribution');
 
-    // SVG trend curves & donut segments rendered
+    // SVG trend curves & donut segments rendered with keyboard focus on both Owner and Contractor nodes
     const lineSvg = fixture.nativeElement.querySelector('.adm-line-svg');
     const donutSvg = fixture.nativeElement.querySelector('.adm-donut-svg');
     expect(lineSvg).toBeTruthy();
     expect(donutSvg).toBeTruthy();
+    const chartNodes = lineSvg.querySelectorAll('circle[tabindex="0"]');
+    expect(chartNodes.length).toBeGreaterThanOrEqual(2);
     expect(fixture.nativeElement.querySelectorAll('.adm-donut-legend .adm-leg-row')).toHaveLength(2);
 
     // Three KPI card deep links route to /admin/users, /admin/projects, /admin/verification

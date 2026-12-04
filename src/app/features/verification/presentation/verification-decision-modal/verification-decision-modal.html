@@ -57,6 +57,7 @@
             id="vdm-expiry-input"
             type="date"
             class="bz-input"
+            [min]="minExpiryDate"
             [ngModel]="expiresAtDate()"
             (ngModelChange)="expiresAtDate.set($event)"
             [disabled]="submitting()"

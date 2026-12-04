@@ -43,6 +43,9 @@ const STATE_OPTIONS: readonly { key: AdminUserStateFilter; label: string }[] = [
     UserRestrictionModalComponent,
   ],
   providers: [UsersStore],
+  host: {
+    '(document:click)': 'filterPopoverOpen.set(false)',
+  },
   templateUrl: './admin-users.html',
   styleUrl: './admin-users.scss',
 })
@@ -64,7 +67,8 @@ export class AdminUsersComponent implements OnInit {
     }
   }
 
-  toggleFilterPopover(): void {
+  toggleFilterPopover(event?: Event): void {
+    event?.stopPropagation();
     this.filterPopoverOpen.update((open) => !open);
   }
 

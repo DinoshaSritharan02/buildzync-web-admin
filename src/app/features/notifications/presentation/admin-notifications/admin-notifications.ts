@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HasUnsavedChanges } from '../../../../core/guards/unsaved-changes.guard';
 import { formatAdminDateTime } from '../../../../core/utils/admin-formatters';
@@ -20,6 +20,9 @@ import { NotificationCategory } from '../../domain/notifications.models';
     ConfirmModalComponent,
   ],
   providers: [NotificationsStore],
+  host: {
+    '(document:click)': 'store.inboxFilterOpen.set(false)',
+  },
   templateUrl: './admin-notifications.html',
   styleUrl: './admin-notifications.scss',
 })
@@ -39,6 +42,18 @@ export class AdminNotificationsComponent implements OnInit, HasUnsavedChanges {
 
   ngOnInit(): void {
     this.store.load();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.store.inboxFilterOpen()) {
+      this.store.inboxFilterOpen.set(false);
+    }
+  }
+
+  toggleInboxFilter(event: Event): void {
+    event.stopPropagation();
+    this.store.inboxFilterOpen.update((open) => !open);
   }
 
   canDeactivate(): boolean | Promise<boolean> {
