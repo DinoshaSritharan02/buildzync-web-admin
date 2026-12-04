@@ -101,7 +101,6 @@ export class AuditStore {
 
   applyFilters(): void {
     this.page.set(1);
-    this.filterOpen.set(false);
     this.load();
   }
 

@@ -86,13 +86,13 @@
           />
         </div>
 
-        <div class="av-filter-anchor">
+        <div class="av-filter-anchor" (click)="$event.stopPropagation()">
           <button
             type="button"
             class="bz-btn bz-btn-secondary"
             [class.av-filter-active]="store.activeFilterCount() > 0"
             [attr.aria-expanded]="filterPopoverOpen()"
-            (click)="toggleFilterPopover()"
+            (click)="toggleFilterPopover($event)"
           >
             <app-bz-icon name="filter" [size]="15" />
             <span>Filter</span>
@@ -194,29 +194,30 @@
     </section>
 
     @if (store.loading()) {
-      <div class="ap-card av-loading" role="status" aria-live="polite">
-        <p>Loading business verification queue...</p>
+      <div class="ap-card av-table-card" role="status" aria-live="polite" aria-label="Loading business verification queue">
+        <div class="ap-skeleton-stack">
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+        </div>
       </div>
     } @else if (store.loadError()) {
-      <div class="ap-card">
-        <app-empty-state
-          icon="alert"
-          title="Unable to Load Verification Queue"
-          [message]="store.loadError()"
-          actionLabel="Retry"
-          (action)="store.loadQueue()"
-        />
-      </div>
+      <app-empty-state
+        icon="alert"
+        title="Unable to Load Verification Queue"
+        [message]="store.loadError()"
+        actionLabel="Retry"
+        (action)="store.loadQueue()"
+      />
     } @else if (store.filteredCases().length === 0) {
-      <div class="ap-card">
-        <app-empty-state
-          icon="search"
-          title="No Matching Verification Cases"
-          message="No submissions match the selected search text, verification state, or account filter."
-          actionLabel="Clear Filters"
-          (action)="store.clearFilters()"
-        />
-      </div>
+      <app-empty-state
+        icon="search"
+        title="No Matching Verification Cases"
+        message="No submissions match the selected search text, verification state, or account filter."
+        actionLabel="Clear Filters"
+        (action)="store.clearFilters()"
+      />
     } @else {
       <div class="ap-card av-table-card">
         <div class="ap-table-head-bar">
@@ -512,6 +513,8 @@
                       placeholder="Reviewer note..."
                       [ngModel]="checklistNoteFor(item)"
                       (ngModelChange)="updateChecklistNote(item.code, $event)"
+                      (blur)="saveChecklistNote(detail, item)"
+                      (keydown.enter)="saveChecklistNote(detail, item)"
                     />
                   </div>
                 }

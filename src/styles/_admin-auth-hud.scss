@@ -1,0 +1,172 @@
+/* BuildZync Platform Admin — Auth HUD & Keyframe Animations */
+
+.adm-auth-shell {
+  --hud: #FF7A00;
+  --hud2: #38BDF8;
+  --hud-glow: rgba(255, 122, 0, 0.22);
+  --hud-glow2: rgba(56, 189, 248, 0.18);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+
+  &[data-mode='mfa'] { --hud: #0EA5E9; --hud2: #10B981; --hud-glow: rgba(14, 165, 233, 0.22); --hud-glow2: rgba(16, 185, 129, 0.2); }
+  &[data-mode='alert'] { --hud: #EF4444; --hud2: #F59E0B; --hud-glow: rgba(239, 68, 68, 0.24); --hud-glow2: rgba(245, 158, 11, 0.18); }
+  &[data-mode='success'] { --hud: #10B981; --hud2: #34D399; --hud-glow: rgba(16, 185, 129, 0.24); --hud-glow2: rgba(52, 211, 153, 0.18); }
+}
+
+.adm-auth-left {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background: linear-gradient(158deg, #050914 0%, #091229 52%, #0E1C3F 100%);
+  color: #F8FAFC;
+  padding: 44px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  box-shadow: 24px 0 80px -24px rgba(7, 13, 30, 0.35);
+}
+
+.adm-left-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 85% 80% at 45% 45%, #000 35%, transparent 100%);
+  pointer-events: none;
+}
+
+.adm-left-glow, .adm-right-glow { position: absolute; border-radius: 50%; filter: blur(110px); pointer-events: none; transition: background 0.5s ease; }
+.adm-left-glow--orange { width: 420px; height: 420px; top: -110px; left: -80px; background: var(--hud-glow); animation: admFloat 12s ease-in-out infinite; }
+.adm-left-glow--blue { width: 380px; height: 380px; bottom: -120px; right: -90px; background: var(--hud-glow2); animation: admFloat 14s ease-in-out infinite reverse; }
+.adm-right-glow--orange { width: 420px; height: 420px; top: -120px; right: -80px; background: rgba(255, 122, 0, 0.13); }
+.adm-right-glow--blue { width: 400px; height: 400px; bottom: -120px; left: -80px; background: rgba(14, 165, 233, 0.11); }
+
+.adm-dynamic-stage {
+  position: relative;
+  z-index: 2;
+  height: 340px;
+  margin-bottom: auto;
+  border-radius: 22px;
+  background: rgba(8, 16, 36, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 48px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.4s ease;
+
+  &[data-mode='verifying'] .adm-orbit--outer { animation-duration: 5s; }
+  &[data-mode='verifying'] .adm-orbit--inner { animation-duration: 3.5s; }
+  &[data-mode='verifying'] .adm-scan-beam { animation-duration: 1.6s; }
+  &[data-mode='alert'] { border-color: rgba(239, 68, 68, 0.35); }
+  &[data-mode='mfa'] { border-color: rgba(56, 189, 248, 0.3); }
+}
+
+.adm-stage-radar { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+
+.adm-orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.13);
+
+  &--outer { width: 294px; height: 294px; border-top-color: var(--hud); border-right-color: var(--hud2); animation: admSpin 26s linear infinite; }
+  &--inner { width: 198px; height: 198px; border-bottom-color: var(--hud2); border-left-color: var(--hud); animation: admSpin 16s linear infinite reverse; }
+}
+
+.adm-scan-beam { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--hud2), var(--hud), transparent); box-shadow: 0 0 18px var(--hud2); animation: admScan 5.2s ease-in-out infinite; }
+.adm-skyline-svg { position: relative; z-index: 2; width: 92%; max-width: 420px; height: auto; }
+.adm-svg-beacon { animation: admPulse 2s ease-out infinite; }
+.adm-svg-node { animation: admNodeGlow 3s ease-in-out infinite; }
+.adm-svg-trace { animation: admDashFlow 3.5s linear infinite; &--delay { animation-delay: -1.5s; } }
+
+.adm-core-shield {
+  position: absolute;
+  z-index: 3;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid var(--hud);
+  box-shadow: 0 0 28px var(--hud-glow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: var(--hud);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.35s var(--bz-ease);
+  animation: admFloat 4.5s ease-in-out infinite;
+}
+
+.adm-float-chip {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font: 700 11px/1.2 var(--bz-font);
+  color: #CBD5E1;
+
+  &.is-lit { border-color: rgba(255, 255, 255, 0.36); color: #FFF; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+  &--1 { top: 22px; left: 22px; animation: admFloat 5.2s ease-in-out infinite; }
+  &--2 { top: 38px; right: 22px; animation: admFloat 6s ease-in-out infinite -2s; }
+  &--3 { bottom: 52px; left: 26px; animation: admFloat 5.6s ease-in-out infinite -3.5s; }
+}
+
+.adm-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  &--emerald { background: #10B981; box-shadow: 0 0 8px #10B981; }
+  &--orange { background: #FF7A00; box-shadow: 0 0 8px #FF7A00; }
+  &--cyan { background: #38BDF8; box-shadow: 0 0 8px #38BDF8; }
+}
+
+.adm-signal-bar { position: absolute; inset: auto 0 0 0; z-index: 4; padding: 10px 16px; background: rgba(5, 10, 24, 0.78); border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; }
+.adm-signal-label { font: 700 10px/1 var(--bz-font-mono); letter-spacing: 0.09em; color: #CBD5E1; font-variant-numeric: tabular-nums; }
+
+.adm-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+  span { width: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--hud), var(--hud2)); animation: admEq 1.2s ease-in-out infinite; }
+  span:nth-child(2n) { animation-delay: 0.25s; }
+  span:nth-child(3n) { animation-delay: 0.5s; }
+}
+
+.adm-live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: admPulse 2.2s ease-out infinite; }
+.adm-auth-card { animation: admCardEnter 0.4s var(--bz-ease); &.is-shaking { animation: admShake 0.4s ease; } }
+.adm-step-pane { animation: admStepSlide 0.3s var(--bz-ease); }
+.adm-crest-ring--pulse { animation: admBluePulse 2.6s ease-out infinite; }
+.adm-otp-digit { animation: admSlotPop 0.16s var(--bz-ease); }
+.adm-otp-caret { animation: admBlink 1s steps(2, start) infinite; }
+.adm-spinner { animation: admSpin 0.7s linear infinite; }
+
+@keyframes admSpin { to { transform: rotate(360deg); } }
+@keyframes admCardEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes admStepSlide { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes admShake { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+@keyframes admFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes admPulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); } 70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+@keyframes admScan { 0%, 100% { top: 14%; opacity: 0.2; } 50% { top: 82%; opacity: 0.95; } }
+@keyframes admDashFlow { to { stroke-dashoffset: -20; } }
+@keyframes admNodeGlow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes admEq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+@keyframes admBluePulse { 0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.35); } 70% { box-shadow: 0 0 0 10px rgba(2, 132, 199, 0); } 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); } }
+@keyframes admSlotPop { from { transform: scale(0.75); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+@keyframes admBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-auth-left *, .adm-auth-card, .adm-step-pane { animation: none !important; }
+}
+
+@media (max-width: 960px) {
+  .adm-auth-shell { grid-template-columns: 1fr; }
+  .adm-auth-left { display: none; }
+}

@@ -40,61 +40,6 @@
   </div>
 }
 
-<!-- Context KPI Strip -->
-@if (store.activeTab() === 'inbox') {
-  <div class="ap-kpi-strip ap-kpi-strip--3" style="margin-bottom: 16px;">
-    <div class="ap-kpi-cell">
-      <div class="ap-icon-box ap-icon-box--orange"><app-bz-icon name="bell" [size]="16" /></div>
-      <span class="ap-kv-label">Unread Alerts</span>
-      <strong style="font-size: 22px;">{{ store.unreadCount() }}</strong>
-    </div>
-    <div class="ap-kpi-cell">
-      <div class="ap-icon-box ap-icon-box--blue"><app-bz-icon name="file" [size]="16" /></div>
-      <span class="ap-kv-label">Total Inbox Notices</span>
-      <strong style="font-size: 22px;">{{ store.notifications().length }}</strong>
-    </div>
-    <div class="ap-kpi-cell">
-      <div class="ap-icon-box ap-icon-box--green"><app-bz-icon name="shield" [size]="16" /></div>
-      <span class="ap-kv-label">Verified Routes Only</span>
-      <strong style="font-size: 22px;">{{ store.filteredNotifications().length }}</strong>
-    </div>
-  </div>
-} @else if (store.activeTab() === 'announcements') {
-  <div class="ap-kpi-strip ap-kpi-strip--3" style="margin-bottom: 16px;">
-    <div class="ap-kpi-cell">
-      <span class="ap-kv-label">Published Notices</span>
-      <strong style="font-size: 22px;">{{ store.announcementCounts().published }}</strong>
-    </div>
-    <div class="ap-kpi-cell">
-      <span class="ap-kv-label">Scheduled / Draft</span>
-      <strong style="font-size: 22px;">{{ store.announcementCounts().scheduledOrDraft }}</strong>
-    </div>
-    <div class="ap-kpi-cell">
-      <span class="ap-kv-label">Permitted Audiences</span>
-      <strong style="font-size: 22px;">{{ store.audiences.length }}</strong>
-    </div>
-  </div>
-} @else {
-  <div class="ap-kpi-strip ap-kpi-strip--4" style="margin-bottom: 16px;">
-    <div class="ap-kpi-cell">
-      <span class="ap-kv-label">Recorded Attempts</span>
-      <strong style="font-size: 22px;">{{ store.deliveryCounts().total }}</strong>
-    </div>
-    <div class="ap-kpi-cell">
-      <span class="ap-kv-label">Delivered / Dispatched</span>
-      <strong style="font-size: 22px;">{{ store.deliveryCounts().delivered }}</strong>
-    </div>
-    <div class="ap-kpi-cell">
-      <span class="ap-kv-label">Queued</span>
-      <strong style="font-size: 22px;">{{ store.deliveryCounts().queued }}</strong>
-    </div>
-    <div class="ap-kpi-cell">
-      <span class="ap-kv-label">Failed</span>
-      <strong style="font-size: 22px; color: var(--bz-red-dark);">{{ store.deliveryCounts().failed }}</strong>
-    </div>
-  </div>
-}
-
 <!-- 3 Sub-Tabs Pill Bar -->
 <div class="ap-pill-bar" style="margin-bottom: 16px;" role="tablist" aria-label="Notifications sections">
   <button
@@ -129,23 +74,82 @@
   </button>
 </div>
 
+<!-- Context KPI Strip -->
+@if (store.activeTab() === 'inbox') {
+  <div class="ap-kpi-strip ap-kpi-strip--3" style="margin-bottom: 16px;">
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <div class="ap-icon-box ap-icon-box--orange"><app-bz-icon name="bell" [size]="16" /></div>
+      <span class="ap-kv-label">Unread Alerts</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.unreadCount() }}</strong>
+    </div>
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <div class="ap-icon-box ap-icon-box--blue"><app-bz-icon name="file" [size]="16" /></div>
+      <span class="ap-kv-label">Total Inbox Notices</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.notifications().length }}</strong>
+    </div>
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <div class="ap-icon-box ap-icon-box--green"><app-bz-icon name="shield" [size]="16" /></div>
+      <span class="ap-kv-label">Verified Routes Only</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.filteredNotifications().length }}</strong>
+    </div>
+  </div>
+} @else if (store.activeTab() === 'announcements') {
+  <div class="ap-kpi-strip ap-kpi-strip--3" style="margin-bottom: 16px;">
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <span class="ap-kv-label">Published Notices</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.announcementCounts().published }}</strong>
+    </div>
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <span class="ap-kv-label">Scheduled / Draft</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.announcementCounts().scheduledOrDraft }}</strong>
+    </div>
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <span class="ap-kv-label">Permitted Audiences</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.audiences.length }}</strong>
+    </div>
+  </div>
+} @else {
+  <div class="ap-kpi-strip ap-kpi-strip--4" style="margin-bottom: 16px;">
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <span class="ap-kv-label">Recorded Attempts</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.deliveryCounts().total }}</strong>
+    </div>
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <span class="ap-kv-label">Delivered / Dispatched</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.deliveryCounts().delivered }}</strong>
+    </div>
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <span class="ap-kv-label">Queued</span>
+      <strong class="ap-kv-val" style="font-size: 22px;">{{ store.deliveryCounts().queued }}</strong>
+    </div>
+    <div class="ap-kpi-cell ap-kpi-cell--static">
+      <span class="ap-kv-label">Failed</span>
+      <strong class="ap-kv-val" style="font-size: 22px; color: var(--bz-red-dark);">{{ store.deliveryCounts().failed }}</strong>
+    </div>
+  </div>
+}
+
 <!-- TAB 1: PLATFORM INBOX -->
 @if (store.activeTab() === 'inbox') {
   <div class="ntf-toolbar">
     <div class="ntf-toolbar-left">
-      <input
-        class="bz-input ntf-search"
-        type="search"
-        aria-label="Search notifications"
-        [ngModel]="store.inboxSearch()"
-        (ngModelChange)="store.inboxSearch.set($event)"
-        placeholder="Search notification title, ID or source reference..."
-      />
-      <div class="ntf-filter-wrap">
+      <div class="ap-search-input-wrap ntf-search">
+        <span class="ap-search-icon" aria-hidden="true"><app-bz-icon name="search" [size]="15" /></span>
+        <input
+          class="bz-input"
+          type="search"
+          aria-label="Search notifications"
+          [ngModel]="store.inboxSearch()"
+          (ngModelChange)="store.inboxSearch.set($event)"
+          placeholder="Search notification title, ID or source reference..."
+        />
+      </div>
+      <div class="ntf-filter-wrap" (click)="$event.stopPropagation()">
         <button
           type="button"
           class="bz-btn bz-btn-secondary bz-btn-sm"
-          (click)="store.inboxFilterOpen.set(!store.inboxFilterOpen())"
+          [attr.aria-expanded]="store.inboxFilterOpen()"
+          (click)="toggleInboxFilter($event)"
         >
           <app-bz-icon name="filter" [size]="14" />
           Filter
@@ -155,11 +159,11 @@
         </button>
 
         @if (store.inboxFilterOpen()) {
-          <div class="ap-filter-popover ntf-filter-pop">
+          <div class="ap-filter-popover ntf-filter-pop" role="region" aria-label="Inbox filter options">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <strong style="font-size: 12px; text-transform: uppercase;">Filter Inbox</strong>
               @if (store.activeInboxFilterCount() > 0) {
-                <button type="button" class="bz-btn bz-btn-secondary bz-btn-sm" (click)="store.clearInboxFilters()">
+                <button type="button" class="bz-btn bz-btn-ghost bz-btn-sm" (click)="store.clearInboxFilters()">
                   Reset
                 </button>
               }
@@ -172,6 +176,7 @@
                     type="button"
                     class="ap-chip-opt"
                     [class.is-active]="store.inboxReadFilter() === rf"
+                    [attr.aria-pressed]="store.inboxReadFilter() === rf"
                     (click)="store.inboxReadFilter.set($any(rf))"
                   >
                     {{ rf === 'all' ? 'All' : rf === 'unread' ? 'Unread' : 'Read' }}
@@ -179,7 +184,7 @@
                 }
               </div>
             </div>
-            <div>
+            <div style="margin-bottom: 12px;">
               <div class="ap-kv-label">Category</div>
               <div class="ap-chip-group">
                 @for (cat of categories; track cat) {
@@ -187,12 +192,22 @@
                     type="button"
                     class="ap-chip-opt"
                     [class.is-active]="store.inboxCategoryFilter() === cat"
+                    [attr.aria-pressed]="store.inboxCategoryFilter() === cat"
                     (click)="store.inboxCategoryFilter.set(cat)"
                   >
                     {{ cat === 'all' ? 'All' : cat }}
                   </button>
                 }
               </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+              <button
+                type="button"
+                class="bz-btn bz-btn-primary bz-btn-sm"
+                (click)="store.inboxFilterOpen.set(false)"
+              >
+                Done
+              </button>
             </div>
           </div>
         }
@@ -208,7 +223,15 @@
     </button>
   </div>
 
-  @if (!store.selectedNotification()) {
+  @if (store.loading()) {
+    <div class="ap-card" role="status" aria-live="polite" aria-label="Loading inbox alerts">
+      <div class="ap-skeleton-stack">
+        <div class="ap-skeleton ap-skeleton-row"></div>
+        <div class="ap-skeleton ap-skeleton-row"></div>
+        <div class="ap-skeleton ap-skeleton-row"></div>
+      </div>
+    </div>
+  } @else if (!store.selectedNotification()) {
     <div class="ap-card">
       @for (n of store.filteredNotifications(); track n.id) {
         <div
@@ -217,6 +240,7 @@
           tabindex="0"
           (click)="store.selectNotification(n)"
           (keydown.enter)="store.selectNotification(n)"
+          (keydown.space)="$event.preventDefault(); store.selectNotification(n)"
         >
           <span [class]="'ap-icon-box ' + (n.isRead ? 'ap-icon-box--blue' : 'ap-icon-box--orange')">
             <app-bz-icon name="bell" [size]="15" />
@@ -390,7 +414,7 @@
       </div>
 
       <div class="ap-card">
-        <h3 style="margin: 0 0 8px; font-size: 15px;">Delivery Scope Preview</h3>
+        <h3 style="margin: 0 0 10px; font-size: 15px;">Delivery Scope Preview</h3>
         <div class="ap-kv-box" style="margin-bottom: 12px;">
           <div class="ap-kv-label">Audience Cohort</div>
           <div class="ap-kv-val">{{ store.annAudience() }}</div>
@@ -398,6 +422,13 @@
         <div class="ap-kv-box" style="margin-bottom: 12px;">
           <div class="ap-kv-label">Mode</div>
           <div class="ap-kv-val">{{ store.annPublishImmediate() ? 'Immediate Publish' : 'Scheduled' }}</div>
+        </div>
+        <div class="ap-kv-label" style="margin-bottom: 5px;">Live Broadcast Card</div>
+        <div class="ap-md-preview">
+          <strong>{{ store.annTitle().trim() || 'Untitled Announcement' }}</strong>
+          <div style="margin-top: 6px; color: var(--bz-text-secondary);">
+            {{ store.annBody().trim() || 'Your plain-text broadcast notice preview appears here.' }}
+          </div>
         </div>
       </div>
     </div>

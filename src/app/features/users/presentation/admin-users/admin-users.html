@@ -139,13 +139,13 @@
           <option value="stateAsc">Sort: Account State</option>
         </select>
 
-        <div class="au-filter-anchor">
+        <div class="au-filter-anchor" (click)="$event.stopPropagation()">
           <button
             type="button"
             class="bz-btn bz-btn-secondary"
             [class.au-filter-active]="store.activeFilterCount() > 0"
             [attr.aria-expanded]="filterPopoverOpen()"
-            (click)="toggleFilterPopover()"
+            (click)="toggleFilterPopover($event)"
           >
             <app-bz-icon name="filter" [size]="15" />
             <span>Filter</span>
@@ -229,29 +229,30 @@
     </section>
 
     @if (store.loading()) {
-      <div class="ap-card au-loading" role="status" aria-live="polite">
-        <p>Loading platform user directory...</p>
+      <div class="ap-card au-table-card" role="status" aria-live="polite" aria-label="Loading platform user directory">
+        <div class="ap-skeleton-stack">
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+        </div>
       </div>
     } @else if (store.loadError()) {
-      <div class="ap-card">
-        <app-empty-state
-          icon="alert"
-          title="Unable to Load User Directory"
-          [message]="store.loadError()"
-          actionLabel="Retry"
-          (action)="store.loadDirectory()"
-        />
-      </div>
+      <app-empty-state
+        icon="alert"
+        title="Unable to Load User Directory"
+        [message]="store.loadError()"
+        actionLabel="Retry"
+        (action)="store.loadDirectory()"
+      />
     } @else if (store.pageResult().items.length === 0) {
-      <div class="ap-card">
-        <app-empty-state
-          icon="search"
-          title="No Matching User Accounts"
-          message="No accounts match the selected search query, role category, or account state."
-          actionLabel="Clear Filters"
-          (action)="store.clearFilters()"
-        />
-      </div>
+      <app-empty-state
+        icon="search"
+        title="No Matching User Accounts"
+        message="No accounts match the selected search query, role category, or account state."
+        actionLabel="Clear Filters"
+        (action)="store.clearFilters()"
+      />
     } @else {
       <div class="ap-card au-table-card">
         <div class="ap-table-head-bar">
@@ -364,23 +365,25 @@
     </div>
 
     @if (store.detailLoading()) {
-      <div class="ap-card au-loading" role="status" aria-live="polite">
-        <p>Loading permitted user directory profile...</p>
+      <div class="ap-card" role="status" aria-live="polite" aria-label="Loading user directory profile">
+        <div class="ap-skeleton-stack">
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+        </div>
       </div>
     } @else if (store.detailError()) {
-      <div class="ap-card">
-        <app-empty-state
-          icon="alert"
-          [title]="
-            store.detailErrorStatus() === 404
-              ? 'User Account Not Found'
-              : 'Unable to Load User Details'
-          "
-          [message]="store.detailError()"
-          actionLabel="Retry"
-          (action)="store.reloadSelectedUser()"
-        />
-      </div>
+      <app-empty-state
+        icon="alert"
+        [title]="
+          store.detailErrorStatus() === 404
+            ? 'User Account Not Found'
+            : 'Unable to Load User Details'
+        "
+        [message]="store.detailError()"
+        actionLabel="Retry"
+        (action)="store.reloadSelectedUser()"
+      />
     } @else if (store.selectedDetail(); as detail) {
       <div class="ap-detail-grid">
         <div class="au-stack">
@@ -429,10 +432,24 @@
           @if (detail.organisation; as org) {
             <section class="ap-card" aria-label="Organisation Association">
               <h3 class="au-section-title">Linked Organisation Summary</h3>
-              <p class="au-cell-sub au-gap">
-                {{ org.companyName }} ({{ org.orgId }}) · BRN {{ org.businessRegNo }} · CIDA
-                {{ org.cidaGrade }} · {{ org.district }}
-              </p>
+              <div class="ap-kv-grid au-gap">
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Company &amp; ID</div>
+                  <div class="ap-kv-val">{{ org.companyName }} ({{ org.orgId }})</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Registration &amp; CIDA</div>
+                  <div class="ap-kv-val">BRN {{ org.businessRegNo }} · CIDA {{ org.cidaGrade }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">District</div>
+                  <div class="ap-kv-val">{{ org.district }}</div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Linked Members</div>
+                  <div class="ap-kv-val">{{ detail.relatedOrganisationUsers.length }} peer(s)</div>
+                </div>
+              </div>
 
               @if (detail.relatedOrganisationUsers.length > 0) {
                 <div class="au-related-list">

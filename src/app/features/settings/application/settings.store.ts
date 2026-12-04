@@ -311,6 +311,16 @@ export class SettingsStore {
     this.editingProfile.set(true);
   }
 
+  cancelEditProfile(): void {
+    this.editingProfile.set(false);
+    this.profDirty.set(false);
+    const p = this.profile();
+    if (p) {
+      this.applyProfileToForm(p);
+    }
+    this.clearMessages();
+  }
+
   markProfileDirty(): void {
     this.profDirty.set(true);
   }

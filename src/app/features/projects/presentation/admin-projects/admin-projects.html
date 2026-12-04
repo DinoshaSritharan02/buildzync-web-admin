@@ -26,28 +26,52 @@
 
   @if (!store.selectedProjectId()) {
     <section class="ap-kpi-strip ap-kpi-strip--4 apr-gap" aria-label="Project lifecycle summary">
-      <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('ALL')">
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.lifecycleFilter() === 'ALL'"
+        [attr.aria-pressed]="store.lifecycleFilter() === 'ALL'"
+        (click)="store.setLifecycleFilter('ALL')"
+      >
         <span class="ap-icon-box ap-icon-box--orange"><app-bz-icon name="briefcase" [size]="16" /></span>
         <span class="apr-kpi-label">Registered Projects</span>
         <strong class="apr-kpi-count">{{ store.counts().total }}</strong>
-      </div>
-      <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('Active')">
+      </button>
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.lifecycleFilter() === 'Active'"
+        [attr.aria-pressed]="store.lifecycleFilter() === 'Active'"
+        (click)="store.setLifecycleFilter(store.lifecycleFilter() === 'Active' ? 'ALL' : 'Active')"
+      >
         <span class="ap-icon-box ap-icon-box--blue"><app-bz-icon name="chart" [size]="16" /></span>
         <span class="apr-kpi-label">Active Projects</span>
         <strong class="apr-kpi-count">{{ store.counts().active }}</strong>
-      </div>
-      <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('Completed')">
+      </button>
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.lifecycleFilter() === 'Completed'"
+        [attr.aria-pressed]="store.lifecycleFilter() === 'Completed'"
+        (click)="store.setLifecycleFilter(store.lifecycleFilter() === 'Completed' ? 'ALL' : 'Completed')"
+      >
         <span class="ap-icon-box ap-icon-box--green"><app-bz-icon name="check" [size]="16" /></span>
         <span class="apr-kpi-label">Completed Projects</span>
         <strong class="apr-kpi-count">{{ store.counts().completed }}</strong>
-      </div>
-      <div class="ap-kpi-cell" (click)="store.setLifecycleFilter('OnHold')">
+      </button>
+      <button
+        type="button"
+        class="ap-kpi-cell"
+        [class.is-selected]="store.lifecycleFilter() === 'OnHold'"
+        [attr.aria-pressed]="store.lifecycleFilter() === 'OnHold'"
+        (click)="store.setLifecycleFilter(store.lifecycleFilter() === 'OnHold' ? 'ALL' : 'OnHold')"
+      >
         <span class="ap-icon-box ap-icon-box--purple"><app-bz-icon name="alert" [size]="16" /></span>
         <span class="apr-kpi-label">Draft / Tendering / On Hold</span>
         <strong class="apr-kpi-count">
           {{ store.counts().draft + store.counts().tendering + store.counts().onHold }}
         </strong>
-      </div>
+      </button>
     </section>
 
     <section class="ap-card apr-controls-card apr-gap" aria-label="Project registry filters">
@@ -105,29 +129,30 @@
     </section>
 
     @if (store.loading()) {
-      <div class="ap-card apr-loading" role="status" aria-live="polite">
-        <p>Loading permitted project metadata registry...</p>
+      <div class="ap-card apr-registry-card" role="status" aria-live="polite" aria-label="Loading project registry">
+        <div class="ap-proj-grid apr-grid-pad">
+          <div class="ap-skeleton ap-skeleton-card"></div>
+          <div class="ap-skeleton ap-skeleton-card"></div>
+          <div class="ap-skeleton ap-skeleton-card"></div>
+          <div class="ap-skeleton ap-skeleton-card"></div>
+        </div>
       </div>
     } @else if (store.loadError()) {
-      <div class="ap-card">
-        <app-empty-state
-          icon="alert"
-          title="Unable to Load Project Registry"
-          [message]="store.loadError()"
-          actionLabel="Retry"
-          (action)="store.loadProjects()"
-        />
-      </div>
+      <app-empty-state
+        icon="alert"
+        title="Unable to Load Project Registry"
+        [message]="store.loadError()"
+        actionLabel="Retry"
+        (action)="store.loadProjects()"
+      />
     } @else if (store.pageResult().items.length === 0) {
-      <div class="ap-card">
-        <app-empty-state
-          icon="search"
-          title="No Matching Projects"
-          message="No projects match the selected lifecycle status, district, or permitted metadata query."
-          actionLabel="Clear Filters"
-          (action)="store.clearFilters()"
-        />
-      </div>
+      <app-empty-state
+        icon="search"
+        title="No Matching Projects"
+        message="No projects match the selected lifecycle status, district, or permitted metadata query."
+        actionLabel="Clear Filters"
+        (action)="store.clearFilters()"
+      />
     } @else {
       <div class="ap-card apr-registry-card">
         <div class="ap-table-head-bar">
@@ -140,42 +165,60 @@
         <div class="ap-proj-grid apr-grid-pad">
           @for (project of store.pageResult().items; track project.projectId) {
             <article class="apr-proj-card">
-              <div class="apr-card-top">
-                <div class="apr-card-id-row">
-                  <span class="ap-icon-box ap-icon-box--orange">
-                    <app-bz-icon name="briefcase" [size]="16" />
-                  </span>
-                  <div>
-                    <div class="apr-code">{{ project.projectCode }} · {{ project.projectId }}</div>
-                    <div class="apr-cell-sub">{{ project.categoryLabel }}</div>
+              <div class="apr-cover-wrap">
+                <img
+                  class="apr-cover-img"
+                  [src]="coverImageFor(project)"
+                  [alt]="project.title + ' — ' + project.categoryLabel + ' showcase cover'"
+                  loading="lazy"
+                />
+                <div class="apr-cover-scrim"></div>
+                <span class="apr-cover-cat">{{ project.categoryLabel }}</span>
+                <span class="apr-cover-origin">{{ originLabel(project.originType) }}</span>
+              </div>
+
+              <div class="apr-card-body">
+                <div class="apr-card-top">
+                  <div class="apr-card-id-row">
+                    <span class="ap-icon-box" [class]="iconToneClass(project.lifecycleStatus)">
+                      <app-bz-icon name="briefcase" [size]="15" />
+                    </span>
+                    <div class="apr-id-text">
+                      <div
+                        class="apr-code"
+                        [title]="project.projectCode + ' · ' + project.projectId"
+                      >
+                        {{ project.projectCode }}
+                        <span class="apr-code-sep">· {{ project.projectId }}</span>
+                      </div>
+                    </div>
                   </div>
+                  <app-status-badge [status]="project.lifecycleStatus" />
                 </div>
-                <app-status-badge [status]="project.lifecycleStatus" />
-              </div>
 
-              <h3 class="apr-card-title">{{ project.title }}</h3>
+                <h3 class="apr-card-title">{{ project.title }}</h3>
 
-              <div class="apr-meta-badges">
-                <span class="ap-badge ap-badge--slate">{{ project.district }}</span>
-                <span class="ap-badge ap-badge--blue">{{ originLabel(project.originType) }}</span>
-                <span
-                  class="ap-badge"
-                  [class.ap-badge--amber]="project.complianceStatus === 'FlaggedMetadata'"
-                  [class.ap-badge--slate]="project.complianceStatus === 'Standard'"
-                >
-                  {{ project.complianceStatus === 'FlaggedMetadata' ? 'Compliance Review' : 'Privacy Redacted' }}
-                </span>
-              </div>
+                <div class="apr-meta-badges">
+                  <span class="ap-badge ap-badge--slate">{{ project.district }}</span>
+                  <span
+                    class="ap-badge"
+                    [class.ap-badge--amber]="project.complianceStatus === 'FlaggedMetadata'"
+                    [class.ap-badge--slate]="project.complianceStatus === 'Standard'"
+                  >
+                    {{ project.complianceStatus === 'FlaggedMetadata' ? 'Compliance Review' : 'Privacy Redacted' }}
+                  </span>
+                </div>
 
-              <div class="apr-card-foot">
-                <span class="apr-cell-sub">Created {{ formatDate(project.createdAtUtc) }}</span>
-                <button
-                  type="button"
-                  class="bz-btn bz-btn-secondary bz-btn-sm"
-                  (click)="store.openProject(project.projectId)"
-                >
-                  Inspect Project →
-                </button>
+                <div class="apr-card-foot">
+                  <span class="apr-cell-sub">Created {{ formatDate(project.createdAtUtc) }}</span>
+                  <button
+                    type="button"
+                    class="bz-btn bz-btn-secondary bz-btn-sm"
+                    (click)="store.openProject(project.projectId)"
+                  >
+                    Inspect Project →
+                  </button>
+                </div>
               </div>
             </article>
           }
@@ -209,32 +252,39 @@
     }
   } @else {
     @if (store.detailLoading()) {
-      <div class="ap-card apr-loading" role="status" aria-live="polite">
-        <p>Loading project metadata projection...</p>
+      <div class="ap-card" role="status" aria-live="polite" aria-label="Loading project metadata">
+        <div class="ap-skeleton-stack">
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+          <div class="ap-skeleton ap-skeleton-row"></div>
+        </div>
       </div>
     } @else if (store.detailError()) {
-      <div class="ap-card">
-        <app-empty-state
-          icon="alert"
-          [title]="
-            store.detailErrorStatus() === 404
-              ? 'Project Record Not Found'
-              : 'Unable to Load Project Metadata'
-          "
-          [message]="store.detailError()"
-          actionLabel="Retry"
-          (action)="store.reloadSelectedProject()"
-        />
-      </div>
+      <app-empty-state
+        icon="alert"
+        [title]="
+          store.detailErrorStatus() === 404
+            ? 'Project Record Not Found'
+            : 'Unable to Load Project Metadata'
+        "
+        [message]="store.detailError()"
+        actionLabel="Retry"
+        (action)="store.reloadSelectedProject()"
+      />
     } @else if (store.selectedProject(); as proj) {
       <div class="ap-detail-grid">
         <section class="ap-card">
-          <div class="apr-card-id-row apr-gap">
-            <span class="ap-icon-box ap-icon-box--orange">
-              <app-bz-icon name="briefcase" [size]="20" />
-            </span>
-            <div>
-              <div class="apr-code">{{ proj.projectCode }} · {{ proj.projectId }}</div>
+          <div class="apr-detail-hero apr-gap">
+            <img
+              class="apr-detail-cover"
+              [src]="coverImageFor(proj)"
+              [alt]="proj.title + ' — ' + proj.categoryLabel + ' showcase cover'"
+            />
+            <div class="apr-id-text">
+              <div class="apr-code" [title]="proj.projectCode + ' · ' + proj.projectId">
+                {{ proj.projectCode }}
+                <span class="apr-code-sep">· {{ proj.projectId }}</span>
+              </div>
               <h2 class="apr-detail-title">{{ proj.title }}</h2>
               <p class="apr-cell-sub">
                 Metadata-only inspection · Updated {{ formatDate(proj.updatedAtUtc) }}

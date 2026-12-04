@@ -1,53 +1,54 @@
 .adm-toast-stack {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  right: 20px;
+  bottom: 20px;
   z-index: 2000;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: min(390px, calc(100vw - 24px));
+  max-width: min(400px, calc(100vw - 24px));
 }
 
 .adm-toast {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: var(--bz-radius-sm);
-  box-shadow: var(--bz-shadow-lg);
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -10px rgba(11, 19, 43, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.05);
   border: 1px solid var(--bz-border);
-  background: var(--bz-surface);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
   color: var(--bz-text);
+  animation: apToastIn 0.25s var(--bz-ease);
 
-  &--success {
-    border-left: 4px solid var(--bz-emerald);
-  }
-
-  &--warning {
-    border-left: 4px solid var(--bz-amber);
-  }
-
-  &--danger {
-    border-left: 4px solid var(--bz-red);
-  }
-
-  &--info {
-    border-left: 4px solid var(--bz-blue);
-  }
+  &--success { border-left: 4px solid var(--bz-emerald); }
+  &--warning { border-left: 4px solid var(--bz-amber); }
+  &--danger { border-left: 4px solid var(--bz-red); }
+  &--info { border-left: 4px solid var(--bz-blue); }
 }
 
-.adm-toast-body {
-  flex: 1;
+.adm-toast-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &--success { background: var(--bz-emerald-soft); color: #047857; }
+  &--warning { background: var(--bz-amber-soft); color: #B45309; }
+  &--danger { background: var(--bz-red-soft); color: var(--bz-red-dark); }
+  &--info { background: var(--bz-blue-soft); color: var(--bz-blue-dark); }
 }
 
-.adm-toast-title {
-  font-weight: 700;
-  font-size: 13px;
-}
+.adm-toast-body { flex: 1; }
+.adm-toast-title { font-weight: 700; font-size: 13px; color: var(--bz-text); }
+.adm-toast-msg { font-size: 12px; color: var(--bz-text-secondary); margin-top: 2px; line-height: 1.45; }
+.adm-toast-close { min-height: 28px; padding: 4px; }
 
-.adm-toast-msg {
-  font-size: 12px;
-  color: var(--bz-text-secondary);
-  margin-top: 2px;
+@keyframes apToastIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

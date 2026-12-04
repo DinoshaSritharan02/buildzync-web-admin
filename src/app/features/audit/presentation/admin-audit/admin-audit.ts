@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { formatAdminDateTime } from '../../../../core/utils/admin-formatters';
 import { BzIconComponent } from '../../../../shared/components/bz-icon/bz-icon';
@@ -11,6 +11,9 @@ import { AuditStore } from '../../application/audit.store';
   standalone: true,
   imports: [FormsModule, BzIconComponent, StatusBadgeComponent, EmptyStateComponent],
   providers: [AuditStore],
+  host: {
+    '(document:click)': 'store.filterOpen.set(false)',
+  },
   templateUrl: './admin-audit.html',
   styleUrl: './admin-audit.scss',
 })
@@ -30,5 +33,21 @@ export class AdminAuditComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.load();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.store.selectedDetail()) {
+      this.store.closeDetail();
+      return;
+    }
+    if (this.store.filterOpen()) {
+      this.store.filterOpen.set(false);
+    }
+  }
+
+  toggleFilterPopover(event: Event): void {
+    event.stopPropagation();
+    this.store.filterOpen.update((open) => !open);
   }
 }
