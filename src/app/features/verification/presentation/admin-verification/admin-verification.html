@@ -272,6 +272,11 @@
                   </td>
                   <td data-label="Verification">
                     <app-status-badge [status]="item.verificationState" />
+                    @if (item.featuredOnLanding) {
+                      <div class="av-cell-sub" style="margin-top: 4px;">
+                        <span class="ap-badge ap-badge--blue">Landing Showcase</span>
+                      </div>
+                    }
                   </td>
                   <td data-label="Account">
                     <app-status-badge [status]="item.accountState" />
@@ -346,6 +351,21 @@
                 {{ store.checklistProgress().completed }} / {{ store.checklistProgress().total }}
                 Checked
               </span>
+            </div>
+            <div class="av-status-pair">
+              <span class="av-status-label">Public Landing Showcase</span>
+              <button
+                type="button"
+                class="bz-btn bz-btn-sm"
+                [class.bz-btn-primary]="!detail.featuredOnLanding"
+                [class.bz-btn-secondary]="detail.featuredOnLanding"
+                [disabled]="store.landingVisibilitySaving() || (detail.verificationState !== 'Verified' && !detail.featuredOnLanding)"
+                [title]="detail.verificationState !== 'Verified' ? 'Approve verification first to show on Landing Page' : ''"
+                (click)="store.toggleSelectedLandingVisibility()"
+              >
+                <app-bz-icon [name]="detail.featuredOnLanding ? 'x' : 'check'" [size]="14" />
+                <span>{{ detail.featuredOnLanding ? 'Shown on Landing' : 'Show on Landing Page' }}</span>
+              </button>
             </div>
           </div>
         </section>

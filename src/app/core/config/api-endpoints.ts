@@ -31,6 +31,8 @@ export const ADMIN_API_ENDPOINTS = {
     reactivateUser: (userId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/users/${encodeURIComponent(userId)}/reactivate`,
     organisations: `${ADMIN_API_BASE_PATH}/admin/organisations`,
+    organisationLandingVisibility: (organisationId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/organisations/${encodeURIComponent(organisationId)}/landing-visibility`,
     /**
      * Provisional verification list split (`api_contract_index.md` §3 lists `/verification-queue`,
      * while `Admin_API_Gap_Register.csv` GAP-ADM-04/06 cites `/verification-submissions`);

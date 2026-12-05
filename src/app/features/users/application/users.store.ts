@@ -77,6 +77,7 @@ export class UsersStore {
 
   readonly modalMode = signal<UserRestrictionModalMode | null>(null);
   readonly mutationSubmitting = signal(false);
+  readonly landingVisibilitySaving = signal(false);
   readonly mutationError = signal('');
   readonly feedbackBanner = signal('');
 
@@ -288,6 +289,63 @@ export class UsersStore {
         error: (err: unknown) => {
           this.mutationError.set(
             this.extractProblemMessage(err, 'Unable to reactivate user account.'),
+          );
+        },
+      });
+  }
+
+  toggleOrganisationLandingVisibility(): void {
+    const detail = this.selectedDetail();
+    const org = detail?.organisation;
+    if (!detail || !org || this.landingVisibilitySaving() || !this.repository.setLandingVisibility) {
+      return;
+    }
+    if (org.verificationState !== 'Verified' && !org.featuredOnLanding) {
+      this.toastService.show(
+        'Verification Required',
+        'Only Verified contractor firms can be featured on the public Landing Page.',
+        'warning',
+      );
+      return;
+    }
+
+    const nextFeatured = !org.featuredOnLanding;
+    this.landingVisibilitySaving.set(true);
+    this.feedbackBanner.set('');
+
+    this.repository
+      .setLandingVisibility(org.orgId, nextFeatured)
+      .pipe(finalize(() => this.landingVisibilitySaving.set(false)))
+      .subscribe({
+        next: (res) => {
+          this.selectedDetail.set({
+            ...detail,
+            user: {
+              ...detail.user,
+              organisationFeaturedOnLanding: res.featuredOnLanding,
+            },
+            organisation: {
+              ...org,
+              featuredOnLanding: res.featuredOnLanding,
+            },
+          });
+          this.pageResult.update((page) => ({
+            ...page,
+            items: page.items.map((item) =>
+              item.organisationId === org.orgId
+                ? { ...item, organisationFeaturedOnLanding: res.featuredOnLanding }
+                : item,
+            ),
+          }));
+          const label = res.featuredOnLanding ? 'Featured on Landing Page' : 'Hidden from Landing Page';
+          this.feedbackBanner.set(`${org.companyName} is now ${label}.`);
+          this.toastService.show('Landing Showcase Updated', `${org.companyName}: ${label}.`, 'success');
+        },
+        error: (err: unknown) => {
+          this.toastService.show(
+            'Update Failed',
+            this.extractProblemMessage(err, 'Unable to update landing page visibility.'),
+            'warning',
           );
         },
       });

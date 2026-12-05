@@ -77,4 +77,14 @@ export class HttpUsersRepository implements UsersRepository {
       { headers },
     );
   }
+
+  setLandingVisibility(
+    organisationId: string,
+    featured: boolean,
+  ): Observable<{ orgId: string; featuredOnLanding: boolean }> {
+    return this.http.post<{ orgId: string; featuredOnLanding: boolean }>(
+      ADMIN_API_ENDPOINTS.governance.organisationLandingVisibility(organisationId),
+      { featured },
+    );
+  }
 }

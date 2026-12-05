@@ -282,6 +282,7 @@ function createInitialRestrictions(): AdminUserRestrictionEvent[] {
 export class MockUsersRepository implements UsersRepository {
   private readonly allowMocks = inject(ADMIN_ALLOW_MOCK_ADAPTERS);
   private users: AdminDirectoryUser[] = createInitialMockUsers();
+  private organisations: AdminOrganisationSummary[] = SEED_ORGANISATIONS.map((o) => ({ ...o }));
   private restrictions: AdminUserRestrictionEvent[] = createInitialRestrictions();
 
   private isMockAllowed(): boolean {
@@ -473,7 +474,7 @@ export class MockUsersRepository implements UsersRepository {
 
   private buildDetail(user: AdminDirectoryUser): AdminDirectoryUserDetail {
     const org = user.organisationId
-      ? SEED_ORGANISATIONS.find((o) => o.orgId === user.organisationId) ?? null
+      ? this.organisations.find((o) => o.orgId === user.organisationId) ?? null
       : null;
 
     const relatedOrganisationUsers = user.organisationId
@@ -492,11 +493,41 @@ export class MockUsersRepository implements UsersRepository {
       .map((r) => structuredClone(r));
 
     return {
-      user: structuredClone(user),
+      user: structuredClone({
+        ...user,
+        organisationFeaturedOnLanding: org?.featuredOnLanding ?? false,
+      }),
       organisation: org ? structuredClone(org) : null,
       relatedOrganisationUsers,
       restrictionHistory,
     };
+  }
+
+  setLandingVisibility(
+    organisationId: string,
+    featured: boolean,
+  ): Observable<{ orgId: string; featuredOnLanding: boolean }> {
+    if (!this.isMockAllowed()) {
+      return this.mockDisabledError();
+    }
+    const org = this.organisations.find((o) => o.orgId === organisationId);
+    if (!org) {
+      return this.problemError(404, 'ORG_NOT_FOUND', 'Organisation record not found.');
+    }
+    if (featured && org.verificationState !== 'Verified') {
+      return this.problemError(
+        400,
+        'ORG_NOT_VERIFIED',
+        'Only Verified contractor organisations can be featured on the public Landing Page.',
+      );
+    }
+    this.organisations = this.organisations.map((o) =>
+      o.orgId === organisationId ? { ...o, featuredOnLanding: featured } : o,
+    );
+    this.users = this.users.map((u) =>
+      u.organisationId === organisationId ? { ...u, organisationFeaturedOnLanding: featured } : u,
+    );
+    return of({ orgId: organisationId, featuredOnLanding: featured });
   }
 
   private mockDisabledError<T>(): Observable<T> {

@@ -82,6 +82,7 @@ export interface VerificationCaseDetail {
   readonly cidaGrade: string;
   readonly accountState: AccountState;
   readonly verificationState: BusinessVerificationState;
+  readonly featuredOnLanding?: boolean;
   readonly currentEvidenceVersion: number;
   readonly rowVersion: number;
   readonly submittedAtUtc: string;

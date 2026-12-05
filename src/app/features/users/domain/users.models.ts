@@ -22,6 +22,7 @@ export interface AdminOrganisationSummary {
   readonly cidaGrade: string;
   readonly district: string;
   readonly verificationState: BusinessVerificationState;
+  readonly featuredOnLanding?: boolean;
   readonly memberCount: number;
 }
 
@@ -50,6 +51,7 @@ export interface AdminDirectoryUser {
   readonly organisationId: string | null;
   readonly organisationName: string | null;
   readonly organisationVerificationState: BusinessVerificationState | null;
+  readonly organisationFeaturedOnLanding?: boolean;
   readonly accountState: AccountState;
   readonly registeredAtUtc: string;
   readonly tokenVersion: number;
