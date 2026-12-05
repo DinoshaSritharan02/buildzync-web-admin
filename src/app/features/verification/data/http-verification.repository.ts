@@ -71,4 +71,14 @@ export class HttpVerificationRepository implements VerificationRepository {
       `${ADMIN_API_ENDPOINTS.governance.verificationSubmissionById(caseId)}/evidence/${encodeURIComponent(fileId)}/preview`,
     );
   }
+
+  setLandingVisibility(
+    organisationId: string,
+    featured: boolean,
+  ): Observable<{ orgId: string; featuredOnLanding: boolean }> {
+    return this.http.post<{ orgId: string; featuredOnLanding: boolean }>(
+      ADMIN_API_ENDPOINTS.governance.organisationLandingVisibility(organisationId),
+      { featured },
+    );
+  }
 }

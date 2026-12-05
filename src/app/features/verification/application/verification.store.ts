@@ -66,6 +66,7 @@ export class VerificationStore {
 
   readonly checklistUpdatingCode = signal<VerificationChecklistCode | null>(null);
   readonly decisionSubmitting = signal(false);
+  readonly landingVisibilitySaving = signal(false);
   readonly decisionError = signal('');
   readonly activeDecisionModal = signal<VerificationDecisionMode | null>(null);
   readonly previewState = signal<PreviewDialogState>(INITIAL_PREVIEW_STATE);
@@ -330,6 +331,42 @@ export class VerificationStore {
 
   closeEvidencePreview(): void {
     this.previewState.set(INITIAL_PREVIEW_STATE);
+  }
+
+  toggleSelectedLandingVisibility(): void {
+    const selected = this.selectedCase();
+    if (!selected || this.landingVisibilitySaving() || !this.repository.setLandingVisibility) {
+      return;
+    }
+    if (selected.verificationState !== 'Verified' && !selected.featuredOnLanding) {
+      this.actionError.set('Approve firm verification before featuring it on the public Landing Page.');
+      return;
+    }
+
+    const nextFeatured = !selected.featuredOnLanding;
+    this.landingVisibilitySaving.set(true);
+    this.actionError.set('');
+
+    this.repository
+      .setLandingVisibility(selected.orgId, nextFeatured)
+      .pipe(finalize(() => this.landingVisibilitySaving.set(false)))
+      .subscribe({
+        next: (res) => {
+          this.cases.update((items) =>
+            items.map((item) =>
+              item.orgId === res.orgId ? { ...item, featuredOnLanding: res.featuredOnLanding } : item,
+            ),
+          );
+          const label = res.featuredOnLanding ? 'Shown on Landing Page' : 'Hidden from Landing Page';
+          this.feedbackBanner.set(`${selected.companyName} is now ${label}.`);
+          this.toastService.show('Landing Showcase Updated', `${selected.companyName}: ${label}.`, 'success');
+        },
+        error: (err: unknown) => {
+          this.actionError.set(
+            this.extractProblemMessage(err, 'Unable to update public Landing Page visibility.'),
+          );
+        },
+      });
   }
 
   exportQueueCsv(): string | null {

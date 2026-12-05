@@ -308,9 +308,12 @@
                   <td data-label="Account State">
                     <app-status-badge [status]="user.accountState" />
                     @if (user.organisationVerificationState; as verState) {
-                      <div class="au-cell-sub" style="margin-top: 4px; display: flex; align-items: center; gap: 4px;">
+                      <div class="au-cell-sub" style="margin-top: 4px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
                         <span>Firm:</span>
                         <app-status-badge [status]="verState" />
+                        @if (user.organisationFeaturedOnLanding) {
+                          <span class="ap-badge ap-badge--blue">Landing Showcase</span>
+                        }
                       </div>
                     }
                   </td>
@@ -455,6 +458,32 @@
                   <div class="ap-kv-label">Linked Members</div>
                   <div class="ap-kv-val">{{ detail.relatedOrganisationUsers.length }} peer(s)</div>
                 </div>
+              </div>
+
+              <div class="au-landing-bar au-gap" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;border:1px solid var(--bz-border);background:var(--bz-surface-muted);">
+                <div>
+                  <div class="au-cell-title" style="display:flex;align-items:center;gap:8px;">
+                    <span>Public Landing Page Showcase</span>
+                    <span class="ap-badge" [class.ap-badge--green]="org.featuredOnLanding" [class.ap-badge--slate]="!org.featuredOnLanding">
+                      {{ org.featuredOnLanding ? 'Shown on Landing' : 'Hidden from Landing' }}
+                    </span>
+                  </div>
+                  <p class="au-cell-sub" style="margin:2px 0 0;">
+                    Only Verified firms selected by Admin appear in the public contractor showcase.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-sm"
+                  [class.bz-btn-primary]="!org.featuredOnLanding"
+                  [class.bz-btn-secondary]="org.featuredOnLanding"
+                  [disabled]="store.landingVisibilitySaving() || (org.verificationState !== 'Verified' && !org.featuredOnLanding)"
+                  [title]="org.verificationState !== 'Verified' ? 'Approve firm verification before featuring on Landing Page' : ''"
+                  (click)="store.toggleOrganisationLandingVisibility()"
+                >
+                  <app-bz-icon [name]="org.featuredOnLanding ? 'x' : 'check'" [size]="14" />
+                  <span>{{ org.featuredOnLanding ? 'Remove from Landing' : 'Show on Landing Page' }}</span>
+                </button>
               </div>
 
               @if (detail.relatedOrganisationUsers.length > 0) {

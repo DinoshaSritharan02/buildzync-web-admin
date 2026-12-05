@@ -302,4 +302,29 @@ describe('AdminUsersComponent (ADM-SCR-004 / M7-08)', () => {
     clickButton('Export Directory');
     clickSpy.mockRestore();
   });
+
+  it('allows featuring Verified contractors on the public Landing Page while gating unverified firms', () => {
+    setupWithMockRepo(true, true);
+
+    fixture.componentInstance.store.openUser('USR-PM-201');
+    fixture.detectChanges();
+    const unverifiedToggle = (
+      Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]
+    ).find((b) => b.textContent?.includes('Show on Landing Page'))!;
+    expect(unverifiedToggle).toBeTruthy();
+    expect(unverifiedToggle.disabled).toBe(true);
+
+    fixture.componentInstance.store.openUser('USR-PM-203');
+    fixture.detectChanges();
+    const verifiedToggle = (
+      Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]
+    ).find((b) => b.textContent?.includes('Show on Landing Page'))!;
+    expect(verifiedToggle.disabled).toBe(false);
+    verifiedToggle.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.store.selectedDetail()?.organisation?.featuredOnLanding).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Shown on Landing');
+    expect(fixture.nativeElement.textContent).toContain('Remove from Landing');
+  });
 });
