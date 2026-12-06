@@ -795,6 +795,27 @@ export class MockVerificationRepository implements VerificationRepository {
     return this.problemError(404, 'EVIDENCE_NOT_FOUND', 'Requested evidence file not found.');
   }
 
+  setLandingVisibility(
+    organisationId: string,
+    featured: boolean,
+  ): Observable<{ orgId: string; featuredOnLanding: boolean }> {
+    if (!this.isMockExecutionAllowed()) {
+      return this.mockDisabledError();
+    }
+    const matching = this.cases.find((c) => c.orgId === organisationId);
+    if (matching && featured && matching.verificationState !== 'Verified') {
+      return this.problemError(
+        400,
+        'ORG_NOT_VERIFIED',
+        'Only Verified contractor organisations can be featured on the public Landing Page.',
+      );
+    }
+    this.cases = this.cases.map((c) =>
+      c.orgId === organisationId ? { ...c, featuredOnLanding: featured } : c,
+    );
+    return of({ orgId: organisationId, featuredOnLanding: featured });
+  }
+
   private mockDisabledError<T>(): Observable<T> {
     return this.problemError(
       403,

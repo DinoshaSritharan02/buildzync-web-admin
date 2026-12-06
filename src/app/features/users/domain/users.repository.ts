@@ -13,6 +13,10 @@ export interface UsersRepository {
   getUserDetail(userId: string): Observable<AdminDirectoryUserDetail>;
   suspendUser(request: AdminSuspendUserRequest): Observable<AdminDirectoryUserDetail>;
   reactivateUser(request: AdminReactivateUserRequest): Observable<AdminDirectoryUserDetail>;
+  setLandingVisibility?(
+    organisationId: string,
+    featured: boolean,
+  ): Observable<{ orgId: string; featuredOnLanding: boolean }>;
 }
 
 export const USERS_REPOSITORY = new InjectionToken<UsersRepository>('USERS_REPOSITORY');
