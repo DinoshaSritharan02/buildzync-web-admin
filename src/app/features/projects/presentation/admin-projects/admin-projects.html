@@ -405,8 +405,45 @@
           <div class="ap-kv-list">
             <div class="ap-kv-row"><span>Access Scope</span><strong>Platform Metadata Oversight</strong></div>
             <div class="ap-kv-row"><span>Commercial / Chat Data</span><strong>Redacted (Zero-Knowledge)</strong></div>
-            <div class="ap-kv-row"><span>Project Mutations</span><strong>Read-Only Mode</strong></div>
+            <div class="ap-kv-row"><span>Commercial Mutations</span><strong>Blocked (Zero-Knowledge)</strong></div>
           </div>
+
+          @if (proj.lifecycleStatus !== 'Completed') {
+            <div class="apr-gov-panel" style="margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
+              <h4 class="apr-detail-title" style="font-size: 13px; margin-bottom: 8px;">Lifecycle Governance</h4>
+              <label for="admin-hold-reason" class="ap-kv-label" style="display: block; margin-bottom: 6px;">Governance Reason</label>
+              <input
+                id="admin-hold-reason"
+                type="text"
+                class="ap-input"
+                style="width: 100%; margin-bottom: 10px;"
+                placeholder="Enter reason for hold or resume..."
+                [(ngModel)]="governanceReason"
+              />
+              @if (store.mutationError()) {
+                <p style="font-size: 12px; color: #dc2626; margin-bottom: 8px;" role="alert">{{ store.mutationError() }}</p>
+              }
+              @if (proj.lifecycleStatus === 'OnHold') {
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-primary bz-btn-sm"
+                  [disabled]="store.mutating() || !governanceReason.trim()"
+                  (click)="submitResumeProject()"
+                >
+                  {{ store.mutating() ? 'Updating...' : 'Resume Project' }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-secondary bz-btn-sm"
+                  [disabled]="store.mutating() || !governanceReason.trim()"
+                  (click)="submitHoldProject()"
+                >
+                  {{ store.mutating() ? 'Updating...' : 'Place Project On Hold' }}
+                </button>
+              }
+            </div>
+          }
         </aside>
       </div>
     }

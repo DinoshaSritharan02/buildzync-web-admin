@@ -131,6 +131,8 @@ describe('AdminProjectsComponent (ADM-SCR-005 / M7-08)', () => {
               return real.queryProjects(q);
             },
             getProjectDetail: (id) => real.getProjectDetail(id),
+            holdProject: (id, req) => real.holdProject(id, req),
+            resumeProject: (id, req) => real.resumeProject(id, req),
           }),
           deps: [MockProjectsRepository],
         },
@@ -174,5 +176,27 @@ describe('AdminProjectsComponent (ADM-SCR-005 / M7-08)', () => {
       expect(img?.getAttribute('src')).toMatch(/^\/assets\/images\/projects\/.+\.(png|jpg)$/);
       expect(img?.getAttribute('alt')).toContain('showcase cover');
     }
+  });
+
+  it('allows Platform Admin governance Hold and Resume with mandatory rationale', () => {
+    setupWithMockRepo();
+
+    clickButton('Inspect Project →');
+    const reasonInput = fixture.nativeElement.querySelector('#admin-hold-reason') as HTMLInputElement;
+    expect(reasonInput).not.toBeNull();
+
+    reasonInput.value = 'Safety inspection hold pending permit renewal';
+    reasonInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    clickButton('Place Project On Hold');
+    expect(fixture.nativeElement.textContent).toContain('Resume Project');
+
+    reasonInput.value = 'Permit verified and cleared';
+    reasonInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    clickButton('Resume Project');
+    expect(fixture.nativeElement.textContent).toContain('Place Project On Hold');
   });
 });

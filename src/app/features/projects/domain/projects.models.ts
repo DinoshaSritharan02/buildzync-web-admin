@@ -40,12 +40,18 @@ export interface AdminProjectListItem {
 }
 
 export interface AdminProjectDetail extends AdminProjectListItem {
+  readonly rowVersion?: number;
   readonly updatedAtUtc: string;
   readonly ownerOrgRef: string;
   readonly contractorOrgId: string | null;
   readonly contractorOrgName: string | null;
   readonly contractorCidaGrade: string | null;
   readonly lifecycleEvents: readonly AdminProjectLifecycleEvent[];
+}
+
+export interface AdminProjectHoldRequest {
+  readonly reason: string;
+  readonly expectedRowVersion?: number;
 }
 
 export interface AdminProjectRegistryCounts {
