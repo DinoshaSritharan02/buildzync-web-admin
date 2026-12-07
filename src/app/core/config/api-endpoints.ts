@@ -47,6 +47,10 @@ export const ADMIN_API_ENDPOINTS = {
     projects: `${ADMIN_API_BASE_PATH}/admin/projects`,
     projectById: (projectId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/projects/${encodeURIComponent(projectId)}`,
+    holdProject: (projectId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/projects/${encodeURIComponent(projectId)}/hold`,
+    resumeProject: (projectId: string) =>
+      `${ADMIN_API_BASE_PATH}/admin/projects/${encodeURIComponent(projectId)}/resume`,
     announcements: `${ADMIN_API_BASE_PATH}/admin/announcements`,
     announcementById: (announcementId: string) =>
       `${ADMIN_API_BASE_PATH}/admin/announcements/${encodeURIComponent(announcementId)}`,

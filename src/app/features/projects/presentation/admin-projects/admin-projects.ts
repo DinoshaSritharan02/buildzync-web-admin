@@ -90,9 +90,26 @@ const LIFECYCLE_TABS: readonly { key: AdminProjectLifecycleFilter; label: string
 export class AdminProjectsComponent implements OnInit {
   readonly store = inject(ProjectsStore);
   readonly lifecycleTabs = LIFECYCLE_TABS;
+  governanceReason = '';
 
   ngOnInit(): void {
     this.store.loadProjects();
+  }
+
+  submitHoldProject(): void {
+    if (!this.governanceReason.trim()) {
+      return;
+    }
+    this.store.holdProject(this.governanceReason);
+    this.governanceReason = '';
+  }
+
+  submitResumeProject(): void {
+    if (!this.governanceReason.trim()) {
+      return;
+    }
+    this.store.resumeProject(this.governanceReason);
+    this.governanceReason = '';
   }
 
   originLabel(originType: 'OwnerTender' | 'ContractorPrivate'): string {
