@@ -5,6 +5,7 @@ import { paginateItems } from '../app/core/models/admin-pagination.model';
 import { ApiProblemError } from '../app/core/models/problem-details.model';
 import {
   AdminProjectDetail,
+  AdminProjectHoldRequest,
   AdminProjectsQuery,
   AdminProjectsQueryResponse,
 } from '../app/features/projects/domain/projects.models';
@@ -219,7 +220,7 @@ function createInitialMockProjects(): AdminProjectDetail[] {
 @Injectable()
 export class MockProjectsRepository implements ProjectsRepository {
   private readonly allowMocks = inject(ADMIN_ALLOW_MOCK_ADAPTERS);
-  private readonly projects: readonly AdminProjectDetail[] = createInitialMockProjects();
+  private readonly projects: AdminProjectDetail[] = createInitialMockProjects();
 
   private isMockAllowed(): boolean {
     return canExecuteMockProjects(isDevMode(), this.allowMocks);
@@ -302,6 +303,90 @@ export class MockProjectsRepository implements ProjectsRepository {
     }
 
     return of(structuredClone(found));
+  }
+
+  holdProject(
+    projectId: string,
+    request: AdminProjectHoldRequest,
+  ): Observable<AdminProjectDetail> {
+    if (!this.isMockAllowed()) {
+      return this.mockDisabledError();
+    }
+    const idx = this.projects.findIndex((p) => p.projectId === projectId);
+    if (idx < 0) {
+      return throwError(
+        () =>
+          new ApiProblemError({
+            type: 'https://buildzync.example/problems/projects',
+            title: 'Project not found',
+            status: 404,
+            detail: 'Requested project metadata record does not exist.',
+            errorCode: 'PROJECT_NOT_FOUND',
+          }),
+      );
+    }
+    const current = this.projects[idx];
+    const now = new Date().toISOString();
+    const updated: AdminProjectDetail = {
+      ...current,
+      lifecycleStatus: 'OnHold',
+      updatedAtUtc: now,
+      rowVersion: (current.rowVersion ?? 1) + 1,
+      lifecycleEvents: [
+        {
+          id: `PRJEV-${Date.now()}`,
+          actionType: `${current.lifecycleStatus} -> OnHold`,
+          summary: `Platform Admin Hold: ${request.reason}`,
+          actorRoleLabel: 'PlatformAdmin',
+          occurredAtUtc: now,
+        },
+        ...current.lifecycleEvents,
+      ],
+    };
+    this.projects[idx] = updated;
+    return of(structuredClone(updated));
+  }
+
+  resumeProject(
+    projectId: string,
+    request: AdminProjectHoldRequest,
+  ): Observable<AdminProjectDetail> {
+    if (!this.isMockAllowed()) {
+      return this.mockDisabledError();
+    }
+    const idx = this.projects.findIndex((p) => p.projectId === projectId);
+    if (idx < 0) {
+      return throwError(
+        () =>
+          new ApiProblemError({
+            type: 'https://buildzync.example/problems/projects',
+            title: 'Project not found',
+            status: 404,
+            detail: 'Requested project metadata record does not exist.',
+            errorCode: 'PROJECT_NOT_FOUND',
+          }),
+      );
+    }
+    const current = this.projects[idx];
+    const now = new Date().toISOString();
+    const updated: AdminProjectDetail = {
+      ...current,
+      lifecycleStatus: 'Active',
+      updatedAtUtc: now,
+      rowVersion: (current.rowVersion ?? 1) + 1,
+      lifecycleEvents: [
+        {
+          id: `PRJEV-${Date.now()}`,
+          actionType: 'OnHold -> Active',
+          summary: `Platform Admin Resume: ${request.reason}`,
+          actorRoleLabel: 'PlatformAdmin',
+          occurredAtUtc: now,
+        },
+        ...current.lifecycleEvents,
+      ],
+    };
+    this.projects[idx] = updated;
+    return of(structuredClone(updated));
   }
 
   private mockDisabledError<T>(): Observable<T> {

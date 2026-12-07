@@ -59,6 +59,8 @@ export class ProjectsStore {
   readonly detailError = signal('');
   readonly detailErrorStatus = signal<number | null>(null);
   readonly selectedProject = signal<AdminProjectDetail | null>(null);
+  readonly mutating = signal(false);
+  readonly mutationError = signal('');
 
   readonly activeFilterCount = computed(
     () => (this.lifecycleFilter() !== 'ALL' ? 1 : 0) + (this.districtFilter() !== 'ALL' ? 1 : 0),
@@ -160,6 +162,61 @@ export class ProjectsStore {
     this.selectedProject.set(null);
     this.detailError.set('');
     this.detailErrorStatus.set(null);
+    this.mutationError.set('');
+  }
+
+  holdProject(reason: string): void {
+    const proj = this.selectedProject();
+    const cleanReason = reason.trim();
+    if (!proj || !cleanReason || this.mutating()) {
+      return;
+    }
+    this.mutating.set(true);
+    this.mutationError.set('');
+    this.repository
+      .holdProject(proj.projectId, {
+        reason: cleanReason,
+        expectedRowVersion: proj.rowVersion,
+      })
+      .pipe(finalize(() => this.mutating.set(false)))
+      .subscribe({
+        next: (updated) => {
+          this.selectedProject.set(updated);
+          this.loadProjects();
+        },
+        error: (err: unknown) => {
+          this.mutationError.set(
+            this.extractProblemMessage(err, 'Unable to place project on hold.'),
+          );
+        },
+      });
+  }
+
+  resumeProject(reason: string): void {
+    const proj = this.selectedProject();
+    const cleanReason = reason.trim();
+    if (!proj || !cleanReason || this.mutating()) {
+      return;
+    }
+    this.mutating.set(true);
+    this.mutationError.set('');
+    this.repository
+      .resumeProject(proj.projectId, {
+        reason: cleanReason,
+        expectedRowVersion: proj.rowVersion,
+      })
+      .pipe(finalize(() => this.mutating.set(false)))
+      .subscribe({
+        next: (updated) => {
+          this.selectedProject.set(updated);
+          this.loadProjects();
+        },
+        error: (err: unknown) => {
+          this.mutationError.set(
+            this.extractProblemMessage(err, 'Unable to resume project from hold.'),
+          );
+        },
+      });
   }
 
   private loadSelectedDetail(projectId: string): void {

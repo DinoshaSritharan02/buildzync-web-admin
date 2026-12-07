@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { ADMIN_API_ENDPOINTS } from '../../../core/config/api-endpoints';
 import {
   AdminProjectDetail,
+  AdminProjectHoldRequest,
   AdminProjectsQuery,
   AdminProjectsQueryResponse,
 } from '../domain/projects.models';
@@ -41,6 +42,26 @@ export class HttpProjectsRepository implements ProjectsRepository {
   getProjectDetail(projectId: string): Observable<AdminProjectDetail> {
     return this.http.get<AdminProjectDetail>(
       ADMIN_API_ENDPOINTS.governance.projectById(projectId),
+    );
+  }
+
+  holdProject(
+    projectId: string,
+    request: AdminProjectHoldRequest,
+  ): Observable<AdminProjectDetail> {
+    return this.http.post<AdminProjectDetail>(
+      ADMIN_API_ENDPOINTS.governance.holdProject(projectId),
+      request,
+    );
+  }
+
+  resumeProject(
+    projectId: string,
+    request: AdminProjectHoldRequest,
+  ): Observable<AdminProjectDetail> {
+    return this.http.post<AdminProjectDetail>(
+      ADMIN_API_ENDPOINTS.governance.resumeProject(projectId),
+      request,
     );
   }
 }
