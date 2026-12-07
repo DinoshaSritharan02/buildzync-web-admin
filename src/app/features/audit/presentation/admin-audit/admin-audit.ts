@@ -23,6 +23,11 @@ export class AdminAuditComponent implements OnInit {
 
   readonly entities: readonly string[] = [
     'all',
+    'Project',
+    'TenderRound',
+    'TenderInvitation',
+    'Quotation',
+    'Agreement',
     'Organisation',
     'VerificationRequest',
     'UserAccount',
