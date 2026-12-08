@@ -71,6 +71,7 @@ describe('HttpAdminAuthAdapter', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.withCredentials).toBe(true);
     expect(req.request.headers.get('X-CSRF-Token')).toBe('admin_csrf_abc');
+    expect(req.request.headers.get('X-BuildZync-Portal')).toBe('Admin');
     req.flush(mockContext);
   });
 
@@ -91,6 +92,7 @@ describe('HttpAdminAuthAdapter', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.withCredentials).toBe(true);
     expect(req.request.headers.get('X-CSRF-Token')).toBe('admin_signout_csrf');
+    expect(req.request.headers.get('X-BuildZync-Portal')).toBe('Admin');
     req.flush({});
   });
 

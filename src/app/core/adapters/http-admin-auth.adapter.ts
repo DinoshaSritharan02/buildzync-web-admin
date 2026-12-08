@@ -43,7 +43,9 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
   }
 
   refreshSession(csrfToken?: string): Observable<AdminSessionContext> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      'X-BuildZync-Portal': 'Admin',
+    };
     if (csrfToken) {
       headers['X-CSRF-Token'] = csrfToken;
     }
@@ -63,7 +65,9 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
   }
 
   signOut(csrfToken?: string): Observable<void> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      'X-BuildZync-Portal': 'Admin',
+    };
     if (csrfToken) {
       headers['X-CSRF-Token'] = csrfToken;
     }
