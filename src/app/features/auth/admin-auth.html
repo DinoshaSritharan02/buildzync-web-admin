@@ -487,10 +487,16 @@
                 <app-bz-icon name="key" [size]="19" />
               </div>
               <h2 class="adm-auth-heading">Set New Password</h2>
-              <p class="adm-auth-copy">Enter recovery code and choose a new password.</p>
+              <p class="adm-auth-copy">
+                {{
+                  recoveryCodeVerified()
+                    ? 'Set a fresh workspace password that is different from your current one.'
+                    : 'Verify the 6-digit recovery code first, then set a new password.'
+                }}
+              </p>
             </div>
 
-            <form [formGroup]="resetForm" (ngSubmit)="submitReset()" class="adm-form">
+            <form [formGroup]="resetForm" (ngSubmit)="recoveryCodeVerified() ? submitReset() : verifyRecoveryCode()" class="adm-form">
               <div class="bz-field">
                 <label class="bz-label" for="adm-rec-code">Recovery Code <span class="req">*</span></label>
                 <div class="adm-input-wrap">
@@ -500,82 +506,115 @@
                   <input
                     id="adm-rec-code"
                     type="text"
+                    inputmode="numeric"
+                    maxlength="6"
                     class="bz-input adm-input--with-icon"
                     formControlName="recoveryCode"
-                    placeholder="Enter recovery code"
+                    placeholder="6-digit code"
                     autocomplete="one-time-code"
+                    [readonly]="recoveryCodeVerified()"
                     [attr.aria-invalid]="resetForm.controls.recoveryCode.touched && resetForm.controls.recoveryCode.invalid"
                     aria-describedby="adm-rec-code-error"
                   />
                 </div>
                 @if (resetForm.controls.recoveryCode.touched && resetForm.controls.recoveryCode.invalid) {
                   <span id="adm-rec-code-error" class="bz-error-text">
-                    Enter the recovery code (at least 6 characters).
+                    Enter the 6-digit recovery code.
                   </span>
-                }
-              </div>
-              <div class="bz-field">
-                <label class="bz-label" for="adm-new-pw">
-                  New Password <span class="req">*</span>
-                </label>
-                <div class="adm-input-wrap">
-                  <span class="adm-input-icon" aria-hidden="true">
-                    <app-bz-icon name="lock" [size]="16" />
-                  </span>
-                  <input
-                    id="adm-new-pw"
-                    type="password"
-                    class="bz-input adm-input--with-icon"
-                    formControlName="newPassword"
-                    placeholder="At least 8 characters"
-                    autocomplete="new-password"
-                    [attr.aria-invalid]="resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid"
-                    aria-describedby="adm-new-pw-error"
-                  />
-                </div>
-                @if (resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid) {
-                  <span id="adm-new-pw-error" class="bz-error-text">
-                    Use at least 8 characters with both letters and numbers.
-                  </span>
-                }
-              </div>
-              <div class="bz-field">
-                <label class="bz-label" for="adm-confirm-pw">Confirm Password <span class="req">*</span></label>
-                <div class="adm-input-wrap">
-                  <span class="adm-input-icon" aria-hidden="true">
-                    <app-bz-icon name="lock" [size]="16" />
-                  </span>
-                  <input
-                    id="adm-confirm-pw"
-                    type="password"
-                    class="bz-input adm-input--with-icon"
-                    formControlName="confirmPassword"
-                    placeholder="Re-enter new password"
-                    autocomplete="new-password"
-                    [attr.aria-invalid]="resetForm.controls.confirmPassword.touched && resetForm.controls.confirmPassword.invalid"
-                    aria-describedby="adm-confirm-pw-error"
-                  />
-                </div>
-                @if (resetForm.controls.confirmPassword.touched && resetForm.controls.confirmPassword.invalid) {
-                  <span id="adm-confirm-pw-error" class="bz-error-text">Confirm your new password.</span>
                 }
               </div>
 
-              <div class="adm-pw-checks" aria-label="Password strength requirements">
-                <span class="adm-pw-chip" [class.is-met]="pwChecks().minLen">8+ chars</span>
-                <span class="adm-pw-chip" [class.is-met]="pwChecks().hasLetter">Letter</span>
-                <span class="adm-pw-chip" [class.is-met]="pwChecks().hasNumber">Number</span>
-                <span class="adm-pw-chip" [class.is-met]="pwChecks().matches">Match</span>
-              </div>
+              @if (!recoveryCodeVerified()) {
+                <div class="adm-auth-actions">
+                  <button type="button" class="adm-ghost-link" (click)="setStep('credentials')">
+                    Cancel
+                  </button>
+                  <button type="submit" class="bz-btn adm-submit-btn adm-submit-btn--inline" [disabled]="submitting()">
+                    {{ submitting() ? 'Verifying…' : 'Verify Recovery Code' }}
+                  </button>
+                </div>
+              } @else {
+                <div class="bz-field">
+                  <label class="bz-label" for="adm-new-pw">
+                    New Password <span class="req">*</span>
+                  </label>
+                  <div class="adm-input-wrap">
+                    <span class="adm-input-icon" aria-hidden="true">
+                      <app-bz-icon name="lock" [size]="16" />
+                    </span>
+                    <input
+                      id="adm-new-pw"
+                      [type]="showResetNewPw() ? 'text' : 'password'"
+                      class="bz-input adm-input--with-icon adm-input--with-eye"
+                      formControlName="newPassword"
+                      placeholder="At least 8 characters"
+                      autocomplete="new-password"
+                      [attr.aria-invalid]="resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid"
+                      aria-describedby="adm-new-pw-error"
+                    />
+                    <button
+                      type="button"
+                      class="adm-pw-toggle adm-pw-toggle--icon"
+                      [attr.aria-pressed]="showResetNewPw()"
+                      [attr.aria-label]="showResetNewPw() ? 'Hide password' : 'Show password'"
+                      (click)="showResetNewPw.set(!showResetNewPw())"
+                    >
+                      <app-bz-icon [name]="showResetNewPw() ? 'eye-off' : 'eye'" [size]="16" />
+                    </button>
+                  </div>
+                  @if (resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid) {
+                    <span id="adm-new-pw-error" class="bz-error-text">
+                      Use at least 8 characters with both letters and numbers.
+                    </span>
+                  }
+                </div>
+                <div class="bz-field">
+                  <label class="bz-label" for="adm-confirm-pw">Confirm Password <span class="req">*</span></label>
+                  <div class="adm-input-wrap">
+                    <span class="adm-input-icon" aria-hidden="true">
+                      <app-bz-icon name="lock" [size]="16" />
+                    </span>
+                    <input
+                      id="adm-confirm-pw"
+                      [type]="showResetConfirmPw() ? 'text' : 'password'"
+                      class="bz-input adm-input--with-icon adm-input--with-eye"
+                      formControlName="confirmPassword"
+                      placeholder="Re-enter new password"
+                      autocomplete="new-password"
+                      [attr.aria-invalid]="resetForm.controls.confirmPassword.touched && resetForm.controls.confirmPassword.invalid"
+                      aria-describedby="adm-confirm-pw-error"
+                    />
+                    <button
+                      type="button"
+                      class="adm-pw-toggle adm-pw-toggle--icon"
+                      [attr.aria-pressed]="showResetConfirmPw()"
+                      [attr.aria-label]="showResetConfirmPw() ? 'Hide password' : 'Show password'"
+                      (click)="showResetConfirmPw.set(!showResetConfirmPw())"
+                    >
+                      <app-bz-icon [name]="showResetConfirmPw() ? 'eye-off' : 'eye'" [size]="16" />
+                    </button>
+                  </div>
+                  @if (resetForm.controls.confirmPassword.touched && resetForm.controls.confirmPassword.invalid) {
+                    <span id="adm-confirm-pw-error" class="bz-error-text">Confirm your new password.</span>
+                  }
+                </div>
 
-              <div class="adm-auth-actions">
-                <button type="button" class="adm-ghost-link" (click)="setStep('credentials')">
-                  Cancel
-                </button>
-                <button type="submit" class="bz-btn adm-submit-btn adm-submit-btn--inline" [disabled]="submitting()">
-                  {{ submitting() ? 'Updating…' : 'Update Password' }}
-                </button>
-              </div>
+                <div class="adm-pw-checks" aria-label="Password strength requirements">
+                  <span class="adm-pw-chip" [class.is-met]="pwChecks().minLen">8+ chars</span>
+                  <span class="adm-pw-chip" [class.is-met]="pwChecks().hasLetter">Letter</span>
+                  <span class="adm-pw-chip" [class.is-met]="pwChecks().hasNumber">Number</span>
+                  <span class="adm-pw-chip" [class.is-met]="pwChecks().matches">Match</span>
+                </div>
+
+                <div class="adm-auth-actions">
+                  <button type="button" class="adm-ghost-link" (click)="setStep('credentials')">
+                    Cancel
+                  </button>
+                  <button type="submit" class="bz-btn adm-submit-btn adm-submit-btn--inline" [disabled]="submitting()">
+                    {{ submitting() ? 'Updating…' : 'Update Password' }}
+                  </button>
+                </div>
+              }
             </form>
           </div>
         }

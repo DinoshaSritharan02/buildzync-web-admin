@@ -36,6 +36,9 @@ export class AdminAuthComponent implements OnInit {
 
   readonly step = signal<AdminAuthStep>('credentials');
   readonly showPassword = signal(false);
+  readonly showResetNewPw = signal(false);
+  readonly showResetConfirmPw = signal(false);
+  readonly recoveryCodeVerified = signal(false);
   readonly submitting = signal(false);
   readonly errorBanner = signal('');
   readonly infoBanner = signal('');
@@ -133,7 +136,7 @@ export class AdminAuthComponent implements OnInit {
   });
 
   readonly resetForm = this.fb.nonNullable.group({
-    recoveryCode: ['', [Validators.required, Validators.minLength(6)]],
+    recoveryCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     newPassword: [
       '',
       [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d).+$/)],
@@ -344,7 +347,18 @@ export class AdminAuthComponent implements OnInit {
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
         next: () => {
+          this.recoveryCodeVerified.set(false);
+          this.showResetNewPw.set(false);
+          this.showResetConfirmPw.set(false);
+          this.resetForm.reset({
+            recoveryCode: '',
+            newPassword: '',
+            confirmPassword: '',
+          });
           this.step.set('reset-password');
+          this.infoBanner.set(
+            '6-digit recovery code sent. Verify the code before setting a new password.',
+          );
         },
         error: (err: unknown) => {
           this.handleAuthProblem(err, 'Unable to initiate account recovery.');
@@ -352,11 +366,46 @@ export class AdminAuthComponent implements OnInit {
       });
   }
 
+  verifyRecoveryCode(): void {
+    const codeCtrl = this.resetForm.controls.recoveryCode;
+    if (codeCtrl.invalid) {
+      codeCtrl.markAsTouched();
+      this.errorBanner.set('Enter the 6-digit recovery code.');
+      this.triggerShake();
+      return;
+    }
+    this.clearAlerts();
+    this.submitting.set(true);
+    this.authGateway
+      .verifyRecovery({
+        email: this.forgotForm.getRawValue().email,
+        recoveryCode: codeCtrl.value,
+      })
+      .pipe(finalize(() => this.submitting.set(false)))
+      .subscribe({
+        next: () => {
+          this.recoveryCodeVerified.set(true);
+          this.infoBanner.set(
+            'Recovery code verified. Set a new password that is different from your current one.',
+          );
+        },
+        error: (err: unknown) => {
+          this.recoveryCodeVerified.set(false);
+          this.handleAuthProblem(err, 'Unable to verify recovery code.');
+        },
+      });
+  }
+
   submitReset(): void {
+    if (!this.recoveryCodeVerified()) {
+      this.errorBanner.set('Verify your 6-digit recovery code before setting a new password.');
+      this.triggerShake();
+      return;
+    }
     if (this.resetForm.invalid) {
       this.resetForm.markAllAsTouched();
       this.errorBanner.set(
-        'Enter your 6+ character recovery code and a new password (8+ chars with letters and numbers).',
+        'Enter a new password (8+ chars with letters and numbers) and confirm it.',
       );
       this.triggerShake();
       return;
@@ -377,7 +426,10 @@ export class AdminAuthComponent implements OnInit {
       })
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => this.step.set('reset-success'),
+        next: () => {
+          this.recoveryCodeVerified.set(false);
+          this.step.set('reset-success');
+        },
         error: (err: unknown) => {
           this.handleAuthProblem(err, 'Unable to reset password.');
         },
@@ -391,6 +443,10 @@ export class AdminAuthComponent implements OnInit {
       this.challengeExpired.set(false);
       this.resendCooldownSeconds.set(0);
       this.mfaRemainingSeconds.set(0);
+      this.recoveryCodeVerified.set(false);
+    }
+    if (nextStep === 'forgot' || nextStep === 'reset-password') {
+      this.recoveryCodeVerified.set(false);
     }
     this.step.set(nextStep);
   }

@@ -6,6 +6,7 @@ import {
   AdminMfaVerifyRequest,
   AdminRecoveryCompleteRequest,
   AdminRecoveryStartRequest,
+  AdminRecoveryVerifyRequest,
   AdminSessionContext,
 } from '../app/core/models/admin-auth.model';
 import { ApiProblemError } from '../app/core/models/problem-details.model';
@@ -212,6 +213,10 @@ export class MockAdminAuthAdapter implements AdminAuthGateway {
   }
 
   startRecovery(_request: AdminRecoveryStartRequest): Observable<void> {
+    return of(void 0);
+  }
+
+  verifyRecovery(_request: AdminRecoveryVerifyRequest): Observable<void> {
     return of(void 0);
   }
 
