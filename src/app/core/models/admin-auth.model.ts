@@ -27,6 +27,11 @@ export interface AdminRecoveryStartRequest {
   readonly email: string;
 }
 
+export interface AdminRecoveryVerifyRequest {
+  readonly email: string;
+  readonly recoveryCode: string;
+}
+
 export interface AdminRecoveryCompleteRequest {
   readonly email: string;
   readonly recoveryCode: string;

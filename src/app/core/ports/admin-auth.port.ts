@@ -6,6 +6,7 @@ import {
   AdminMfaVerifyRequest,
   AdminRecoveryCompleteRequest,
   AdminRecoveryStartRequest,
+  AdminRecoveryVerifyRequest,
   AdminSessionContext,
 } from '../models/admin-auth.model';
 
@@ -16,6 +17,7 @@ export interface AdminAuthGateway {
   bootstrapCsrf?(): Observable<{ csrfToken: string }>;
   refreshSession(csrfToken?: string): Observable<AdminSessionContext>;
   startRecovery(request: AdminRecoveryStartRequest): Observable<void>;
+  verifyRecovery(request: AdminRecoveryVerifyRequest): Observable<void>;
   completeRecovery(request: AdminRecoveryCompleteRequest): Observable<void>;
   signOut(csrfToken?: string): Observable<void>;
 }

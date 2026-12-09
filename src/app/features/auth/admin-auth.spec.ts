@@ -45,6 +45,7 @@ describe('AdminAuthComponent', () => {
           expiresAtUtc: futureUtc(),
         }),
       startRecovery: () => of(void 0),
+      verifyRecovery: () => of(void 0),
       completeRecovery: () => of(void 0),
       signOut: () => of(void 0),
       ...overrides,
@@ -271,9 +272,14 @@ describe('AdminAuthComponent', () => {
     fixture.destroy();
   });
 
-  it('completes forgot-password and reset-password flow with password mismatch guard', () => {
+  it('completes forgot-password and reset-password flow with verify-first and password mismatch guard', () => {
     let completedEmail = '';
+    let verifiedCode = '';
     const authGateway = createGateway({
+      verifyRecovery: (req) => {
+        verifiedCode = req.recoveryCode;
+        return of(void 0);
+      },
       completeRecovery: (req) => {
         completedEmail = req.email;
         return of(void 0);
@@ -294,9 +300,21 @@ describe('AdminAuthComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.step()).toBe('reset-password');
+    expect(fixture.componentInstance.recoveryCodeVerified()).toBe(false);
 
-    fixture.componentInstance.resetForm.setValue({
-      recoveryCode: 'REC-12345',
+    fixture.componentInstance.resetForm.patchValue({ recoveryCode: '341528' });
+    fixture.componentInstance.submitReset();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Verify your 6-digit recovery code before setting a new password.',
+    );
+
+    fixture.componentInstance.verifyRecoveryCode();
+    fixture.detectChanges();
+    expect(verifiedCode).toBe('341528');
+    expect(fixture.componentInstance.recoveryCodeVerified()).toBe(true);
+
+    fixture.componentInstance.resetForm.patchValue({
       newPassword: 'Password123',
       confirmPassword: 'Mismatch999',
     });
@@ -304,8 +322,7 @@ describe('AdminAuthComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('New password and confirmation must match.');
 
-    fixture.componentInstance.resetForm.setValue({
-      recoveryCode: 'REC-12345',
+    fixture.componentInstance.resetForm.patchValue({
       newPassword: 'Password123',
       confirmPassword: 'Password123',
     });
