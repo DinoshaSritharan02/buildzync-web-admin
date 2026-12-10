@@ -33,6 +33,7 @@ describe('AdminShellComponent', () => {
         expiresAtUtc: futureUtc(),
       }),
     startRecovery: () => of(void 0),
+    verifyRecovery: () => of(void 0),
     completeRecovery: () => of(void 0),
     signOut: () => of(void 0),
   };

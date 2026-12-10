@@ -8,6 +8,7 @@ import {
   AdminMfaVerifyRequest,
   AdminRecoveryCompleteRequest,
   AdminRecoveryStartRequest,
+  AdminRecoveryVerifyRequest,
   AdminSessionContext,
 } from '../models/admin-auth.model';
 import { AdminAuthGateway } from '../ports/admin-auth.port';
@@ -60,8 +61,21 @@ export class HttpAdminAuthAdapter implements AdminAuthGateway {
     return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryStart, request);
   }
 
+  verifyRecovery(request: AdminRecoveryVerifyRequest): Observable<void> {
+    return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryVerify, {
+      email: request.email,
+      code: request.recoveryCode,
+      recoveryCode: request.recoveryCode,
+    });
+  }
+
   completeRecovery(request: AdminRecoveryCompleteRequest): Observable<void> {
-    return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryComplete, request);
+    return this.http.post<void>(ADMIN_API_ENDPOINTS.auth.recoveryComplete, {
+      email: request.email,
+      code: request.recoveryCode,
+      recoveryCode: request.recoveryCode,
+      newPassword: request.newPassword,
+    });
   }
 
   signOut(csrfToken?: string): Observable<void> {

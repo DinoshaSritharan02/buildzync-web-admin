@@ -38,6 +38,7 @@ describe('Admin App Routing (M0 / M1 / M7)', () => {
     resendMfaChallenge: () =>
       of({ challengeId: 'c2', expiresAtUtc: '', maskedEmail: 'a***@buildzync.lk' }),
     startRecovery: () => of(void 0),
+    verifyRecovery: () => of(void 0),
     completeRecovery: () => of(void 0),
     signOut: () => of(void 0),
   };

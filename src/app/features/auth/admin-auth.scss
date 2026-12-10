@@ -110,12 +110,47 @@
 .adm-form .bz-field { margin-bottom: 16px; }
 .adm-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .adm-inline-link { border: none; background: transparent; padding: 0; font-size: 12px; font-weight: 600; color: var(--bz-orange-cta); cursor: pointer; &:hover { text-decoration: underline; } }
-.adm-input-wrap { position: relative; display: flex; align-items: center; }
+.adm-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear {
+    display: none;
+  }
+}
 .adm-input-icon { position: absolute; left: 14px; color: #94A3B8; display: inline-flex; pointer-events: none; }
 .adm-input-wrap:focus-within .adm-input-icon { color: var(--bz-orange); }
 .adm-input--with-icon { height: 46px; padding-left: 41px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; font-size: 13.5px; &:hover { border-color: #CBD5E1; } &:focus { background: #FFF; border-color: var(--bz-orange); box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.12); } }
 .adm-input--with-toggle { padding-right: 78px; }
-.adm-pw-toggle { position: absolute; right: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: none; border-radius: 8px; background: rgba(15, 23, 42, 0.045); color: #475569; font-size: 11px; font-weight: 700; cursor: pointer; &:hover { background: rgba(255, 122, 0, 0.11); color: #C2410C; } }
+.adm-input--with-eye { padding-right: 44px; }
+.adm-pw-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.045);
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover { background: rgba(255, 122, 0, 0.11); color: #C2410C; }
+  &--icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    right: 6px;
+  }
+}
 
 .adm-otp-matrix { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; &.is-complete .adm-otp-slot.is-filled { border-color: #10B981; background: #F0FDF4; } &.is-invalid .adm-otp-slot { border-color: #FCA5A5; background: #FEF2F2; } }
 .adm-otp-native-input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; opacity: 0; cursor: text; }

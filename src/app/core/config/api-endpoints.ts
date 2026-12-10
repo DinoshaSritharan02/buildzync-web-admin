@@ -14,6 +14,7 @@ export const ADMIN_API_ENDPOINTS = {
     refreshSession: `${ADMIN_API_BASE_PATH}/auth/session/refresh`,
     signOut: `${ADMIN_API_BASE_PATH}/auth/sign-out`,
     recoveryStart: `${ADMIN_API_BASE_PATH}/auth/recovery/start`,
+    recoveryVerify: `${ADMIN_API_BASE_PATH}/auth/recovery/verify`,
     recoveryComplete: `${ADMIN_API_BASE_PATH}/auth/recovery/complete`,
     me: `${ADMIN_API_BASE_PATH}/me`,
     sessions: `${ADMIN_API_BASE_PATH}/me/sessions`,
