@@ -1,0 +1,227 @@
+<div class="adm-shell">
+  @if (mobileOpen()) {
+    <div class="adm-backdrop" (click)="mobileOpen.set(false)"></div>
+  }
+
+  <aside class="adm-sidebar" [class.is-open]="mobileOpen()">
+    <div class="adm-brand">
+      <a routerLink="/admin/dashboard" class="adm-brand-link" (click)="mobileOpen.set(false)" title="BuildZync Platform Administration">
+        <div class="adm-logo-pill" aria-hidden="true">
+          <img src="/assets/brand/buildzync_logo.png" alt="BuildZync Logo" class="adm-brand-logo-img" />
+        </div>
+        <div class="adm-brand-meta">
+          <span class="adm-brand-title">BuildZync</span>
+          <span class="adm-brand-sub">PLATFORM GOVERNANCE</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="adm-nav" aria-label="Admin Portal Navigation">
+      <div class="adm-nav-group">Overview</div>
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="is-active"
+        #rlaDash="routerLinkActive"
+        [attr.aria-current]="rlaDash.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
+        <app-bz-icon name="dashboard" [size]="17" />
+        <span>Dashboard</span>
+      </a>
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="is-active"
+        #rlaUsers="routerLinkActive"
+        [attr.aria-current]="rlaUsers.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
+        <app-bz-icon name="users" [size]="17" />
+        <span>Users</span>
+      </a>
+      <a
+        routerLink="/admin/projects"
+        routerLinkActive="is-active"
+        #rlaProj="routerLinkActive"
+        [attr.aria-current]="rlaProj.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
+        <app-bz-icon name="briefcase" [size]="17" />
+        <span>Projects</span>
+      </a>
+
+      <div class="adm-nav-group">Governance</div>
+      <a
+        routerLink="/admin/verification"
+        routerLinkActive="is-active"
+        #rlaVer="routerLinkActive"
+        [attr.aria-current]="rlaVer.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
+        <app-bz-icon name="shield" [size]="17" />
+        <span>Verification</span>
+        @if (pendingVerifications() > 0) {
+          <span class="adm-nav-count">{{ pendingVerifications() }}</span>
+        }
+      </a>
+      <a
+        routerLink="/admin/notifications"
+        routerLinkActive="is-active"
+        #rlaNotif="routerLinkActive"
+        [attr.aria-current]="rlaNotif.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
+        <app-bz-icon name="bell" [size]="17" />
+        <span>Notifications</span>
+        @if (unreadNotifications() > 0) {
+          <span class="adm-orange-dot" aria-label="Unread notifications"></span>
+        }
+      </a>
+      <a
+        routerLink="/admin/audit"
+        routerLinkActive="is-active"
+        #rlaAudit="routerLinkActive"
+        [attr.aria-current]="rlaAudit.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
+        <app-bz-icon name="file" [size]="17" />
+        <span>Audit Log</span>
+      </a>
+
+      <div class="adm-nav-group">System</div>
+      <a
+        routerLink="/admin/settings"
+        routerLinkActive="is-active"
+        #rlaSettings="routerLinkActive"
+        [attr.aria-current]="rlaSettings.isActive ? 'page' : null"
+        class="adm-link"
+        (click)="mobileOpen.set(false)"
+      >
+        <app-bz-icon name="settings" [size]="17" />
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="adm-sidebar-bottom">
+      <div class="adm-posture-card" aria-hidden="true">
+        <div class="adm-posture-row">
+          <span class="adm-posture-dot"></span>
+          <span>Zero-Trust Enforced</span>
+        </div>
+        <span class="adm-posture-sub">Tenant privacy isolation active</span>
+      </div>
+
+      <button type="button" class="adm-signout-btn" (click)="signOutModalOpen.set(true)">
+        <app-bz-icon name="logout" [size]="16" />
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="adm-main">
+    <header class="adm-topbar">
+      <div class="adm-top-left">
+        <button
+          type="button"
+          class="adm-menu-btn"
+          (click)="mobileOpen.set(!mobileOpen())"
+          [attr.aria-expanded]="mobileOpen()"
+          aria-label="Toggle navigation menu"
+        >
+          <app-bz-icon name="menu" [size]="18" />
+        </button>
+        <span class="adm-console-pill">
+          <span class="adm-console-dot" aria-hidden="true"></span>
+          <app-bz-icon name="lock" [size]="12" />
+          <span>MFA Protected Console</span>
+        </span>
+      </div>
+
+      <div class="adm-top-right">
+        @if (loadingService.isLoading()) {
+          <span class="adm-loading-pill" aria-live="polite">
+            <span class="adm-sync-dot" aria-hidden="true"></span>
+            <span>Syncing…</span>
+          </span>
+        }
+        <div class="adm-profile-wrap" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="adm-profile-trigger"
+            [class.is-open]="profileMenuOpen()"
+            (click)="toggleProfileMenu($event)"
+            aria-haspopup="true"
+            [attr.aria-expanded]="profileMenuOpen()"
+          >
+            <span class="adm-top-avatar">{{ sessionService.adminInitials() }}</span>
+            <span class="adm-top-user">
+              <strong class="adm-user-name">{{ adminDisplayName() }}</strong>
+              <small class="adm-user-role">Platform Admin</small>
+            </span>
+            <span class="adm-caret" [class.is-rotated]="profileMenuOpen()" aria-hidden="true">
+              <app-bz-icon name="chevron-down" [size]="13" />
+            </span>
+          </button>
+
+          @if (profileMenuOpen()) {
+            <div class="adm-profile-dropdown" role="menu">
+              <div class="adm-drop-user-info">
+                <span class="adm-drop-user-name">{{ adminDisplayName() }}</span>
+                <span class="adm-drop-user-email">{{ sessionService.session()?.email || 'admin@buildzync.lk' }}</span>
+                <div class="adm-drop-badge-row">
+                  <span class="ap-badge ap-badge--blue">Platform Admin</span>
+                  <span class="ap-badge ap-badge--green">MFA Active</span>
+                </div>
+              </div>
+
+              <div class="adm-drop-separator"></div>
+
+              <div class="adm-drop-links">
+                <button type="button" class="adm-drop-item" (click)="navigateToProfile()" role="menuitem">
+                  <span class="adm-drop-icon"><app-bz-icon name="user" [size]="15" /></span>
+                  <span>My Profile</span>
+                </button>
+              </div>
+
+              <div class="adm-drop-separator"></div>
+
+              <div class="adm-drop-footer">
+                <button
+                  type="button"
+                  class="adm-drop-item adm-drop-danger"
+                  (click)="profileMenuOpen.set(false); signOutModalOpen.set(true)"
+                  role="menuitem"
+                >
+                  <span class="adm-drop-icon"><app-bz-icon name="logout" [size]="15" /></span>
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="adm-content">
+      <div class="adm-container">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>
+
+@if (signOutModalOpen()) {
+  <app-confirm-modal
+    title="Confirm Sign Out"
+    message="Are you sure you want to terminate your administrative console session? Active MFA verification will be cleared."
+    confirmLabel="Sign Out"
+    tone="danger"
+    (confirm)="confirmSignOut()"
+    (cancel)="signOutModalOpen.set(false)"
+  />
+}

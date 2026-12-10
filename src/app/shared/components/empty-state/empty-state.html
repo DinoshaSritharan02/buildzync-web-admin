@@ -1,0 +1,12 @@
+<div class="ap-card adm-empty">
+  <div class="adm-empty-icon">
+    <app-bz-icon [name]="icon()" [size]="24" />
+  </div>
+  <h3 class="adm-empty-title">{{ title() }}</h3>
+  <p class="adm-empty-msg">{{ message() }}</p>
+  @if (actionLabel()) {
+    <button type="button" class="bz-btn bz-btn-secondary bz-btn-sm" (click)="action.emit()">
+      {{ actionLabel() }}
+    </button>
+  }
+</div>

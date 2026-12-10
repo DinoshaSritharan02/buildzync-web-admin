@@ -1,0 +1,647 @@
+<div class="adm-auth-shell" [attr.data-mode]="hudMode()">
+  <section class="adm-auth-left">
+    <div class="adm-left-glow adm-left-glow--orange" aria-hidden="true"></div>
+    <div class="adm-left-glow adm-left-glow--blue" aria-hidden="true"></div>
+    <div class="adm-left-grid" aria-hidden="true"></div>
+
+    <header class="adm-auth-brand">
+      <div class="adm-brand-lockup">
+        <div class="adm-auth-logo-badge" aria-hidden="true">
+          <img src="/assets/brand/buildzync_logo.png" alt="BuildZync Logo" class="adm-auth-brand-img" />
+        </div>
+        <div class="adm-auth-brand-copy">
+          <strong class="adm-auth-brand-title">BuildZync</strong>
+          <span class="adm-auth-brand-sub">PLATFORM GOVERNANCE</span>
+        </div>
+      </div>
+
+      <span class="adm-live-status" [class.is-alert]="hudMode() === 'alert'" [class.is-mfa]="hudMode() === 'mfa'">
+        <span class="adm-live-dot" aria-hidden="true"></span>
+        <span>{{ hudMode() === 'mfa' ? 'MFA Enforced' : hudMode() === 'alert' ? 'Interlock' : 'Zero-Trust Active' }}</span>
+      </span>
+    </header>
+
+    <div class="adm-auth-hero">
+      <h1>
+        Construction
+        <span class="adm-hero-accent">Governance Console</span>
+      </h1>
+    </div>
+
+    <!-- State-Reactive Animated Architectural HUD -->
+    <div class="adm-dynamic-stage" [attr.data-mode]="hudMode()" aria-hidden="true">
+      <div class="adm-stage-radar">
+        <span class="adm-orbit adm-orbit--outer"></span>
+        <span class="adm-orbit adm-orbit--inner"></span>
+        <span class="adm-scan-beam"></span>
+      </div>
+
+      <svg class="adm-skyline-svg" viewBox="0 0 440 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bzTowerGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FF7A00" stop-opacity="0.42" />
+            <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.06" />
+          </linearGradient>
+          <linearGradient id="bzLineGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF9A3E" />
+            <stop offset="50%" stop-color="#38BDF8" />
+            <stop offset="100%" stop-color="#10B981" />
+          </linearGradient>
+        </defs>
+
+        <line x1="20" y1="205" x2="420" y2="205" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+        <line x1="60" y1="215" x2="380" y2="215" stroke="rgba(255,122,0,0.22)" stroke-width="1" stroke-dasharray="4 6" />
+
+        <rect x="64" y="108" width="66" height="97" rx="4" fill="rgba(15,23,42,0.55)" stroke="rgba(56,189,248,0.38)" stroke-width="1.2" />
+        <line x1="78" y1="126" x2="116" y2="126" stroke="rgba(56,189,248,0.25)" stroke-width="1.5" />
+        <line x1="78" y1="142" x2="116" y2="142" stroke="rgba(56,189,248,0.25)" stroke-width="1.5" />
+        <line x1="78" y1="158" x2="116" y2="158" stroke="rgba(56,189,248,0.25)" stroke-width="1.5" />
+        <line x1="78" y1="174" x2="116" y2="174" stroke="rgba(56,189,248,0.25)" stroke-width="1.5" />
+
+        <rect x="162" y="54" width="116" height="151" rx="6" fill="url(#bzTowerGrad)" stroke="url(#bzLineGrad)" stroke-width="1.6" />
+        <rect x="180" y="34" width="80" height="20" rx="3" fill="rgba(255,122,0,0.14)" stroke="rgba(255,154,62,0.55)" stroke-width="1.2" />
+        <line x1="220" y1="12" x2="220" y2="34" stroke="#FF9A3E" stroke-width="1.6" />
+        <circle cx="220" cy="12" r="3.5" fill="#FF7A00" class="adm-svg-beacon" />
+
+        <rect x="306" y="88" width="70" height="117" rx="4" fill="rgba(15,23,42,0.55)" stroke="rgba(16,185,129,0.4)" stroke-width="1.2" />
+        <line x1="341" y1="42" x2="341" y2="88" stroke="rgba(255,154,62,0.55)" stroke-width="1.4" />
+        <line x1="294" y1="50" x2="384" y2="50" stroke="rgba(255,154,62,0.6)" stroke-width="1.4" />
+        <line x1="341" y1="42" x2="384" y2="50" stroke="rgba(255,154,62,0.3)" stroke-width="1" />
+        <line x1="341" y1="42" x2="294" y2="50" stroke="rgba(255,154,62,0.3)" stroke-width="1" />
+
+        <path class="adm-svg-trace" d="M97 108 C120 72, 145 72, 162 84" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="5 5" />
+        <path class="adm-svg-trace adm-svg-trace--delay" d="M278 96 C292 78, 300 78, 306 96" stroke="#10B981" stroke-width="1.4" stroke-dasharray="5 5" />
+
+        <circle cx="97" cy="108" r="3.5" fill="#38BDF8" class="adm-svg-node" />
+        <circle cx="162" cy="84" r="3.5" fill="#FF9A3E" class="adm-svg-node" />
+        <circle cx="278" cy="96" r="3.5" fill="#10B981" class="adm-svg-node" />
+        <circle cx="306" cy="96" r="3.5" fill="#34D399" class="adm-svg-node" />
+      </svg>
+
+      <div class="adm-float-chip adm-float-chip--1" [class.is-lit]="step() === 'credentials'">
+        <span class="adm-chip-dot adm-chip-dot--emerald"></span>
+        <span>CIDA Registry</span>
+      </div>
+      <div class="adm-float-chip adm-float-chip--2" [class.is-lit]="step() === 'mfa'">
+        <span class="adm-chip-dot adm-chip-dot--orange"></span>
+        <span>MFA Guard</span>
+      </div>
+      <div class="adm-float-chip adm-float-chip--3" [class.is-lit]="submitting()">
+        <span class="adm-chip-dot adm-chip-dot--cyan"></span>
+        <span>Audit Stream</span>
+      </div>
+
+      <div class="adm-core-shield">
+        <app-bz-icon [name]="hudMode() === 'alert' ? 'alert' : hudMode() === 'recovery' ? 'key' : hudMode() === 'success' ? 'check' : 'shield'" [size]="24" />
+      </div>
+
+      <div class="adm-signal-bar">
+        <span class="adm-signal-label">{{ hudTelemetryLabel() }}</span>
+        <div class="adm-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="adm-auth-right">
+    <div class="adm-right-glow adm-right-glow--orange" aria-hidden="true"></div>
+    <div class="adm-right-glow adm-right-glow--blue" aria-hidden="true"></div>
+
+    <div class="adm-auth-mobile-header">
+      <div class="adm-mobile-logo-wrap">
+        <img src="/assets/brand/buildzync_logo.png" alt="BuildZync Logo" class="adm-mobile-logo-img" />
+      </div>
+      <div>
+        <strong>BuildZync Admin</strong>
+        <span>Platform Governance</span>
+      </div>
+    </div>
+
+    <div
+      class="adm-auth-card"
+      [class.is-shaking]="shakeTrigger() > 0"
+      [style.--spot-x]="cardSpotX()"
+      [style.--spot-y]="cardSpotY()"
+      (pointermove)="onCardPointerMove($event)"
+    >
+      <div class="adm-card-spotlight" aria-hidden="true"></div>
+
+      <div class="adm-card-topbar">
+        @if (step() === 'credentials' || step() === 'mfa') {
+          <div class="adm-step-pills" aria-label="Authentication steps">
+            <span class="adm-step-pill" [class.is-active]="step() === 'credentials'" [class.is-done]="step() === 'mfa'">
+              <span class="adm-step-dot">
+                @if (step() === 'mfa') {
+                  <app-bz-icon name="check" [size]="10" />
+                } @else {
+                  1
+                }
+              </span>
+              <span>Sign In</span>
+            </span>
+            <span class="adm-step-sep" [class.is-done]="step() === 'mfa'" aria-hidden="true"></span>
+            <span class="adm-step-pill" [class.is-active]="step() === 'mfa'">
+              <span class="adm-step-dot">2</span>
+              <span>MFA</span>
+            </span>
+          </div>
+        } @else {
+          <span class="adm-card-scope-badge">
+            <app-bz-icon name="shield" [size]="12" />
+            <span>Account Recovery</span>
+          </span>
+        }
+
+        <span class="adm-card-version">INTERNAL &bull; v2.4</span>
+      </div>
+
+      @if (lockedNotice()) {
+        <div class="ap-banner ap-banner--amber adm-auth-alert" role="alert" aria-live="assertive">
+          <app-bz-icon name="lock" [size]="17" />
+          <div>
+            <strong>Account Access Restricted</strong>
+            <div>{{ lockedNotice() }}</div>
+          </div>
+        </div>
+      }
+
+      @if (errorBanner()) {
+        <div class="ap-banner ap-banner--red adm-auth-alert" role="alert" aria-live="assertive">
+          <app-bz-icon name="alert" [size]="17" />
+          <div class="adm-alert-body">
+            <div>
+              {{ errorBanner() }}
+              @if (isThrottled()) {
+                <span class="adm-tnum"> (Retry available in {{ retryCooldownSeconds() }}s)</span>
+              }
+            </div>
+            @if (isThrottled()) {
+              <div class="adm-ttl-track adm-ttl-track--danger" aria-hidden="true">
+                <div class="adm-ttl-fill" [style.width.%]="throttleProgressPct()"></div>
+              </div>
+            }
+            @if (sessionLimitReached() && step() === 'mfa') {
+              <div style="margin-top: 10px;">
+                <button
+                  type="button"
+                  class="bz-btn bz-btn-secondary bz-btn-sm"
+                  [disabled]="submitting() || isThrottled()"
+                  (click)="submitMfa(true)"
+                >
+                  {{ submitting() ? 'Signing out oldest session…' : 'Sign out oldest session & enter console' }}
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (infoBanner()) {
+        <div class="adm-quiet-notice" role="status" aria-live="polite">
+          <app-bz-icon name="shield" [size]="14" />
+          <span>{{ infoBanner() }}</span>
+        </div>
+      }
+
+      @switch (step()) {
+        @case ('credentials') {
+          <div class="adm-step-pane">
+            <div class="adm-card-hero">
+              <div class="adm-crest-ring" aria-hidden="true">
+                <app-bz-icon name="lock" [size]="19" />
+              </div>
+              <h2 class="adm-auth-heading">Platform Admin Sign In</h2>
+              <p class="adm-auth-copy">Enter your provisioned administrator credentials.</p>
+            </div>
+
+            <form [formGroup]="credentialsForm" (ngSubmit)="submitCredentials()" class="adm-form">
+              <div class="bz-field">
+                <label class="bz-label" for="adm-email">
+                  Administrator Email <span class="req">*</span>
+                </label>
+                <div class="adm-input-wrap">
+                  <span class="adm-input-icon" aria-hidden="true">
+                    <app-bz-icon name="mail" [size]="16" />
+                  </span>
+                  <input
+                    id="adm-email"
+                    type="email"
+                    class="bz-input adm-input--with-icon"
+                    formControlName="email"
+                    placeholder="admin@buildzync.lk"
+                    autocomplete="username"
+                    [attr.aria-invalid]="credentialsForm.controls.email.touched && credentialsForm.controls.email.invalid"
+                    aria-describedby="adm-email-error"
+                  />
+                </div>
+                @if (credentialsForm.controls.email.touched && credentialsForm.controls.email.invalid) {
+                  <span id="adm-email-error" class="bz-error-text">
+                    Enter a valid administrator email address.
+                  </span>
+                }
+              </div>
+
+              <div class="bz-field">
+                <div class="adm-label-row">
+                  <label class="bz-label" for="adm-password">
+                    Password <span class="req">*</span>
+                  </label>
+                  <button type="button" class="adm-inline-link" (click)="setStep('forgot')">
+                    Forgot password?
+                  </button>
+                </div>
+                <div class="adm-input-wrap">
+                  <span class="adm-input-icon" aria-hidden="true">
+                    <app-bz-icon name="key" [size]="16" />
+                  </span>
+                  <input
+                    id="adm-password"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    class="bz-input adm-input--with-icon adm-input--with-toggle"
+                    formControlName="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    [attr.aria-invalid]="credentialsForm.controls.password.touched && credentialsForm.controls.password.invalid"
+                    aria-describedby="adm-password-error"
+                  />
+                  <button
+                    type="button"
+                    class="adm-pw-toggle"
+                    [attr.aria-pressed]="showPassword()"
+                    [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                    (click)="showPassword.set(!showPassword())"
+                  >
+                    <app-bz-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="14" />
+                    <span>{{ showPassword() ? 'Hide' : 'Show' }}</span>
+                  </button>
+                </div>
+                @if (credentialsForm.controls.password.touched && credentialsForm.controls.password.invalid) {
+                  <span id="adm-password-error" class="bz-error-text">Password is required.</span>
+                }
+              </div>
+
+              <button
+                type="submit"
+                class="bz-btn adm-submit-btn"
+                [disabled]="submitting() || isThrottled()"
+              >
+                @if (isThrottled()) {
+                  <app-bz-icon name="clock" [size]="16" />
+                  <span class="adm-tnum">Locked ({{ retryCooldownSeconds() }}s)</span>
+                } @else if (submitting()) {
+                  <span class="adm-spinner" aria-hidden="true"></span>
+                  <span>Verifying…</span>
+                } @else {
+                  <span>Sign In to Console</span>
+                  <span class="adm-btn-arrow" aria-hidden="true">
+                    <app-bz-icon name="arrow-right" [size]="16" />
+                  </span>
+                }
+              </button>
+            </form>
+          </div>
+        }
+
+        @case ('mfa') {
+          <div class="adm-step-pane">
+            <div class="adm-card-hero">
+              <div class="adm-crest-ring adm-crest-ring--blue adm-crest-ring--pulse" aria-hidden="true">
+                <app-bz-icon name="shield" [size]="20" />
+              </div>
+              <h2 class="adm-auth-heading">Mandatory MFA Verification</h2>
+              <p class="adm-auth-copy">Enter the 6-digit code from your authenticator app.</p>
+              @if (challenge(); as ch) {
+                <div class="adm-recipient-chip">
+                  <app-bz-icon name="mail" [size]="13" />
+                  <span>{{ ch.maskedEmail }}</span>
+                </div>
+              }
+            </div>
+
+            @if (challengeExpired()) {
+              <div class="ap-banner ap-banner--amber adm-auth-alert" role="alert">
+                <app-bz-icon name="alert" [size]="17" />
+                <div>This MFA challenge is expired or invalid. Request a refreshed challenge or sign in again.</div>
+              </div>
+            } @else if (mfaRemainingSeconds() > 0) {
+              <div class="adm-ttl-box">
+                <div class="adm-ttl-meta">
+                  <span>Challenge valid</span>
+                  <strong class="adm-tnum">{{ mfaCountdownText() }}</strong>
+                </div>
+                <div class="adm-ttl-track" aria-hidden="true">
+                  <div class="adm-ttl-fill" [style.width.%]="mfaExpiryProgressPct()"></div>
+                </div>
+              </div>
+            }
+
+            <form [formGroup]="mfaForm" (ngSubmit)="submitMfa()" class="adm-form">
+              <div class="bz-field">
+                <div class="adm-label-row">
+                  <label class="bz-label" for="adm-mfa-code">
+                    6-Digit Authenticator Code <span class="req">*</span>
+                  </label>
+                  <span class="adm-totp-tag" [class.is-ready]="mfaCode().length === 6">
+                    {{ mfaCode().length === 6 ? 'READY' : 'TOTP' }}
+                  </span>
+                </div>
+
+                <div
+                  class="adm-otp-matrix"
+                  [class.is-complete]="mfaCode().length === 6"
+                  [class.is-invalid]="mfaForm.controls.code.touched && mfaForm.controls.code.invalid"
+                >
+                  <input
+                    id="adm-mfa-code"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    class="adm-otp-native-input"
+                    formControlName="code"
+                    (input)="onMfaInput($event)"
+                    autocomplete="one-time-code"
+                    [attr.aria-invalid]="mfaForm.controls.code.touched && mfaForm.controls.code.invalid"
+                    aria-describedby="adm-mfa-error"
+                  />
+                  @for (slot of otpSlots; track slot) {
+                    @let digit = mfaCode().charAt(slot);
+                    <div
+                      class="adm-otp-slot"
+                      [class.is-filled]="!!digit"
+                      [class.is-current]="mfaCode().length === slot || (mfaCode().length === 6 && slot === 5)"
+                      aria-hidden="true"
+                    >
+                      @if (digit) {
+                        <span class="adm-otp-digit">{{ digit }}</span>
+                      } @else {
+                        <span class="adm-otp-placeholder-dot"></span>
+                        <span class="adm-otp-caret"></span>
+                      }
+                    </div>
+                  }
+                </div>
+
+                @if (mfaForm.controls.code.touched && mfaForm.controls.code.invalid) {
+                  <span id="adm-mfa-error" class="bz-error-text">
+                    Enter a 6-digit numeric authenticator code.
+                  </span>
+                }
+              </div>
+
+              <button
+                type="submit"
+                class="bz-btn adm-submit-btn"
+                [disabled]="submitting() || isThrottled()"
+              >
+                @if (isThrottled()) {
+                  <app-bz-icon name="clock" [size]="16" />
+                  <span class="adm-tnum">Locked ({{ retryCooldownSeconds() }}s)</span>
+                } @else if (submitting()) {
+                  <span class="adm-spinner" aria-hidden="true"></span>
+                  <span>Confirming…</span>
+                } @else {
+                  <span>Verify &amp; Enter Console</span>
+                  <span class="adm-btn-arrow" aria-hidden="true">
+                    <app-bz-icon name="arrow-right" [size]="16" />
+                  </span>
+                }
+              </button>
+
+              <div class="adm-auth-secondary-row">
+                <button
+                  type="button"
+                  class="adm-ghost-link"
+                  (click)="setStep('credentials')"
+                >
+                  &larr; Back to credentials
+                </button>
+                <button
+                  type="button"
+                  class="adm-resend-pill"
+                  (click)="resendMfa()"
+                  [disabled]="!canResendChallenge()"
+                >
+                  <app-bz-icon name="refresh" [size]="13" />
+                  @if (resendCooldownSeconds() > 0) {
+                    <span class="adm-tnum">Resend ({{ resendCooldownSeconds() }}s)</span>
+                  } @else {
+                    <span>Resend Challenge</span>
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+
+        @case ('forgot') {
+          <div class="adm-step-pane">
+            <div class="adm-card-hero">
+              <div class="adm-crest-ring" aria-hidden="true">
+                <app-bz-icon name="key" [size]="19" />
+              </div>
+              <h2 class="adm-auth-heading">Administrator Recovery</h2>
+              <p class="adm-auth-copy">Enter your admin email to start recovery.</p>
+            </div>
+
+            <form [formGroup]="forgotForm" (ngSubmit)="submitForgot()" class="adm-form">
+              <div class="bz-field">
+                <label class="bz-label" for="adm-reset-email">Email <span class="req">*</span></label>
+                <div class="adm-input-wrap">
+                  <span class="adm-input-icon" aria-hidden="true">
+                    <app-bz-icon name="mail" [size]="16" />
+                  </span>
+                  <input
+                    id="adm-reset-email"
+                    type="email"
+                    class="bz-input adm-input--with-icon"
+                    formControlName="email"
+                    placeholder="admin@buildzync.lk"
+                    autocomplete="email"
+                    [attr.aria-invalid]="forgotForm.controls.email.touched && forgotForm.controls.email.invalid"
+                    aria-describedby="adm-reset-email-error"
+                  />
+                </div>
+                @if (forgotForm.controls.email.touched && forgotForm.controls.email.invalid) {
+                  <span id="adm-reset-email-error" class="bz-error-text">
+                    Enter a valid administrator email address.
+                  </span>
+                }
+              </div>
+              <div class="adm-auth-actions">
+                <button type="button" class="adm-ghost-link" (click)="setStep('credentials')">
+                  &larr; Back to sign in
+                </button>
+                <button type="submit" class="bz-btn adm-submit-btn adm-submit-btn--inline" [disabled]="submitting()">
+                  {{ submitting() ? 'Sending…' : 'Send Recovery Instructions' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        }
+
+        @case ('reset-password') {
+          <div class="adm-step-pane">
+            <div class="adm-card-hero">
+              <div class="adm-crest-ring" aria-hidden="true">
+                <app-bz-icon name="key" [size]="19" />
+              </div>
+              <h2 class="adm-auth-heading">Set New Password</h2>
+              <p class="adm-auth-copy">
+                {{
+                  recoveryCodeVerified()
+                    ? 'Set a fresh workspace password that is different from your current one.'
+                    : 'Verify the 6-digit recovery code first, then set a new password.'
+                }}
+              </p>
+            </div>
+
+            <form [formGroup]="resetForm" (ngSubmit)="recoveryCodeVerified() ? submitReset() : verifyRecoveryCode()" class="adm-form">
+              <div class="bz-field">
+                <label class="bz-label" for="adm-rec-code">Recovery Code <span class="req">*</span></label>
+                <div class="adm-input-wrap">
+                  <span class="adm-input-icon" aria-hidden="true">
+                    <app-bz-icon name="shield" [size]="16" />
+                  </span>
+                  <input
+                    id="adm-rec-code"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    class="bz-input adm-input--with-icon"
+                    formControlName="recoveryCode"
+                    placeholder="6-digit code"
+                    autocomplete="one-time-code"
+                    [readonly]="recoveryCodeVerified()"
+                    [attr.aria-invalid]="resetForm.controls.recoveryCode.touched && resetForm.controls.recoveryCode.invalid"
+                    aria-describedby="adm-rec-code-error"
+                  />
+                </div>
+                @if (resetForm.controls.recoveryCode.touched && resetForm.controls.recoveryCode.invalid) {
+                  <span id="adm-rec-code-error" class="bz-error-text">
+                    Enter the 6-digit recovery code.
+                  </span>
+                }
+              </div>
+
+              @if (!recoveryCodeVerified()) {
+                <div class="adm-auth-actions">
+                  <button type="button" class="adm-ghost-link" (click)="setStep('credentials')">
+                    Cancel
+                  </button>
+                  <button type="submit" class="bz-btn adm-submit-btn adm-submit-btn--inline" [disabled]="submitting()">
+                    {{ submitting() ? 'Verifying…' : 'Verify Recovery Code' }}
+                  </button>
+                </div>
+              } @else {
+                <div class="bz-field">
+                  <label class="bz-label" for="adm-new-pw">
+                    New Password <span class="req">*</span>
+                  </label>
+                  <div class="adm-input-wrap">
+                    <span class="adm-input-icon" aria-hidden="true">
+                      <app-bz-icon name="lock" [size]="16" />
+                    </span>
+                    <input
+                      id="adm-new-pw"
+                      [type]="showResetNewPw() ? 'text' : 'password'"
+                      class="bz-input adm-input--with-icon adm-input--with-eye"
+                      formControlName="newPassword"
+                      placeholder="At least 8 characters"
+                      autocomplete="new-password"
+                      [attr.aria-invalid]="resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid"
+                      aria-describedby="adm-new-pw-error"
+                    />
+                    <button
+                      type="button"
+                      class="adm-pw-toggle adm-pw-toggle--icon"
+                      [attr.aria-pressed]="showResetNewPw()"
+                      [attr.aria-label]="showResetNewPw() ? 'Hide password' : 'Show password'"
+                      (click)="showResetNewPw.set(!showResetNewPw())"
+                    >
+                      <app-bz-icon [name]="showResetNewPw() ? 'eye-off' : 'eye'" [size]="16" />
+                    </button>
+                  </div>
+                  @if (resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid) {
+                    <span id="adm-new-pw-error" class="bz-error-text">
+                      Use at least 8 characters with both letters and numbers.
+                    </span>
+                  }
+                </div>
+                <div class="bz-field">
+                  <label class="bz-label" for="adm-confirm-pw">Confirm Password <span class="req">*</span></label>
+                  <div class="adm-input-wrap">
+                    <span class="adm-input-icon" aria-hidden="true">
+                      <app-bz-icon name="lock" [size]="16" />
+                    </span>
+                    <input
+                      id="adm-confirm-pw"
+                      [type]="showResetConfirmPw() ? 'text' : 'password'"
+                      class="bz-input adm-input--with-icon adm-input--with-eye"
+                      formControlName="confirmPassword"
+                      placeholder="Re-enter new password"
+                      autocomplete="new-password"
+                      [attr.aria-invalid]="resetForm.controls.confirmPassword.touched && resetForm.controls.confirmPassword.invalid"
+                      aria-describedby="adm-confirm-pw-error"
+                    />
+                    <button
+                      type="button"
+                      class="adm-pw-toggle adm-pw-toggle--icon"
+                      [attr.aria-pressed]="showResetConfirmPw()"
+                      [attr.aria-label]="showResetConfirmPw() ? 'Hide password' : 'Show password'"
+                      (click)="showResetConfirmPw.set(!showResetConfirmPw())"
+                    >
+                      <app-bz-icon [name]="showResetConfirmPw() ? 'eye-off' : 'eye'" [size]="16" />
+                    </button>
+                  </div>
+                  @if (resetForm.controls.confirmPassword.touched && resetForm.controls.confirmPassword.invalid) {
+                    <span id="adm-confirm-pw-error" class="bz-error-text">Confirm your new password.</span>
+                  }
+                </div>
+
+                <div class="adm-pw-checks" aria-label="Password strength requirements">
+                  <span class="adm-pw-chip" [class.is-met]="pwChecks().minLen">8+ chars</span>
+                  <span class="adm-pw-chip" [class.is-met]="pwChecks().hasLetter">Letter</span>
+                  <span class="adm-pw-chip" [class.is-met]="pwChecks().hasNumber">Number</span>
+                  <span class="adm-pw-chip" [class.is-met]="pwChecks().matches">Match</span>
+                </div>
+
+                <div class="adm-auth-actions">
+                  <button type="button" class="adm-ghost-link" (click)="setStep('credentials')">
+                    Cancel
+                  </button>
+                  <button type="submit" class="bz-btn adm-submit-btn adm-submit-btn--inline" [disabled]="submitting()">
+                    {{ submitting() ? 'Updating…' : 'Update Password' }}
+                  </button>
+                </div>
+              }
+            </form>
+          </div>
+        }
+
+        @case ('reset-success') {
+          <div class="adm-step-pane">
+            <div class="adm-card-hero">
+              <div class="adm-crest-ring adm-crest-ring--emerald" aria-hidden="true">
+                <app-bz-icon name="check" [size]="22" />
+              </div>
+              <h2 class="adm-auth-heading">Password Updated</h2>
+              <p class="adm-auth-copy">Your administrator password has been reset. Sign in with MFA.</p>
+            </div>
+            <button type="button" class="bz-btn adm-submit-btn" (click)="setStep('credentials')">
+              <span>Return to Sign In</span>
+              <span class="adm-btn-arrow" aria-hidden="true">
+                <app-bz-icon name="arrow-right" [size]="16" />
+              </span>
+            </button>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="adm-card-security-footer">
+      <app-bz-icon name="lock" [size]="12" />
+      <span>Hardware-enforced MFA &bull; 256-bit TLS encrypted session</span>
+    </div>
+  </section>
+</div>

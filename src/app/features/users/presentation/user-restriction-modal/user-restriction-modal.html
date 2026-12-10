@@ -1,0 +1,121 @@
+<div class="ap-modal-backdrop" (click)="handleCancel()">
+  <div
+    class="ap-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="urm-modal-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="ap-modal-head">
+      <div>
+        <h3 id="urm-modal-title" class="ap-modal-title">
+          @if (mode() === 'suspend') {
+            Suspend User Account
+          } @else {
+            Reactivate Suspended Account
+          }
+        </h3>
+        <p class="ap-modal-subtitle">
+          {{ user().displayName }} · {{ user().userId }} (Row v{{ user().rowVersion }})
+        </p>
+      </div>
+      <button
+        type="button"
+        class="ap-modal-close"
+        aria-label="Close restriction dialog"
+        [disabled]="submitting()"
+        (click)="handleCancel()"
+      >
+        <app-bz-icon name="x" [size]="16" />
+      </button>
+    </div>
+
+    <div class="ap-modal-body">
+      <div class="urm-summary ap-kv-box">
+        <div class="urm-summary-row">
+          <span class="ap-kv-label">Current State</span>
+          <app-status-badge [status]="user().accountState" />
+        </div>
+        <div class="urm-summary-row">
+          <span class="ap-kv-label">Target Outcome</span>
+          <app-status-badge [status]="mode() === 'suspend' ? 'Suspended' : 'Active'" />
+        </div>
+      </div>
+
+      @if (mode() === 'suspend' && isSelfTarget()) {
+        <div class="ap-banner ap-banner--red urm-spacer" role="alert">
+          <app-bz-icon name="lock" [size]="16" />
+          <span>Self-suspension is blocked. Administrators cannot restrict their own session.</span>
+        </div>
+      }
+
+      @if (mode() === 'suspend') {
+        <div class="bz-field">
+          <label class="bz-label" for="urm-policy-input">
+            Policy / Incident Reference <span class="req">*</span>
+          </label>
+          <input
+            #policyField
+            id="urm-policy-input"
+            type="text"
+            class="bz-input"
+            placeholder="e.g., SEC-2026-001"
+            [ngModel]="policyRef()"
+            (ngModelChange)="policyRef.set($event)"
+            [disabled]="submitting() || isSelfTarget()"
+          />
+        </div>
+      }
+
+      <div class="bz-field">
+        <label class="bz-label" for="urm-reason-input">
+          @if (mode() === 'suspend') {
+            Mandatory Suspension Rationale (min 8 chars)
+          } @else {
+            Documented Clearance Rationale (min 5 chars)
+          }
+          <span class="req">*</span>
+        </label>
+        <textarea
+          #reasonField
+          id="urm-reason-input"
+          class="bz-textarea"
+          rows="4"
+          placeholder="Document the authoritative governance rationale for audit logging..."
+          [ngModel]="reason()"
+          (ngModelChange)="reason.set($event)"
+          [disabled]="submitting() || (mode() === 'suspend' && isSelfTarget())"
+        ></textarea>
+      </div>
+
+      @if (combinedError()) {
+        <p class="bz-error-text" role="alert">{{ combinedError() }}</p>
+      }
+    </div>
+
+    <div class="ap-modal-foot urm-actions">
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary"
+        [disabled]="submitting()"
+        (click)="handleCancel()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        [class]="mode() === 'suspend' ? 'bz-btn bz-btn-danger' : 'bz-btn bz-btn-primary'"
+        [disabled]="submitting() || (mode() === 'suspend' && isSelfTarget())"
+        (click)="handleSubmit()"
+      >
+        @if (submitting()) {
+          Submitting...
+        } @else if (mode() === 'suspend') {
+          Confirm Suspension
+        } @else {
+          Confirm Reactivation
+        }
+      </button>
+    </div>
+  </div>
+</div>

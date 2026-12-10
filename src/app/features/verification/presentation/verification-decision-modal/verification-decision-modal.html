@@ -1,0 +1,186 @@
+<div class="ap-modal-backdrop" (click)="handleCancel()">
+  <div
+    class="ap-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="decision-modal-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="ap-modal-head">
+      <div>
+        <h3 id="decision-modal-title" class="ap-modal-title">{{ modalTitle() }}</h3>
+        <p class="ap-modal-subtitle">
+          {{ caseDetail().companyName }} · Case {{ caseDetail().id }} (v{{ caseDetail().rowVersion }})
+        </p>
+      </div>
+      <button
+        type="button"
+        class="ap-modal-close"
+        aria-label="Close decision dialog"
+        [disabled]="submitting()"
+        (click)="handleCancel()"
+      >
+        <app-bz-icon name="x" [size]="16" />
+      </button>
+    </div>
+
+    <div class="ap-modal-body">
+      @if (mode() === 'Approve') {
+        <div class="bz-field">
+          <label class="bz-label">Assign Positive Trust Badge Tier</label>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <button
+              type="button"
+              class="bz-btn bz-btn-sm"
+              [class.bz-btn-primary]="approvedTier() === 'IdentityVerified'"
+              [class.bz-btn-secondary]="approvedTier() !== 'IdentityVerified'"
+              (click)="onSelectTier('IdentityVerified')"
+            >
+              ✓ Identity Verified
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-sm"
+              [class.bz-btn-primary]="approvedTier() === 'BusinessVerified'"
+              [class.bz-btn-secondary]="approvedTier() !== 'BusinessVerified'"
+              (click)="onSelectTier('BusinessVerified')"
+            >
+              ✓ Business Verified
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-sm"
+              [class.bz-btn-primary]="approvedTier() === 'CidaVerified'"
+              [class.bz-btn-secondary]="approvedTier() !== 'CidaVerified'"
+              (click)="onSelectTier('CidaVerified')"
+            >
+              ✓ CIDA Verified
+            </button>
+          </div>
+        </div>
+
+        @if (!selectedTierChecklistReady()) {
+          <div class="ap-banner ap-banner--amber vdm-spacer" role="alert">
+            <app-bz-icon name="alert" [size]="16" />
+            <span>
+              {{ selectedTierRemainingChecks() }} required checklist item(s) for
+              <strong>{{ approvedTier() }}</strong> remain unchecked. Complete them before approving this tier.
+            </span>
+          </div>
+        }
+
+        @if (approvedTier() === 'CidaVerified') {
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+            <div class="bz-field">
+              <label class="bz-label" for="vdm-cida-grade">CIDA Grade</label>
+              <select
+                id="vdm-cida-grade"
+                class="bz-select"
+                [ngModel]="cidaGrade()"
+                (ngModelChange)="onGradeChange($event)"
+                [disabled]="submitting()"
+              >
+                <option value="">Select Grade</option>
+                @for (g of cidaGrades; track g) {
+                  <option [value]="g">{{ g }}</option>
+                }
+              </select>
+            </div>
+            <div class="bz-field">
+              <label class="bz-label" for="vdm-expiry-input">CIDA Expiry Date <span class="req">*</span></label>
+              <input
+                id="vdm-expiry-input"
+                type="date"
+                class="bz-input"
+                [min]="minExpiryDate"
+                [ngModel]="expiresAtDate()"
+                (ngModelChange)="expiresAtDate.set($event)"
+                [disabled]="submitting()"
+              />
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+            <div class="bz-field">
+              <label class="bz-label" for="vdm-cida-reg">CIDA Registration No.</label>
+              <input
+                id="vdm-cida-reg"
+                type="text"
+                class="bz-input"
+                placeholder="e.g. CIDA/2026/4481"
+                [ngModel]="cidaRegNo()"
+                (ngModelChange)="cidaRegNo.set($event)"
+                [disabled]="submitting()"
+              />
+            </div>
+            <div class="bz-field">
+              <label class="bz-label" for="vdm-cida-spec">CIDA Specialty</label>
+              <input
+                id="vdm-cida-spec"
+                type="text"
+                class="bz-input"
+                placeholder="e.g. Building Construction"
+                [ngModel]="cidaSpecialty()"
+                (ngModelChange)="cidaSpecialty.set($event)"
+                [disabled]="submitting()"
+              />
+            </div>
+          </div>
+        }
+
+        <div class="bz-field">
+          <label class="bz-label" for="vdm-scope-input">Verified Badge Label</label>
+          <input
+            id="vdm-scope-input"
+            type="text"
+            class="bz-input"
+            [ngModel]="verifiedScope()"
+            (ngModelChange)="verifiedScope.set($event)"
+            [disabled]="submitting()"
+          />
+          <p class="vdm-hint">
+            Shown positively on the contractor's public profile. Expired CIDA auto-downgrades to Business Verified.
+          </p>
+        </div>
+      }
+
+      <div class="bz-field">
+        <label class="bz-label" for="vdm-reason-input">
+          {{ reasonLabel() }} <span class="req">*</span>
+        </label>
+        <textarea
+          #reasonField
+          id="vdm-reason-input"
+          class="bz-textarea"
+          rows="4"
+          placeholder="Document the exact evidence findings and reason (minimum 5 characters)..."
+          [ngModel]="reason()"
+          (ngModelChange)="reason.set($event)"
+          [disabled]="submitting()"
+        ></textarea>
+      </div>
+
+      @if (combinedError()) {
+        <p class="bz-error-text" role="alert">{{ combinedError() }}</p>
+      }
+    </div>
+
+    <div class="ap-modal-foot vdm-actions">
+      <button
+        type="button"
+        class="bz-btn bz-btn-secondary"
+        [disabled]="submitting()"
+        (click)="handleCancel()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        [class]="confirmButtonClass()"
+        [disabled]="submitting() || (mode() === 'Approve' && !selectedTierChecklistReady())"
+        (click)="handleSubmit()"
+      >
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</div>

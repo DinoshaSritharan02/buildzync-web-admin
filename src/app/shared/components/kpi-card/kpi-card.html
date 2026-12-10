@@ -1,0 +1,54 @@
+@if (routeLink(); as target) {
+  <a [routerLink]="target" class="ap-card ap-kpi-cell ap-kpi-cell--clickable">
+    <div class="ap-kpi-head">
+      <div class="ap-kpi-title-group">
+        <span [class]="'ap-kpi-icon ap-kpi-icon--' + tone()">
+          <app-bz-icon [name]="icon()" [size]="17" />
+        </span>
+        <span class="ap-kpi-label">{{ label() }}</span>
+      </div>
+      <div class="ap-kpi-head-right">
+        @if (growthText()) {
+          <span class="ap-kpi-growth" [class.is-negative]="isNegativeGrowth()">{{ growthText() }}</span>
+        }
+        <span class="ap-kpi-chevron" aria-hidden="true">
+          <app-bz-icon name="chevron-right" [size]="14" />
+        </span>
+      </div>
+    </div>
+    @if (loading()) {
+      <div class="ap-skeleton ap-skeleton--kpi" aria-hidden="true"></div>
+    } @else {
+      <div class="ap-kpi-metric-row">
+        <span class="ap-kpi-value">{{ value() }}</span>
+        @if (subtitle()) {
+          <span class="ap-kpi-sub">{{ subtitle() }}</span>
+        }
+      </div>
+    }
+  </a>
+} @else {
+  <div class="ap-card ap-kpi-cell">
+    <div class="ap-kpi-head">
+      <div class="ap-kpi-title-group">
+        <span [class]="'ap-kpi-icon ap-kpi-icon--' + tone()">
+          <app-bz-icon [name]="icon()" [size]="17" />
+        </span>
+        <span class="ap-kpi-label">{{ label() }}</span>
+      </div>
+      @if (growthText()) {
+        <span class="ap-kpi-growth" [class.is-negative]="isNegativeGrowth()">{{ growthText() }}</span>
+      }
+    </div>
+    @if (loading()) {
+      <div class="ap-skeleton ap-skeleton--kpi" aria-hidden="true"></div>
+    } @else {
+      <div class="ap-kpi-metric-row">
+        <span class="ap-kpi-value">{{ value() }}</span>
+        @if (subtitle()) {
+          <span class="ap-kpi-sub">{{ subtitle() }}</span>
+        }
+      </div>
+    }
+  </div>
+}

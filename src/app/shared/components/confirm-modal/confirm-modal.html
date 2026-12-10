@@ -1,0 +1,83 @@
+<div
+  class="adm-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="adm-confirm-title"
+  aria-describedby="adm-confirm-msg"
+  (click)="cancel.emit()"
+>
+  <div class="adm-modal" (click)="$event.stopPropagation()">
+    <div class="adm-modal-head">
+      <div class="adm-modal-title-wrap">
+        <span [class]="'adm-confirm-crest adm-confirm-crest--' + tone()" aria-hidden="true">
+          <app-bz-icon
+            [name]="tone() === 'danger' || tone() === 'warning' ? 'alert' : tone() === 'success' ? 'check-circle' : 'shield'"
+            [size]="18"
+          />
+        </span>
+        <strong id="adm-confirm-title" class="adm-modal-title">{{ title() }}</strong>
+      </div>
+      <button
+        type="button"
+        class="ap-modal-close"
+        aria-label="Close modal"
+        (click)="cancel.emit()"
+      >
+        <app-bz-icon name="x" [size]="16" />
+      </button>
+    </div>
+
+    <div class="adm-modal-body">
+      @if (bannerText()) {
+        <div
+          [class]="
+            'ap-banner ' +
+            (tone() === 'danger'
+              ? 'ap-banner--red'
+              : tone() === 'success'
+                ? 'ap-banner--green'
+                : tone() === 'info'
+                  ? 'ap-banner--blue'
+                  : 'ap-banner--amber')
+          "
+        >
+          <app-bz-icon [name]="tone() === 'danger' ? 'alert' : 'shield'" [size]="18" />
+          <div>{{ bannerText() }}</div>
+        </div>
+      }
+
+      <p id="adm-confirm-msg" class="adm-modal-msg">{{ message() }}</p>
+
+      @if (requireReason()) {
+        <div class="bz-field">
+          <label class="bz-label" for="adm-confirm-reason">
+            {{ reasonLabel() }} <span class="req">*</span>
+          </label>
+          <textarea
+            id="adm-confirm-reason"
+            class="bz-textarea"
+            [ngModel]="reasonValue()"
+            (ngModelChange)="reasonValue.set($event)"
+            [placeholder]="reasonPlaceholder()"
+          ></textarea>
+          @if (errorMsg()) {
+            <span class="bz-error-text">{{ errorMsg() }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="adm-modal-foot">
+      <button type="button" class="bz-btn bz-btn-secondary" (click)="cancel.emit()">
+        {{ cancelLabel() }}
+      </button>
+      <button
+        type="button"
+        [class]="tone() === 'danger' ? 'bz-btn bz-btn-danger' : 'bz-btn bz-btn-primary'"
+        (click)="handleConfirm()"
+      >
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</div>
