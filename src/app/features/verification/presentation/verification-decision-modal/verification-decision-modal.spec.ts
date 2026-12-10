@@ -48,14 +48,24 @@ describe('VerificationDecisionModalComponent', () => {
   });
 
   it('disables Approve confirmation when checklist is incomplete and surfaces remaining count', () => {
-    fixture.componentRef.setInput('caseDetail', createCaseFixture());
+    fixture.componentRef.setInput(
+      'caseDetail',
+      createCaseFixture({
+        checklist: [
+          { code: 'CHK-BRN', label: 'BRN', description: 'BRN check', checked: true, notes: '' },
+          { code: 'CHK-CIDA', label: 'CIDA', description: 'CIDA check', checked: false, notes: '' },
+          { code: 'CHK-TAX', label: 'TAX', description: 'TIN check', checked: false, notes: '' },
+          { code: 'CHK-ID', label: 'ID', description: 'ID check', checked: true, notes: '' },
+        ],
+      }),
+    );
     fixture.componentRef.setInput('mode', 'Approve');
     fixture.componentRef.setInput('checklistComplete', false);
     fixture.componentRef.setInput('remainingChecks', 2);
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('2 compliance checklist item(s) remain unchecked');
+    expect(text).toContain('2 required checklist item(s)');
 
     const submitBtn = fixture.nativeElement.querySelector(
       '.ap-modal-foot button:last-child',
@@ -120,8 +130,13 @@ describe('VerificationDecisionModalComponent', () => {
       decision: 'Verified',
       reason: 'Verified Form 20, CIDA C1 certificate, and TIN extract.',
       expectedRowVersion: 7,
-      verifiedScope: DEFAULT_VERIFICATION_SCOPE,
+      verifiedScope: 'CIDA Verified • Grade C1',
       expiresAtUtc: '2028-01-15T23:59:59Z',
+      approvedTier: 'CidaVerified',
+      cidaGrade: 'C1',
+      cidaRegNo: undefined,
+      cidaSpecialty: 'Building Construction',
+      cidaExpiresAt: '2028-01-15',
     });
   });
 
@@ -133,7 +148,7 @@ describe('VerificationDecisionModalComponent', () => {
     fixture.componentRef.setInput('caseDetail', createCaseFixture());
     fixture.componentRef.setInput('mode', 'Needs Information');
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Request Additional Information');
+    expect(fixture.nativeElement.textContent).toContain('Request Correction');
 
     const submitBtn = fixture.nativeElement.querySelector(
       '.ap-modal-foot button:last-child',
@@ -162,7 +177,7 @@ describe('VerificationDecisionModalComponent', () => {
     fixture.componentRef.setInput('mode', 'Revoked');
     fixture.componentInstance.reason.set('CIDA certificate withdrawn after quarterly audit.');
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Revoke Business Verification');
+    expect(fixture.nativeElement.textContent).toContain('Revoke Verification Badge');
     submitBtn.click();
 
     expect(emitted).toEqual([
@@ -173,6 +188,11 @@ describe('VerificationDecisionModalComponent', () => {
         expectedRowVersion: 3,
         verifiedScope: undefined,
         expiresAtUtc: undefined,
+        approvedTier: undefined,
+        cidaGrade: undefined,
+        cidaRegNo: undefined,
+        cidaSpecialty: undefined,
+        cidaExpiresAt: undefined,
       },
       {
         caseId: 'VER-2026-101',
@@ -181,6 +201,11 @@ describe('VerificationDecisionModalComponent', () => {
         expectedRowVersion: 3,
         verifiedScope: undefined,
         expiresAtUtc: undefined,
+        approvedTier: undefined,
+        cidaGrade: undefined,
+        cidaRegNo: undefined,
+        cidaSpecialty: undefined,
+        cidaExpiresAt: undefined,
       },
       {
         caseId: 'VER-2026-101',
@@ -189,6 +214,11 @@ describe('VerificationDecisionModalComponent', () => {
         expectedRowVersion: 9,
         verifiedScope: undefined,
         expiresAtUtc: undefined,
+        approvedTier: undefined,
+        cidaGrade: undefined,
+        cidaRegNo: undefined,
+        cidaSpecialty: undefined,
+        cidaExpiresAt: undefined,
       },
     ]);
   });

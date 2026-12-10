@@ -5,9 +5,40 @@
   --hud2: #38BDF8;
   --hud-glow: rgba(255, 122, 0, 0.22);
   --hud-glow2: rgba(56, 189, 248, 0.18);
+  position: relative;
   min-height: 100vh;
+  overflow-x: hidden;
   display: grid;
   grid-template-columns: 1.12fr 1fr;
+  background:
+    radial-gradient(ellipse 42% 76% at 52% 48%, rgba(56, 189, 248, 0.12) 0%, rgba(255, 122, 0, 0.06) 44%, transparent 74%),
+    radial-gradient(ellipse 44% 55% at 88% 10%, rgba(255, 138, 31, 0.13) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 58% at 14% 88%, rgba(14, 165, 233, 0.16) 0%, transparent 70%),
+    linear-gradient(
+      102deg,
+      #050914 0%,
+      #081024 24%,
+      #0D1B3D 42%,
+      #192B54 48.5%,
+      #3D547A 53.5%,
+      #7C93B0 58%,
+      #C2CFE0 63%,
+      #E4ECF5 68%,
+      #EEF2F7 76%,
+      #FFF8F0 100%
+    );
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -12% 24% -12% 38%;
+    background:
+      radial-gradient(ellipse 65% 52% at 52% 26%, rgba(148, 163, 184, 0.16) 0%, transparent 70%),
+      radial-gradient(ellipse 70% 54% at 48% 76%, var(--hud-glow2) 0%, transparent 72%);
+    filter: blur(52px);
+    pointer-events: none;
+    z-index: 1;
+  }
 
   &[data-mode='mfa'] { --hud: #0EA5E9; --hud2: #10B981; --hud-glow: rgba(14, 165, 233, 0.22); --hud-glow2: rgba(16, 185, 129, 0.2); }
   &[data-mode='alert'] { --hud: #EF4444; --hud2: #F59E0B; --hud-glow: rgba(239, 68, 68, 0.24); --hud-glow2: rgba(245, 158, 11, 0.18); }
@@ -17,31 +48,30 @@
 .adm-auth-left {
   position: relative;
   z-index: 2;
-  overflow: hidden;
-  background: linear-gradient(158deg, #050914 0%, #091229 52%, #0E1C3F 100%);
+  overflow: visible;
+  background: transparent;
   color: #F8FAFC;
   padding: 44px 48px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 28px;
-  box-shadow: 24px 0 80px -24px rgba(7, 13, 30, 0.35);
 }
 
 .adm-left-grid {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
   background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse 85% 80% at 45% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 76% 74% at 40% 48%, #000 18%, rgba(0, 0, 0, 0.45) 56%, transparent 90%);
   pointer-events: none;
 }
 
 .adm-left-glow, .adm-right-glow { position: absolute; border-radius: 50%; filter: blur(110px); pointer-events: none; transition: background 0.5s ease; }
 .adm-left-glow--orange { width: 420px; height: 420px; top: -110px; left: -80px; background: var(--hud-glow); animation: admFloat 12s ease-in-out infinite; }
-.adm-left-glow--blue { width: 380px; height: 380px; bottom: -120px; right: -90px; background: var(--hud-glow2); animation: admFloat 14s ease-in-out infinite reverse; }
+.adm-left-glow--blue { width: 380px; height: 380px; bottom: -120px; right: -40px; background: var(--hud-glow2); animation: admFloat 14s ease-in-out infinite reverse; }
 .adm-right-glow--orange { width: 420px; height: 420px; top: -120px; right: -80px; background: rgba(255, 122, 0, 0.13); }
-.adm-right-glow--blue { width: 400px; height: 400px; bottom: -120px; left: -80px; background: rgba(14, 165, 233, 0.11); }
+.adm-right-glow--blue { width: 380px; height: 380px; bottom: -110px; left: 6%; background: rgba(14, 165, 233, 0.09); }
 
 .adm-dynamic-stage {
   position: relative;
@@ -167,6 +197,12 @@
 }
 
 @media (max-width: 960px) {
-  .adm-auth-shell { grid-template-columns: 1fr; }
+  .adm-auth-shell {
+    grid-template-columns: 1fr;
+    background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.94), transparent 62%), linear-gradient(rgba(15, 23, 42, 0.028) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.028) 1px, transparent 1px), #EEF2F7;
+    background-size: auto, 34px 34px, 34px 34px, auto;
+
+    &::before { display: none; }
+  }
   .adm-auth-left { display: none; }
 }
