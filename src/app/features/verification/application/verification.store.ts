@@ -12,6 +12,7 @@ import {
   VerificationEvidencePreviewResult,
   VerificationReviewTab,
   VerificationStatusKpi,
+  getRequiredChecklistForTier,
   isDecisionAllowedForState,
 } from '../domain/verification.models';
 import { VERIFICATION_REPOSITORY } from '../domain/verification.repository';
@@ -124,15 +125,18 @@ export class VerificationStore {
   readonly checklistProgress = computed(() => {
     const current = this.selectedCase();
     if (!current) {
-      return { completed: 0, total: 0, remaining: 0, allComplete: false };
+      return { completed: 0, total: 0, remaining: 0, allComplete: false, canApproveTier: false };
     }
     const total = current.checklist.length;
     const completed = current.checklist.filter((c) => c.checked).length;
+    const tier1Req = getRequiredChecklistForTier(current.checklist, 'IdentityVerified');
+    const tier1Ready = tier1Req.length > 0 && tier1Req.every((c) => c.checked);
     return {
       completed,
       total,
       remaining: total - completed,
       allComplete: total > 0 && completed === total,
+      canApproveTier: (total > 0 && completed === total) || tier1Ready,
     };
   });
 

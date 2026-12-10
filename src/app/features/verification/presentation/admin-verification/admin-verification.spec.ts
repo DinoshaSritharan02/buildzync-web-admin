@@ -183,7 +183,7 @@ describe('AdminVerificationComponent (ADM-SCR-006 / M7-07)', () => {
 
     const approveBtn = (
       Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]
-    ).find((b) => b.textContent?.includes('Approve Verification'))!;
+    ).find((b) => b.textContent?.includes('Approve & Assign Badge'))!;
     const revokeBtn = (
       Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[]
     ).find((b) => b.textContent?.includes('Revoke Verification'))!;
@@ -224,7 +224,11 @@ describe('AdminVerificationComponent (ADM-SCR-006 / M7-07)', () => {
     reasonTextarea.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    clickButtonByText('Confirm Approval');
+    const modalConfirmBtn = fixture.nativeElement.querySelector(
+      '.ap-modal-foot button:last-child',
+    ) as HTMLButtonElement;
+    modalConfirmBtn.click();
+    fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Verification status updated to Verified');
 
     clickButtonByText('Decision History & Appeals');
@@ -238,13 +242,13 @@ describe('AdminVerificationComponent (ADM-SCR-006 / M7-07)', () => {
 
     // 1. Needs Information on VER-2026-102
     openCaseById('VER-2026-102');
-    clickButtonByText('Request Information');
+    clickButtonByText('Request Correction');
     const infoReason = fixture.nativeElement.querySelector('#vdm-reason-input') as HTMLTextAreaElement;
     infoReason.value = 'Please re-upload legible CIDA grade certificate.';
     infoReason.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    clickButtonByText('Send Information Request');
+    clickButtonByText('Send Correction Request');
     expect(fixture.nativeElement.textContent).toContain(
       'Verification status updated to Needs Information',
     );
@@ -275,7 +279,7 @@ describe('AdminVerificationComponent (ADM-SCR-006 / M7-07)', () => {
 
     clickButtonByText('Revoke Verification');
     expect(fixture.nativeElement.querySelector('#decision-modal-title')?.textContent).toContain(
-      'Revoke Business Verification',
+      'Revoke Verification Badge',
     );
 
     const reasonInput = fixture.nativeElement.querySelector(
