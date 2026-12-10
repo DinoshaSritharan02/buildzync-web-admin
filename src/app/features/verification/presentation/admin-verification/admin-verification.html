@@ -272,6 +272,19 @@
                   </td>
                   <td data-label="Verification">
                     <app-status-badge [status]="item.verificationState" />
+                    @if (item.effectiveTier && item.effectiveTier !== 'None') {
+                      <div class="av-cell-sub" style="margin-top: 4px;">
+                        <span [class]="tierBadgeClass(item.effectiveTier)">
+                          {{ formatTierLabel(item.effectiveTier, item.cidaGrade) }}
+                        </span>
+                      </div>
+                    } @else if (item.requestedTier && item.requestedTier !== 'None') {
+                      <div class="av-cell-sub" style="margin-top: 4px;">
+                        <span class="ap-badge ap-badge--slate">
+                          Applying: {{ formatTierLabel(item.requestedTier) }}
+                        </span>
+                      </div>
+                    }
                     @if (item.featuredOnLanding) {
                       <div class="av-cell-sub" style="margin-top: 4px;">
                         <span class="ap-badge ap-badge--blue">Landing Showcase</span>
@@ -426,22 +439,62 @@
                 </div>
               }
 
+              <div class="ap-banner ap-banner--blue av-gap" style="margin-bottom: 14px;">
+                <app-bz-icon name="shield" [size]="16" />
+                <span>
+                  <strong>Strict Privacy Boundary:</strong> Verify identity (NIC + Selfie), BR &amp; active CIDA credentials only. Never request or view contractor bank balances, personal financial statements, or BOQ rate cards / profit margins.
+                </span>
+              </div>
+
               <div class="ap-kv-grid">
                 <div class="ap-kv-box">
                   <div class="ap-kv-label">Registered Legal Name</div>
                   <div class="ap-kv-val">{{ detail.legalName }}</div>
                 </div>
                 <div class="ap-kv-box">
-                  <div class="ap-kv-label">Authorized Applicant</div>
-                  <div class="ap-kv-val">{{ detail.applicantName }}</div>
+                  <div class="ap-kv-label">Authorized Applicant &amp; NIC</div>
+                  <div class="ap-kv-val">
+                    {{ detail.applicantName }}
+                    @if (detail.applicantNicNumber) {
+                      · NIC {{ detail.applicantNicNumber }}
+                    }
+                  </div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Contact Details</div>
+                  <div class="ap-kv-val">
+                    {{ detail.applicantPhone || '—' }}
+                    @if (detail.applicantEmail) {
+                      · {{ detail.applicantEmail }}
+                    }
+                  </div>
+                </div>
+                <div class="ap-kv-box">
+                  <div class="ap-kv-label">Trust Tier (Requested / Active)</div>
+                  <div class="ap-kv-val">
+                    <span [class]="tierBadgeClass(detail.effectiveTier || detail.requestedTier)">
+                      {{ formatTierLabel(detail.effectiveTier && detail.effectiveTier !== 'None' ? detail.effectiveTier : detail.requestedTier, detail.cidaGrade) }}
+                    </span>
+                    @if (detail.requestedTier && detail.requestedTier !== detail.effectiveTier) {
+                      <span class="av-cell-sub" style="margin-left: 6px;">(Applying: {{ formatTierLabel(detail.requestedTier) }})</span>
+                    }
+                  </div>
                 </div>
                 <div class="ap-kv-box">
                   <div class="ap-kv-label">Business Registration No. (BRN)</div>
-                  <div class="ap-kv-val">{{ detail.businessRegNo }}</div>
+                  <div class="ap-kv-val">{{ detail.businessRegNo || 'Not Provided (Tier 1 Builder)' }}</div>
                 </div>
                 <div class="ap-kv-box">
-                  <div class="ap-kv-label">CIDA Registration Grade</div>
-                  <div class="ap-kv-val">{{ detail.cidaGrade }}</div>
+                  <div class="ap-kv-label">CIDA Grade &amp; Reg No.</div>
+                  <div class="ap-kv-val">
+                    {{ detail.cidaGrade || 'None' }}
+                    @if (detail.cidaRegNo) {
+                      · {{ detail.cidaRegNo }}
+                    }
+                    @if (detail.cidaSpecialty) {
+                      · {{ detail.cidaSpecialty }}
+                    }
+                  </div>
                 </div>
                 <div class="ap-kv-box">
                   <div class="ap-kv-label">Operating District &amp; Tenure</div>
@@ -458,8 +511,8 @@
                   <div class="ap-kv-val">{{ detail.verifiedScope || 'Pending Approval' }}</div>
                 </div>
                 <div class="ap-kv-box">
-                  <div class="ap-kv-label">Certificate Expiry</div>
-                  <div class="ap-kv-val">{{ formatDate(detail.certificateExpiresAtUtc) }}</div>
+                  <div class="ap-kv-label">CIDA Certificate Expiry</div>
+                  <div class="ap-kv-val">{{ formatDate(detail.cidaExpiresAt || detail.certificateExpiresAtUtc) }}</div>
                 </div>
               </div>
             }
@@ -609,12 +662,12 @@
               class="bz-btn bz-btn-primary"
               [disabled]="
                 !store.allowedDecisions().canApprove ||
-                !store.checklistProgress().allComplete ||
+                !store.checklistProgress().canApproveTier ||
                 store.decisionSubmitting()
               "
               (click)="store.openDecisionModal('Approve')"
             >
-              Approve Verification
+              Approve &amp; Assign Badge
             </button>
             <button
               type="button"
@@ -622,7 +675,7 @@
               [disabled]="!store.allowedDecisions().canNeedsInfo || store.decisionSubmitting()"
               (click)="store.openDecisionModal('Needs Information')"
             >
-              Request Information
+              Request Correction
             </button>
             <button
               type="button"
@@ -723,6 +776,15 @@
             <div class="av-preview-viewport">
               <div class="av-preview-sheet" [class.is-zoomed]="previewZoomed()">
                 <h4>{{ preview.docType }} ({{ preview.fileName }})</h4>
+                @if ((preview.previewUrl || preview.downloadUrl) && isImagePreview(preview.fileFormat, preview.mimeType, preview.fileName)) {
+                  <div style="margin: 12px 0; text-align: center;">
+                    <img
+                      [src]="preview.previewUrl || preview.downloadUrl"
+                      [alt]="preview.fileName"
+                      style="max-width: 100%; max-height: 440px; border-radius: 10px; border: 1px solid #E2E8F0; object-fit: contain;"
+                    />
+                  </div>
+                }
                 <p>{{ preview.summaryText }}</p>
                 <p class="av-cell-sub">
                   Size: {{ preview.sizeLabel }} · Grant expires:

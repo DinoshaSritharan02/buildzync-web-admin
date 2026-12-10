@@ -16,6 +16,9 @@ import {
   VerificationCaseDetail,
   VerificationDecisionMode,
   VerificationDecisionRequest,
+  VerificationTier,
+  defaultScopeForTier,
+  getRequiredChecklistForTier,
   mapModeToTargetState,
   validateVerificationDecision,
 } from '../../domain/verification.models';
@@ -52,22 +55,36 @@ export class VerificationDecisionModalComponent {
 
   readonly reasonField = viewChild<ElementRef<HTMLTextAreaElement>>('reasonField');
 
+  readonly approvedTier = signal<Exclude<VerificationTier, 'None'>>('IdentityVerified');
+  readonly cidaGrade = signal<string>('');
+  readonly cidaRegNo = signal<string>('');
+  readonly cidaSpecialty = signal<string>('Building Construction');
   readonly verifiedScope = signal<string>(DEFAULT_VERIFICATION_SCOPE);
   readonly expiresAtDate = signal<string>(defaultExpiryOneYearIsoDate());
   readonly minExpiryDate = minFutureIsoDate();
   readonly reason = signal<string>('');
   readonly validationError = signal<string>('');
 
+  readonly cidaGrades = ['CS2', 'CS1', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9'];
+
+  readonly selectedTierRemainingChecks = computed(() => {
+    const detail = this.caseDetail();
+    const required = getRequiredChecklistForTier(detail.checklist, this.approvedTier());
+    return required.filter((item) => !item.checked).length;
+  });
+
+  readonly selectedTierChecklistReady = computed(() => this.selectedTierRemainingChecks() === 0);
+
   readonly modalTitle = computed(() => {
     switch (this.mode()) {
       case 'Approve':
-        return 'Approve Business Verification';
+        return 'Approve & Assign Trust Badge';
       case 'Needs Information':
-        return 'Request Additional Information';
+        return 'Request Correction';
       case 'Rejected':
-        return 'Reject Business Verification';
+        return 'Reject Verification';
       case 'Revoked':
-        return 'Revoke Business Verification';
+        return 'Revoke Verification Badge';
     }
   });
 
@@ -77,9 +94,9 @@ export class VerificationDecisionModalComponent {
     }
     switch (this.mode()) {
       case 'Approve':
-        return 'Confirm Approval';
+        return 'Approve & Assign Badge';
       case 'Needs Information':
-        return 'Send Information Request';
+        return 'Send Correction Request';
       case 'Rejected':
         return 'Confirm Rejection';
       case 'Revoked':
@@ -104,7 +121,7 @@ export class VerificationDecisionModalComponent {
       case 'Approve':
         return 'Approval Rationale (Audit Trail)';
       case 'Needs Information':
-        return 'Missing Documents / Clarification Instructions';
+        return 'Unclear / Missing Documents (Correction Instructions)';
       case 'Rejected':
         return 'Rejection Rationale (Mandatory Audit Trail)';
       case 'Revoked':
@@ -117,15 +134,39 @@ export class VerificationDecisionModalComponent {
   constructor() {
     effect(() => {
       const currentMode = this.mode();
+      const detail = this.caseDetail();
       this.validationError.set('');
       if (currentMode === 'Approve') {
-        this.verifiedScope.set(DEFAULT_VERIFICATION_SCOPE);
-        if (!this.expiresAtDate()) {
-          this.expiresAtDate.set(defaultExpiryOneYearIsoDate());
-        }
+        const defaultTier: Exclude<VerificationTier, 'None'> =
+          detail.requestedTier && detail.requestedTier !== 'None'
+            ? detail.requestedTier
+            : detail.cidaGrade && detail.cidaGrade.toLowerCase() !== 'pending'
+              ? 'CidaVerified'
+              : detail.businessRegNo && !detail.businessRegNo.startsWith('PENDING-')
+                ? 'BusinessVerified'
+                : 'IdentityVerified';
+        this.approvedTier.set(defaultTier);
+        this.cidaGrade.set(detail.cidaGrade && detail.cidaGrade.toLowerCase() !== 'pending' ? detail.cidaGrade : '');
+        this.cidaRegNo.set(detail.cidaRegNo || '');
+        this.cidaSpecialty.set(detail.cidaSpecialty || 'Building Construction');
+        this.verifiedScope.set(defaultScopeForTier(defaultTier, detail.cidaGrade));
+        this.expiresAtDate.set(detail.cidaExpiresAt || detail.certificateExpiresAtUtc?.slice(0, 10) || defaultExpiryOneYearIsoDate());
       }
       queueMicrotask(() => this.reasonField()?.nativeElement.focus());
     });
+  }
+
+  onSelectTier(tier: Exclude<VerificationTier, 'None'>): void {
+    this.approvedTier.set(tier);
+    this.verifiedScope.set(defaultScopeForTier(tier, this.cidaGrade() || this.caseDetail().cidaGrade));
+    this.validationError.set('');
+  }
+
+  onGradeChange(grade: string): void {
+    this.cidaGrade.set(grade);
+    if (this.approvedTier() === 'CidaVerified') {
+      this.verifiedScope.set(defaultScopeForTier('CidaVerified', grade));
+    }
   }
 
   @HostListener('document:keydown.escape')
@@ -149,10 +190,17 @@ export class VerificationDecisionModalComponent {
     const detail = this.caseDetail();
     const currentMode = this.mode();
     const trimmedReason = this.reason().trim();
-    const scope = this.verifiedScope().trim() || DEFAULT_VERIFICATION_SCOPE;
+    const tier = this.approvedTier();
+    const scope = this.verifiedScope().trim() || defaultScopeForTier(tier, this.cidaGrade());
     const expiryDate = this.expiresAtDate();
 
-    const error = validateVerificationDecision(detail, currentMode, trimmedReason, expiryDate);
+    const error = validateVerificationDecision(
+      detail,
+      currentMode,
+      trimmedReason,
+      expiryDate,
+      currentMode === 'Approve' ? tier : undefined,
+    );
     if (error) {
       this.validationError.set(error);
       return;
@@ -165,7 +213,12 @@ export class VerificationDecisionModalComponent {
       reason: trimmedReason,
       expectedRowVersion: detail.rowVersion,
       verifiedScope: currentMode === 'Approve' ? scope : undefined,
-      expiresAtUtc: currentMode === 'Approve' ? `${expiryDate}T23:59:59Z` : undefined,
+      expiresAtUtc: currentMode === 'Approve' && tier === 'CidaVerified' ? `${expiryDate}T23:59:59Z` : undefined,
+      approvedTier: currentMode === 'Approve' ? tier : undefined,
+      cidaGrade: currentMode === 'Approve' && tier === 'CidaVerified' ? this.cidaGrade().trim() || undefined : undefined,
+      cidaRegNo: currentMode === 'Approve' && tier === 'CidaVerified' ? this.cidaRegNo().trim() || undefined : undefined,
+      cidaSpecialty: currentMode === 'Approve' && tier === 'CidaVerified' ? this.cidaSpecialty().trim() || undefined : undefined,
+      cidaExpiresAt: currentMode === 'Approve' && tier === 'CidaVerified' ? expiryDate : undefined,
     });
   }
 }

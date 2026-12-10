@@ -25,19 +25,110 @@
     </div>
 
     <div class="ap-modal-body">
-      @if (mode() === 'Approve' && !checklistComplete()) {
-        <div class="ap-banner ap-banner--amber vdm-spacer" role="alert">
-          <app-bz-icon name="alert" [size]="16" />
-          <span>
-            {{ remainingChecks() }} compliance checklist item(s) remain unchecked. Complete all
-            checks (CHK-BRN, CHK-CIDA, CHK-TAX, CHK-ID) before approving.
-          </span>
-        </div>
-      }
-
       @if (mode() === 'Approve') {
         <div class="bz-field">
-          <label class="bz-label" for="vdm-scope-input">Verified Scope Wording</label>
+          <label class="bz-label">Assign Positive Trust Badge Tier</label>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <button
+              type="button"
+              class="bz-btn bz-btn-sm"
+              [class.bz-btn-primary]="approvedTier() === 'IdentityVerified'"
+              [class.bz-btn-secondary]="approvedTier() !== 'IdentityVerified'"
+              (click)="onSelectTier('IdentityVerified')"
+            >
+              ✓ Identity Verified
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-sm"
+              [class.bz-btn-primary]="approvedTier() === 'BusinessVerified'"
+              [class.bz-btn-secondary]="approvedTier() !== 'BusinessVerified'"
+              (click)="onSelectTier('BusinessVerified')"
+            >
+              ✓ Business Verified
+            </button>
+            <button
+              type="button"
+              class="bz-btn bz-btn-sm"
+              [class.bz-btn-primary]="approvedTier() === 'CidaVerified'"
+              [class.bz-btn-secondary]="approvedTier() !== 'CidaVerified'"
+              (click)="onSelectTier('CidaVerified')"
+            >
+              ✓ CIDA Verified
+            </button>
+          </div>
+        </div>
+
+        @if (!selectedTierChecklistReady()) {
+          <div class="ap-banner ap-banner--amber vdm-spacer" role="alert">
+            <app-bz-icon name="alert" [size]="16" />
+            <span>
+              {{ selectedTierRemainingChecks() }} required checklist item(s) for
+              <strong>{{ approvedTier() }}</strong> remain unchecked. Complete them before approving this tier.
+            </span>
+          </div>
+        }
+
+        @if (approvedTier() === 'CidaVerified') {
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+            <div class="bz-field">
+              <label class="bz-label" for="vdm-cida-grade">CIDA Grade</label>
+              <select
+                id="vdm-cida-grade"
+                class="bz-select"
+                [ngModel]="cidaGrade()"
+                (ngModelChange)="onGradeChange($event)"
+                [disabled]="submitting()"
+              >
+                <option value="">Select Grade</option>
+                @for (g of cidaGrades; track g) {
+                  <option [value]="g">{{ g }}</option>
+                }
+              </select>
+            </div>
+            <div class="bz-field">
+              <label class="bz-label" for="vdm-expiry-input">CIDA Expiry Date <span class="req">*</span></label>
+              <input
+                id="vdm-expiry-input"
+                type="date"
+                class="bz-input"
+                [min]="minExpiryDate"
+                [ngModel]="expiresAtDate()"
+                (ngModelChange)="expiresAtDate.set($event)"
+                [disabled]="submitting()"
+              />
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+            <div class="bz-field">
+              <label class="bz-label" for="vdm-cida-reg">CIDA Registration No.</label>
+              <input
+                id="vdm-cida-reg"
+                type="text"
+                class="bz-input"
+                placeholder="e.g. CIDA/2026/4481"
+                [ngModel]="cidaRegNo()"
+                (ngModelChange)="cidaRegNo.set($event)"
+                [disabled]="submitting()"
+              />
+            </div>
+            <div class="bz-field">
+              <label class="bz-label" for="vdm-cida-spec">CIDA Specialty</label>
+              <input
+                id="vdm-cida-spec"
+                type="text"
+                class="bz-input"
+                placeholder="e.g. Building Construction"
+                [ngModel]="cidaSpecialty()"
+                (ngModelChange)="cidaSpecialty.set($event)"
+                [disabled]="submitting()"
+              />
+            </div>
+          </div>
+        }
+
+        <div class="bz-field">
+          <label class="bz-label" for="vdm-scope-input">Verified Badge Label</label>
           <input
             id="vdm-scope-input"
             type="text"
@@ -47,21 +138,8 @@
             [disabled]="submitting()"
           />
           <p class="vdm-hint">
-            Default disclaimer clarifies documentation review only (no workmanship guarantee).
+            Shown positively on the contractor's public profile. Expired CIDA auto-downgrades to Business Verified.
           </p>
-        </div>
-
-        <div class="bz-field">
-          <label class="bz-label" for="vdm-expiry-input">Certificate Expiry Date</label>
-          <input
-            id="vdm-expiry-input"
-            type="date"
-            class="bz-input"
-            [min]="minExpiryDate"
-            [ngModel]="expiresAtDate()"
-            (ngModelChange)="expiresAtDate.set($event)"
-            [disabled]="submitting()"
-          />
         </div>
       }
 
@@ -98,7 +176,7 @@
       <button
         type="button"
         [class]="confirmButtonClass()"
-        [disabled]="submitting() || (mode() === 'Approve' && !checklistComplete())"
+        [disabled]="submitting() || (mode() === 'Approve' && !selectedTierChecklistReady())"
         (click)="handleSubmit()"
       >
         {{ confirmLabel() }}

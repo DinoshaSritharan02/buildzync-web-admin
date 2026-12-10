@@ -14,13 +14,24 @@ export type VerificationEvidenceStatus =
   | 'ExpiredAccess'
   | 'DeniedAccess';
 
-export type VerificationChecklistCode = 'CHK-BRN' | 'CHK-CIDA' | 'CHK-TAX' | 'CHK-ID';
+export type VerificationTier = 'None' | 'IdentityVerified' | 'BusinessVerified' | 'CidaVerified';
+
+export type VerificationChecklistCode =
+  | 'CHK-NIC-SELFIE'
+  | 'CHK-IDENTITY-CONTACT'
+  | 'CHK-BR-MATCH'
+  | 'CHK-CIDA-ACTIVE'
+  | 'CHK-BRN'
+  | 'CHK-CIDA'
+  | 'CHK-TAX'
+  | 'CHK-ID';
 
 export interface VerificationEvidenceFile {
   readonly fileId: string;
   readonly docType: string;
   readonly fileName: string;
   readonly fileFormat: string;
+  readonly mimeType?: string;
   readonly sizeLabel: string;
   readonly uploadedAtUtc: string;
   readonly status: VerificationEvidenceStatus;
@@ -41,6 +52,7 @@ export interface VerificationChecklistItem {
   readonly description: string;
   readonly checked: boolean;
   readonly notes: string;
+  readonly requiredForTiers?: readonly VerificationTier[];
 }
 
 export interface VerificationDecisionRecord {
@@ -76,10 +88,23 @@ export interface VerificationCaseDetail {
   readonly companyName: string;
   readonly legalName: string;
   readonly applicantName: string;
+  readonly applicantEmail?: string;
+  readonly applicantPhone?: string;
+  readonly applicantNicNumber?: string;
   readonly district: string;
+  readonly serviceDistricts?: readonly string[];
+  readonly serviceCategories?: readonly string[];
   readonly yearsInBusiness: number;
   readonly businessRegNo: string;
   readonly cidaGrade: string;
+  readonly cidaRegNo?: string;
+  readonly cidaSpecialty?: string;
+  readonly cidaExpiresAt?: string | null;
+  readonly isCidaExpired?: boolean;
+  readonly requestedTier?: VerificationTier;
+  readonly currentTier?: VerificationTier;
+  readonly effectiveTier?: VerificationTier;
+  readonly rejectionRationale?: string | null;
   readonly accountState: AccountState;
   readonly verificationState: BusinessVerificationState;
   readonly featuredOnLanding?: boolean;
@@ -112,6 +137,53 @@ export interface VerificationDecisionRequest {
   readonly expectedRowVersion: number;
   readonly verifiedScope?: string;
   readonly expiresAtUtc?: string;
+  readonly approvedTier?: Exclude<VerificationTier, 'None'>;
+  readonly cidaGrade?: string;
+  readonly cidaRegNo?: string;
+  readonly cidaSpecialty?: string;
+  readonly cidaExpiresAt?: string;
+}
+
+export function formatTrustTierLabel(tier?: VerificationTier, cidaGrade?: string): string {
+  if (tier === 'CidaVerified') {
+    const g = cidaGrade?.trim();
+    return g && g.toLowerCase() !== 'pending'
+      ? `✓ CIDA Verified • Grade ${g}`
+      : '✓ CIDA Verified';
+  }
+  if (tier === 'BusinessVerified') return '✓ Business Verified';
+  if (tier === 'IdentityVerified') return '✓ Identity Verified';
+  return 'Not Assigned';
+}
+
+export function defaultScopeForTier(tier: Exclude<VerificationTier, 'None'>, cidaGrade?: string): string {
+  if (tier === 'IdentityVerified') return 'Identity Verified — Independent Builder';
+  if (tier === 'BusinessVerified') return 'Business Verified — Registered Construction Firm';
+  const g = cidaGrade?.trim();
+  return g && g.toLowerCase() !== 'pending'
+    ? `CIDA Verified • Grade ${g}`
+    : 'CIDA Verified — Registered Contractor';
+}
+
+export function getRequiredChecklistForTier(
+  checklist: readonly VerificationChecklistItem[],
+  tier?: Exclude<VerificationTier, 'None'>,
+): readonly VerificationChecklistItem[] {
+  if (!tier) {
+    return checklist;
+  }
+  const hasTierTags = checklist.some((item) => (item.requiredForTiers?.length ?? 0) > 0);
+  if (hasTierTags) {
+    return checklist.filter((item) => !item.requiredForTiers || item.requiredForTiers.includes(tier));
+  }
+  // Fallback for legacy 4-item checklist
+  if (tier === 'IdentityVerified') {
+    return checklist.filter((item) => item.code === 'CHK-ID' || item.code === 'CHK-NIC-SELFIE' || item.code === 'CHK-IDENTITY-CONTACT');
+  }
+  if (tier === 'BusinessVerified') {
+    return checklist.filter((item) => item.code !== 'CHK-CIDA' && item.code !== 'CHK-CIDA-ACTIVE' && item.code !== 'CHK-TAX');
+  }
+  return checklist;
 }
 
 export interface VerificationEvidencePreviewResult {
@@ -119,6 +191,7 @@ export interface VerificationEvidencePreviewResult {
   readonly docType: string;
   readonly fileName: string;
   readonly fileFormat: string;
+  readonly mimeType?: string;
   readonly sizeLabel: string;
   readonly version: number;
   readonly uploadedAtUtc: string;
@@ -173,6 +246,7 @@ export function validateVerificationDecision(
   mode: VerificationDecisionMode,
   reason: string,
   expiresAtDate: string,
+  approvedTier?: Exclude<VerificationTier, 'None'>,
 ): string | null {
   if (!isDecisionAllowedForState(caseDetail.verificationState, mode)) {
     return `Decision "${mode}" is not permitted from verification state "${caseDetail.verificationState}".`;
@@ -184,16 +258,20 @@ export function validateVerificationDecision(
   }
 
   if (mode === 'Approve') {
-    const remainingChecklist = caseDetail.checklist.filter((item) => !item.checked).length;
+    const requiredItems = getRequiredChecklistForTier(caseDetail.checklist, approvedTier);
+    const remainingChecklist = requiredItems.filter((item) => !item.checked).length;
     if (remainingChecklist > 0) {
       return `Complete all ${remainingChecklist} remaining compliance checklist item(s) before approving.`;
     }
-    if (!expiresAtDate || !/^\d{4}-\d{2}-\d{2}$/.test(expiresAtDate)) {
-      return 'Select a valid certificate expiry date (YYYY-MM-DD).';
-    }
-    const todayIso = new Date().toISOString().slice(0, 10);
-    if (expiresAtDate <= todayIso) {
-      return 'Certificate expiry date must be in the future.';
+    const requiresExpiry = !approvedTier || approvedTier === 'CidaVerified';
+    if (requiresExpiry) {
+      if (!expiresAtDate || !/^\d{4}-\d{2}-\d{2}$/.test(expiresAtDate)) {
+        return 'Select a valid certificate expiry date (YYYY-MM-DD).';
+      }
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (expiresAtDate <= todayIso) {
+        return 'Certificate expiry date must be in the future.';
+      }
     }
   }
 

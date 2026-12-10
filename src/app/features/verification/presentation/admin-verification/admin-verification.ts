@@ -13,6 +13,8 @@ import {
   VerificationDecisionRequest,
   VerificationEvidenceFile,
   VerificationEvidenceStatus,
+  VerificationTier,
+  formatTrustTierLabel,
   formatVerificationDate,
   formatVerificationDateTime,
 } from '../../domain/verification.models';
@@ -120,6 +122,23 @@ export class AdminVerificationComponent implements OnInit {
 
   formatDateTime(isoUtc: string | null | undefined): string {
     return formatVerificationDateTime(isoUtc);
+  }
+
+  formatTierLabel(tier?: VerificationTier, cidaGrade?: string): string {
+    return formatTrustTierLabel(tier, cidaGrade);
+  }
+
+  tierBadgeClass(tier?: VerificationTier): string {
+    if (tier === 'CidaVerified') return 'ap-badge ap-badge--amber';
+    if (tier === 'BusinessVerified') return 'ap-badge ap-badge--green';
+    if (tier === 'IdentityVerified') return 'ap-badge ap-badge--blue';
+    return 'ap-badge ap-badge--slate';
+  }
+
+  isImagePreview(fileFormat?: string, mimeType?: string, fileName?: string): boolean {
+    if (mimeType?.toLowerCase().startsWith('image/')) return true;
+    if (fileFormat?.toUpperCase() === 'IMAGE') return true;
+    return /\.(png|jpe?g|webp|gif)$/i.test(fileName ?? '');
   }
 
   evidenceStatusBadgeClass(status: VerificationEvidenceStatus): string {

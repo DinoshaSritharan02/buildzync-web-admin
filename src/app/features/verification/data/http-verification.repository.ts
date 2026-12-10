@@ -58,6 +58,11 @@ export class HttpVerificationRepository implements VerificationRepository {
         expectedRowVersion: request.expectedRowVersion,
         verifiedScope: request.verifiedScope,
         expiresAtUtc: request.expiresAtUtc,
+        approvedTier: request.approvedTier,
+        cidaGrade: request.cidaGrade,
+        cidaRegNo: request.cidaRegNo,
+        cidaSpecialty: request.cidaSpecialty,
+        cidaExpiresAt: request.cidaExpiresAt,
       },
       { headers },
     );
