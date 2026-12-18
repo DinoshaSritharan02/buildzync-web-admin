@@ -1,10 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { DashboardPeriod } from '../../core/models/admin-governance.model';
 import { ApiProblemError } from '../../core/models/problem-details.model';
 import { ADMIN_GOVERNANCE_GATEWAY } from '../../core/ports/admin-governance.port';
+import { AdminLiveSyncService } from '../../core/services/admin-live-sync.service';
 import { BzIconComponent } from '../../shared/components/bz-icon/bz-icon';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state';
 import { KpiCardComponent } from '../../shared/components/kpi-card/kpi-card';
@@ -39,6 +40,8 @@ interface DonutChartSegment {
 export class AdminDashboardComponent implements OnInit {
   private readonly dashboardRepo = inject(DASHBOARD_REPOSITORY, { optional: true });
   private readonly legacyGateway = inject(ADMIN_GOVERNANCE_GATEWAY, { optional: true });
+  private readonly liveSync = inject(AdminLiveSyncService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly period = signal<DashboardPeriod>('30d');
   readonly loading = signal(false);
@@ -151,6 +154,7 @@ export class AdminDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadDashboard();
+    this.liveSync.watch(() => this.loadDashboard(true), 8000, this.destroyRef);
   }
 
   onPeriodChange(nextPeriod: DashboardPeriod): void {
@@ -166,9 +170,11 @@ export class AdminDashboardComponent implements OnInit {
     return percent > 0 ? `+${percent}%` : `${percent}%`;
   }
 
-  loadDashboard(): void {
-    this.loading.set(true);
-    this.errorMsg.set('');
+  loadDashboard(silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.errorMsg.set('');
+    }
 
     if (this.dashboardRepo) {
       this.dashboardRepo

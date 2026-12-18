@@ -159,20 +159,32 @@ export class VerificationStore {
     };
   });
 
-  loadQueue(): void {
-    this.loading.set(true);
-    this.loadError.set('');
+  loadQueue(silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.loadError.set('');
+    }
 
     this.repository
       .listCases()
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => {
+        if (!silent) {
+          this.loading.set(false);
+        }
+      }))
       .subscribe({
-        next: (rows) => this.cases.set(rows),
+        next: (rows) => {
+          if (!silent || JSON.stringify(this.cases()) !== JSON.stringify(rows)) {
+            this.cases.set(rows);
+          }
+        },
         error: (err: unknown) => {
-          this.cases.set([]);
-          this.loadError.set(
-            this.extractProblemMessage(err, 'Unable to load business verification queue.'),
-          );
+          if (!silent) {
+            this.cases.set([]);
+            this.loadError.set(
+              this.extractProblemMessage(err, 'Unable to load business verification queue.'),
+            );
+          }
         },
       });
   }

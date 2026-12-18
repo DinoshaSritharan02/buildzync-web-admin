@@ -541,11 +541,28 @@
             </div>
 
             <div class="au-action-buttons">
-              @if (detail.user.accountState !== 'Suspended' && detail.user.accountState !== 'Deactivated') {
+              @if (isContractorManagedStaff(detail.user.category)) {
+                <div
+                  class="ap-banner ap-banner--info"
+                  role="note"
+                  style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bz-border); background: var(--bz-surface-muted);"
+                >
+                  <div class="au-cell-title" style="display: flex; align-items: center; gap: 6px;">
+                    <app-bz-icon name="shield" [size]="15" />
+                    <span>Managed by Contractor Organisation (Read-Only Oversight)</span>
+                  </div>
+                  <p class="au-cell-sub" style="margin: 4px 0 0;">
+                    Site Supervisor invitations, project assignments, revocation, and re-invitations
+                    are governed exclusively by
+                    <strong>{{ detail.user.organisationName || 'their Contractor PM' }}</strong>.
+                    Platform Admin cannot suspend or reactivate contractor field staff directly.
+                  </p>
+                </div>
+              } @else if (detail.user.accountState !== 'Suspended' && detail.user.accountState !== 'Deactivated') {
                 <button
                   type="button"
                   class="bz-btn bz-btn-danger"
-                  [disabled]="!canSuspendUser(detail.user.accountState, detail.user.userId)"
+                  [disabled]="!canSuspendUser(detail.user.accountState, detail.user.userId, detail.user.category)"
                   (click)="store.openRestrictionModal('suspend')"
                 >
                   <app-bz-icon name="lock" [size]="15" />
@@ -555,7 +572,7 @@
                 <button
                   type="button"
                   class="bz-btn bz-btn-primary"
-                  [disabled]="!canReactivateUser(detail.user.accountState)"
+                  [disabled]="!canReactivateUser(detail.user.accountState, detail.user.category)"
                   (click)="store.openRestrictionModal('reactivate')"
                 >
                   <app-bz-icon name="check" [size]="15" />

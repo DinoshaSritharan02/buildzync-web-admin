@@ -1,6 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminProjectLifecycleStatus } from '../../../../core/models/admin-governance.model';
+import { AdminLiveSyncService } from '../../../../core/services/admin-live-sync.service';
 import { BzIconComponent } from '../../../../shared/components/bz-icon/bz-icon';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge';
@@ -90,10 +91,18 @@ const LIFECYCLE_TABS: readonly { key: AdminProjectLifecycleFilter; label: string
 export class AdminProjectsComponent implements OnInit {
   readonly store = inject(ProjectsStore);
   readonly lifecycleTabs = LIFECYCLE_TABS;
+  private readonly liveSync = inject(AdminLiveSyncService);
+  private readonly destroyRef = inject(DestroyRef);
   governanceReason = '';
 
   ngOnInit(): void {
     this.store.loadProjects();
+    this.liveSync.watch(
+      () => this.store.loadProjects(true),
+      20000,
+      this.destroyRef,
+      ['workspace', 'tenders', 'agreements'],
+    );
   }
 
   submitHoldProject(): void {

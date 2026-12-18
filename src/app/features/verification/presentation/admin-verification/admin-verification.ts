@@ -1,6 +1,7 @@
-import { Component, HostListener, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AccountState, BusinessVerificationState } from '../../../../core/models/admin-governance.model';
+import { AdminLiveSyncService } from '../../../../core/services/admin-live-sync.service';
 import { BzIconComponent } from '../../../../shared/components/bz-icon/bz-icon';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge';
@@ -51,6 +52,8 @@ const ALL_ACCOUNT_STATES: readonly AccountState[] = ['Active', 'Pending', 'Suspe
 })
 export class AdminVerificationComponent implements OnInit {
   readonly store = inject(VerificationStore);
+  private readonly liveSync = inject(AdminLiveSyncService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly verificationStates = ALL_VERIFICATION_STATES;
   readonly accountStates = ALL_ACCOUNT_STATES;
@@ -70,6 +73,16 @@ export class AdminVerificationComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.loadQueue();
+    this.liveSync.watch(
+      () => {
+        if (!this.store.previewState().open && !this.policyModalOpen()) {
+          this.store.loadQueue(true);
+        }
+      },
+      20000,
+      this.destroyRef,
+      ['verification'],
+    );
   }
 
   @HostListener('document:keydown.escape')

@@ -1,6 +1,7 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AccountState } from '../../../../core/models/admin-governance.model';
+import { AdminLiveSyncService } from '../../../../core/services/admin-live-sync.service';
 import { BzIconComponent } from '../../../../shared/components/bz-icon/bz-icon';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge';
@@ -14,6 +15,7 @@ import {
   AdminUserStateFilter,
   formatAdminRoleLabel,
   formatDirectoryDate,
+  isContractorManagedStaff,
 } from '../../domain/users.models';
 import { UserRestrictionModalComponent } from '../user-restriction-modal/user-restriction-modal';
 
@@ -55,9 +57,21 @@ export class AdminUsersComponent implements OnInit {
   readonly roleOptions = ROLE_OPTIONS;
   readonly stateOptions = STATE_OPTIONS;
   readonly filterPopoverOpen = signal(false);
+  private readonly liveSync = inject(AdminLiveSyncService);
+  private readonly destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
     this.store.loadDirectory();
+    this.liveSync.watch(
+      () => {
+        if (!this.store.modalMode()) {
+          this.store.loadDirectory(true);
+        }
+      },
+      20000,
+      this.destroyRef,
+      ['contractors', 'verification', 'staff', 'notifications'],
+    );
   }
 
   @HostListener('document:keydown.escape')
@@ -117,8 +131,19 @@ export class AdminUsersComponent implements OnInit {
     return formatDirectoryDate(isoUtc);
   }
 
-  canSuspendUser(accountState: AccountState, targetUserId: string): boolean {
+  isContractorManagedStaff(category: AdminUserCategory): boolean {
+    return isContractorManagedStaff(category);
+  }
+
+  canSuspendUser(
+    accountState: AccountState,
+    targetUserId: string,
+    category?: AdminUserCategory,
+  ): boolean {
     if (!this.store.canActAsAdmin()) {
+      return false;
+    }
+    if (category && isContractorManagedStaff(category)) {
       return false;
     }
     if (accountState === 'Suspended' || accountState === 'Deactivated') {
@@ -127,7 +152,10 @@ export class AdminUsersComponent implements OnInit {
     return this.store.currentActorAdminId() !== targetUserId;
   }
 
-  canReactivateUser(accountState: AccountState): boolean {
+  canReactivateUser(accountState: AccountState, category?: AdminUserCategory): boolean {
+    if (category && isContractorManagedStaff(category)) {
+      return false;
+    }
     return this.store.canActAsAdmin() && accountState === 'Suspended';
   }
 

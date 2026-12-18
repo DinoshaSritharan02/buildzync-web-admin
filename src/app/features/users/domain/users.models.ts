@@ -119,12 +119,19 @@ export function formatAdminRoleLabel(category: AdminUserCategory): string {
   }
 }
 
+export function isContractorManagedStaff(category: AdminUserCategory): boolean {
+  return category === 'SiteSupervisor';
+}
+
 export function validateSuspendRequest(
   user: AdminDirectoryUser,
   actorAdminId: string | null | undefined,
   policyRef: string,
   reason: string,
 ): string | null {
+  if (isContractorManagedStaff(user.category)) {
+    return 'Site Supervisor accounts are managed exclusively by their Contractor Organisation (Contractor PM).';
+  }
   if (actorAdminId && user.userId === actorAdminId) {
     return 'Administrators cannot suspend their own privileged account.';
   }
@@ -144,6 +151,9 @@ export function validateReactivateRequest(
   user: AdminDirectoryUser,
   reason: string,
 ): string | null {
+  if (isContractorManagedStaff(user.category)) {
+    return 'Site Supervisor accounts are managed exclusively by their Contractor Organisation (Contractor PM).';
+  }
   if (user.accountState !== 'Suspended') {
     return `Only Suspended accounts can be reactivated (current state: "${user.accountState}").`;
   }

@@ -1,8 +1,9 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, finalize, of, switchMap } from 'rxjs';
 import { ADMIN_AUTH_GATEWAY } from '../../core/ports/admin-auth.port';
 import { ADMIN_GOVERNANCE_GATEWAY } from '../../core/ports/admin-governance.port';
+import { AdminLiveSyncService } from '../../core/services/admin-live-sync.service';
 import { AdminSessionService } from '../../core/services/admin-session.service';
 import { LoadingStateService } from '../../core/services/loading-state.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -25,6 +26,8 @@ export class AdminShellComponent implements OnInit {
   private readonly authGateway = inject(ADMIN_AUTH_GATEWAY);
   private readonly governanceGateway = inject(ADMIN_GOVERNANCE_GATEWAY);
   private readonly toastService = inject(ToastService);
+  private readonly liveSync = inject(AdminLiveSyncService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly sessionService = inject(AdminSessionService);
   readonly loadingService = inject(LoadingStateService);
@@ -41,6 +44,11 @@ export class AdminShellComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.syncShellBadges();
+    this.liveSync.watch(() => this.syncShellBadges(), 8000, this.destroyRef);
+  }
+
+  private syncShellBadges(): void {
     this.governanceGateway.getDashboardSummary('30d').subscribe({
       next: (summary) => {
         this.pendingVerifications.set(summary.pendingVerificationCount);

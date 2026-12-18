@@ -119,24 +119,36 @@ export class NotificationsStore {
     return this.notifications().find((n) => n.id === id) ?? null;
   });
 
-  load(): void {
-    this.loading.set(true);
-    this.error.set('');
+  load(silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.error.set('');
+    }
     this.repo.getNotificationsSnapshot().subscribe({
       next: (snapshot) => {
-        this.notifications.set(snapshot.notifications);
-        this.announcements.set(snapshot.announcements);
-        this.deliveries.set(snapshot.deliveries);
-        this.loading.set(false);
+        if (!silent || JSON.stringify(this.notifications()) !== JSON.stringify(snapshot.notifications)) {
+          this.notifications.set(snapshot.notifications);
+        }
+        if (!silent || JSON.stringify(this.announcements()) !== JSON.stringify(snapshot.announcements)) {
+          this.announcements.set(snapshot.announcements);
+        }
+        if (!silent || JSON.stringify(this.deliveries()) !== JSON.stringify(snapshot.deliveries)) {
+          this.deliveries.set(snapshot.deliveries);
+        }
+        if (!silent) {
+          this.loading.set(false);
+        }
       },
       error: (err) => {
-        this.error.set(
-          err?.problem?.detail ||
-            err?.error?.detail ||
-            err?.message ||
-            'Failed to load communications & delivery data.',
-        );
-        this.loading.set(false);
+        if (!silent) {
+          this.error.set(
+            err?.problem?.detail ||
+              err?.error?.detail ||
+              err?.message ||
+              'Failed to load communications & delivery data.',
+          );
+          this.loading.set(false);
+        }
       },
     });
   }

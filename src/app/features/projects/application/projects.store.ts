@@ -76,9 +76,11 @@ export class ProjectsStore {
       });
   }
 
-  loadProjects(): void {
-    this.loading.set(true);
-    this.loadError.set('');
+  loadProjects(silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.loadError.set('');
+    }
 
     this.repository
       .queryProjects({
@@ -88,19 +90,29 @@ export class ProjectsStore {
         page: this.page(),
         pageSize: this.pageSize(),
       })
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => {
+        if (!silent) {
+          this.loading.set(false);
+        }
+      }))
       .subscribe({
         next: (response) => {
-          this.pageResult.set(response.pageResult);
-          this.counts.set(response.counts);
+          if (!silent || JSON.stringify(this.pageResult()) !== JSON.stringify(response.pageResult)) {
+            this.pageResult.set(response.pageResult);
+          }
+          if (!silent || JSON.stringify(this.counts()) !== JSON.stringify(response.counts)) {
+            this.counts.set(response.counts);
+          }
           this.availableDistricts.set(response.availableDistricts);
           this.page.set(response.pageResult.page);
         },
         error: (err: unknown) => {
-          this.pageResult.set(EMPTY_PAGE);
-          this.loadError.set(
-            this.extractProblemMessage(err, 'Unable to load project metadata registry.'),
-          );
+          if (!silent) {
+            this.pageResult.set(EMPTY_PAGE);
+            this.loadError.set(
+              this.extractProblemMessage(err, 'Unable to load project metadata registry.'),
+            );
+          }
         },
       });
   }

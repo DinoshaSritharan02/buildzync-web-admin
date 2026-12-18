@@ -15,6 +15,7 @@ import {
   AdminUserStateFilter,
   AdminUsersSummaryCounts,
   formatAdminRoleLabel,
+  isContractorManagedStaff,
 } from '../domain/users.models';
 import { USERS_REPOSITORY } from '../domain/users.repository';
 
@@ -103,9 +104,11 @@ export class UsersStore {
       });
   }
 
-  loadDirectory(): void {
-    this.loading.set(true);
-    this.loadError.set('');
+  loadDirectory(silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.loadError.set('');
+    }
 
     this.repository
       .queryUsers({
@@ -116,11 +119,19 @@ export class UsersStore {
         page: this.page(),
         pageSize: this.pageSize(),
       })
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => {
+        if (!silent) {
+          this.loading.set(false);
+        }
+      }))
       .subscribe({
         next: (response) => {
-          this.pageResult.set(response.pageResult);
-          this.counts.set(response.counts);
+          if (!silent || JSON.stringify(this.pageResult()) !== JSON.stringify(response.pageResult)) {
+            this.pageResult.set(response.pageResult);
+          }
+          if (!silent || JSON.stringify(this.counts()) !== JSON.stringify(response.counts)) {
+            this.counts.set(response.counts);
+          }
           this.page.set(response.pageResult.page);
         },
         error: (err: unknown) => {
@@ -204,6 +215,13 @@ export class UsersStore {
   }
 
   openRestrictionModal(mode: UserRestrictionModalMode): void {
+    const selectedUser = this.selectedDetail()?.user;
+    if (selectedUser && isContractorManagedStaff(selectedUser.category)) {
+      this.mutationError.set(
+        'Site Supervisor accounts are managed exclusively by their Contractor Organisation (Contractor PM).',
+      );
+      return;
+    }
     this.mutationError.set('');
     this.modalMode.set(mode);
   }
@@ -222,6 +240,13 @@ export class UsersStore {
     }
     if (!this.canActAsAdmin()) {
       this.mutationError.set('MFA-verified Platform Admin session required for account suspension.');
+      return;
+    }
+    const selectedUser = this.selectedDetail()?.user;
+    if (selectedUser && isContractorManagedStaff(selectedUser.category)) {
+      this.mutationError.set(
+        'Site Supervisor accounts are managed exclusively by their Contractor Organisation (Contractor PM).',
+      );
       return;
     }
 
@@ -262,6 +287,13 @@ export class UsersStore {
     }
     if (!this.canActAsAdmin()) {
       this.mutationError.set('MFA-verified Platform Admin session required for account reactivation.');
+      return;
+    }
+    const selectedUser = this.selectedDetail()?.user;
+    if (selectedUser && isContractorManagedStaff(selectedUser.category)) {
+      this.mutationError.set(
+        'Site Supervisor accounts are managed exclusively by their Contractor Organisation (Contractor PM).',
+      );
       return;
     }
 

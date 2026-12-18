@@ -10,6 +10,7 @@ import {
 } from '../models/admin-auth.model';
 import { ApiProblemError, normalizeProblemDetails } from '../models/problem-details.model';
 import { ADMIN_AUTH_GATEWAY, AdminAuthGateway } from '../ports/admin-auth.port';
+import { AdminLiveSyncService } from '../services/admin-live-sync.service';
 import { AdminSessionService } from '../services/admin-session.service';
 import { LoadingStateService } from '../services/loading-state.service';
 
@@ -113,6 +114,7 @@ function expireSessionAndRedirect(sessionService: AdminSessionService, router: R
 export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
   const sessionService = inject(AdminSessionService);
   const loadingService = inject(LoadingStateService);
+  const liveSyncService = inject(AdminLiveSyncService);
   const router = inject(Router);
   const authGateway = inject(ADMIN_AUTH_GATEWAY, { optional: true });
   const refreshCoordinator = inject(AdminTokenRefreshCoordinator);
@@ -133,7 +135,10 @@ export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
       : req.url;
 
   const tracedReq = req.clone({ url: resolvedUrl, headers });
-  loadingService.begin();
+  const isSilent = liveSyncService.isSilentActive;
+  if (!isSilent) {
+    loadingService.begin();
+  }
 
   return next(tracedReq).pipe(
     catchError((error: unknown) => {
@@ -176,7 +181,15 @@ export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
               );
             }),
             catchError((refreshErr: unknown) => {
-              expireSessionAndRedirect(sessionService, router);
+              const refreshStatus =
+                refreshErr instanceof ApiProblemError
+                  ? refreshErr.problem.status
+                  : refreshErr instanceof HttpErrorResponse
+                    ? refreshErr.status
+                    : 0;
+              if (refreshStatus === 401 || refreshStatus === 403) {
+                expireSessionAndRedirect(sessionService, router);
+              }
               if (refreshErr instanceof ApiProblemError) {
                 return throwError(() => refreshErr);
               }
@@ -194,6 +207,10 @@ export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) => {
         () => new ApiProblemError(normalizeProblemDetails(error, 500)),
       );
     }),
-    finalize(() => loadingService.end()),
+    finalize(() => {
+      if (!isSilent) {
+        loadingService.end();
+      }
+    }),
   );
 };

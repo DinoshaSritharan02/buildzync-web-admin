@@ -54,9 +54,11 @@ export class AuditStore {
     return count;
   });
 
-  load(): void {
-    this.loading.set(true);
-    this.error.set('');
+  load(silent = false): void {
+    if (!silent) {
+      this.loading.set(true);
+      this.error.set('');
+    }
     this.repo
       .getAuditEvents({
         category: this.categoryTab(),
@@ -70,17 +72,23 @@ export class AuditStore {
       })
       .subscribe({
         next: (res) => {
-          this.pageResult.set(res);
-          this.loading.set(false);
+          if (!silent || JSON.stringify(this.pageResult()) !== JSON.stringify(res)) {
+            this.pageResult.set(res);
+          }
+          if (!silent) {
+            this.loading.set(false);
+          }
         },
         error: (err) => {
-          this.error.set(
-            err?.problem?.detail ||
-              err?.error?.detail ||
-              err?.message ||
-              'Failed to load immutable audit events.',
-          );
-          this.loading.set(false);
+          if (!silent) {
+            this.error.set(
+              err?.problem?.detail ||
+                err?.error?.detail ||
+                err?.message ||
+                'Failed to load immutable audit events.',
+            );
+            this.loading.set(false);
+          }
         },
       });
   }

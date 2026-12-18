@@ -1,5 +1,6 @@
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AdminLiveSyncService } from '../../../../core/services/admin-live-sync.service';
 import { formatAdminDateTime } from '../../../../core/utils/admin-formatters';
 import { BzIconComponent } from '../../../../shared/components/bz-icon/bz-icon';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state';
@@ -41,8 +42,17 @@ export class AdminAuditComponent implements OnInit {
     'ContractorBankSlip',
   ];
 
+  private readonly liveSync = inject(AdminLiveSyncService);
+  private readonly destroyRef = inject(DestroyRef);
+
   ngOnInit(): void {
     this.store.load();
+    this.liveSync.watch(
+      () => this.store.load(true),
+      20000,
+      this.destroyRef,
+      ['verification', 'workspace', 'tenders', 'agreements', 'notifications', 'contractors'],
+    );
   }
 
   @HostListener('document:keydown.escape')
